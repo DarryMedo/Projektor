@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Izbira projektorja za galerijo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --plaster:#E7E4DB;--surface:#F5F3ED;--surface-2:#EFEDE5;--ink:#201E1A;
+    --muted:#6B6459;--faint:#938C7E;--hair:#CFC9BB;--hair-strong:#B9B2A1;
+    --accent:#1C4A45;--accent-soft:#dce6e3;--good:#2f6d4e;--good-soft:#dfeee5;
+    --warn:#8a5a1f;--warn-soft:#f2e6d4;
+    --spectrum:linear-gradient(90deg,#c0392b,#d98324,#d9c024,#4a9d5b,#2f7fb0,#3b3f9a,#7a3f9a);
+    --shadow:0 1px 2px rgba(32,30,26,.06),0 8px 24px rgba(32,30,26,.05);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--plaster);color:var(--ink);
+    font-family:"Inter",system-ui,sans-serif;line-height:1.5;padding:clamp(16px,4vw,56px)}
+  .wrap{max-width:1060px;margin:0 auto}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:clamp(34px,6.2vw,64px);
+    line-height:1.02;letter-spacing:-.01em;margin:0}
+  .lede{max-width:64ch;color:var(--muted);font-size:clamp(15px,1.6vw,17px);margin:16px 0 0}
+  .context{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .chip{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink);
+    background:var(--surface);border:1px solid var(--hair);border-radius:999px;padding:5px 12px}
+  .spectrum-rule{height:3px;background:var(--spectrum);border-radius:2px;margin:26px 0 0;opacity:.85}
+  section{margin-top:clamp(38px,6vw,64px)}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:20px}
+  .sec-num{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--faint)}
+  h2{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:clamp(22px,3.4vw,30px);
+    letter-spacing:-.01em;margin:0}
+  .sec-sub{color:var(--muted);max-width:72ch;margin:-6px 0 0;font-size:15px}
+  .panel{background:var(--surface);border:1px solid var(--hair);border-radius:14px;
+    padding:clamp(18px,3vw,28px);box-shadow:var(--shadow)}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  .preset{font-family:"IBM Plex Mono",monospace;font-size:12.5px;cursor:pointer;
+    background:var(--surface-2);border:1px solid var(--hair-strong);color:var(--ink);
+    border-radius:8px;padding:8px 13px;transition:background .15s,border-color .15s}
+  .preset:hover{background:var(--accent-soft);border-color:var(--accent)}
+  .preset.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .weights{display:grid;gap:20px}
+  .wrow{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center}
+  .wlabel{display:flex;align-items:center;gap:9px;font-weight:500}
+  .wlabel .swatch{width:11px;height:11px;border-radius:3px;background:var(--accent);flex:none}
+  .wrow.is-color .swatch{background:var(--spectrum)}
+  .wnote{grid-column:1/2;color:var(--muted);font-size:13px;margin-top:-2px}
+  .wval{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px;
+    min-width:52px;text-align:right;color:var(--accent)}
+  input[type=range]{grid-column:1/3;width:100%;margin:6px 0 0;accent-color:var(--accent);height:22px}
+  .wsum{margin-top:20px;padding-top:16px;border-top:1px solid var(--hair);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .wsum span{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted)}
+  .reset{background:none;border:none;color:var(--accent);cursor:pointer;font-size:13px;
+    font-family:"IBM Plex Mono",monospace;text-decoration:underline;padding:0}
+  .cards{display:grid;gap:16px}
+  .card{background:var(--surface);border:1px solid var(--hair);border-radius:14px;
+    padding:clamp(16px,2.4vw,24px);box-shadow:var(--shadow);
+    transition:border-color .2s,box-shadow .2s,transform .35s cubic-bezier(.4,0,.2,1)}
+  .card.rank1{border-color:var(--accent);border-width:1.5px;
+    box-shadow:0 2px 4px rgba(28,74,69,.1),0 12px 30px rgba(28,74,69,.12)}
+  .card-top{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+  .rankbadge{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:14px;
+    width:34px;height:34px;flex:none;border-radius:9px;display:grid;place-items:center;
+    background:var(--surface-2);border:1px solid var(--hair-strong);color:var(--muted)}
+  .card.rank1 .rankbadge{background:var(--accent);border-color:var(--accent);color:#fff}
+  .titleblock{flex:1 1 220px;min-width:0}
+  .cname{font-family:"Fraunces",Georgia,serif;font-size:20px;font-weight:500;line-height:1.15}
+  .ctype{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.05em;
+    text-transform:uppercase;color:var(--faint);margin-top:3px}
+  .fitbadge{display:inline-flex;align-items:center;gap:6px;font-family:"IBM Plex Mono",monospace;
+    font-size:11.5px;border-radius:999px;padding:4px 11px;margin-top:9px}
+  .fitbadge.ok{background:var(--good-soft);color:var(--good);border:1px solid var(--good)}
+  .fitbadge.no{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn)}
+  .recflag{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;
+    color:var(--accent);margin-top:8px;opacity:0}
+  .card.rank1 .recflag{opacity:1}
+  .scoreblock{text-align:right;flex:none}
+  .bigscore{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px;line-height:1;color:var(--ink)}
+  .card.rank1 .bigscore{color:var(--accent)}
+  .scorelabel{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint);margin-top:4px}
+  .throwline{margin:15px 0 0;font-family:"IBM Plex Mono",monospace;font-size:12.5px;
+    color:var(--ink);background:var(--surface-2);border:1px solid var(--hair);
+    border-radius:8px;padding:10px 13px}
+  .specs{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 4px;
+    font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted)}
+  .specs b{color:var(--ink);font-weight:500}
+  .cnote{color:var(--muted);font-size:13.5px;margin:10px 0 0;max-width:76ch}
+  .bars{margin-top:18px;display:grid;gap:9px}
+  .bar-row{display:grid;grid-template-columns:150px 1fr 38px;gap:12px;align-items:center;font-size:12.5px}
+  .bar-name{color:var(--muted);font-size:12px}
+  .track{height:8px;background:var(--surface-2);border-radius:5px;overflow:hidden}
+  .fill{height:100%;background:var(--accent);border-radius:5px;width:0;transition:width .5s cubic-bezier(.4,0,.2,1)}
+  .bar-row.is-color .fill{background:var(--spectrum)}
+  .bar-val{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--faint);text-align:right}
+  details.detwrap{margin-top:14px;border-top:1px solid var(--hair);padding-top:12px}
+  details.detwrap summary{cursor:pointer;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--accent);list-style:none}
+  details.detwrap summary::-webkit-details-marker{display:none}
+  details.detwrap summary::before{content:"\25B8 "}
+  details.detwrap[open] summary::before{content:"\25BE "}
+  .calc{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+  .calc .field{margin-bottom:16px}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .field select,.field input[type=number]{width:100%;font-family:"IBM Plex Mono",monospace;font-size:15px;
+    padding:9px 12px;border:1px solid var(--hair-strong);border-radius:8px;background:var(--surface-2);color:var(--ink)}
+  .rangewrap{display:flex;align-items:center;gap:12px}
+  .rangewrap input[type=range]{grid-column:auto;margin:0}
+  .rangewrap b{font-family:"IBM Plex Mono",monospace;min-width:60px;text-align:right;color:var(--accent)}
+  .calc-out{background:var(--accent);color:#fff;border-radius:12px;padding:22px 24px}
+  .calc-out .big{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px;line-height:1.1}
+  .calc-out .lbl{font-size:13px;opacity:.85;margin-top:8px;line-height:1.45}
+  .calc-out .verdict{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.25);
+    font-family:"IBM Plex Mono",monospace;font-size:13px}
+  .tco-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+  .tco-inputs{display:grid;gap:16px}
+  .tco-out{background:var(--accent);color:#fff;border-radius:12px;padding:22px 24px}
+  .tco-out .big{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:34px;line-height:1}
+  .tco-out .lbl{font-size:13px;opacity:.85;margin-top:8px;line-height:1.4}
+  .tco-note{color:var(--muted);font-size:13px;margin-top:16px}
+  .checklist{display:grid;gap:0;background:var(--surface);border:1px solid var(--hair);
+    border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  .cl-item{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:16px 20px;border-bottom:1px solid var(--hair)}
+  .cl-item:last-child{border-bottom:none}
+  .cl-num{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--accent);padding-top:2px}
+  .cl-item b{font-weight:600}
+  .cl-item p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+  .callout{background:var(--accent-soft);border:1px solid var(--accent);border-radius:14px;
+    padding:20px 24px;margin-top:16px}
+  .callout b{font-weight:600}
+  .callout p{margin:6px 0 0;color:var(--ink);font-size:14px}
+  footer{margin-top:52px;padding-top:22px;border-top:1px solid var(--hair);
+    color:var(--faint);font-size:12.5px;line-height:1.6}
+  @media(max-width:640px){
+    .bar-row{grid-template-columns:110px 1fr 34px;gap:9px}
+    .tco-grid,.calc{grid-template-columns:1fr}
+    .scoreblock{text-align:left}.card-top{align-items:center}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Analiza nabave &middot; rev. 2 &middot; julij 2026</p>
+    <h1>Izbira projektorja<br>za galerijo</h1>
+    <p class="lede">Uteženi model odločanja za projekcijo umetnin v zatemnjeni galeriji &mdash; zdaj omejen z namestitvijo. Ker je stropno pritrdišče največ 3,5 m od stene velikosti 6 &times; 3 m, geometrija projekcije odloča pred barvo: le kratkorazdaljna leča lahko s te razdalje zapolni steno. Nastavite, kaj vam je pomembno, in razvrstitev se posodobi sproti.</p>
+    <div class="context">
+      <span class="chip">Namen &middot; projekcija umetnin</span>
+      <span class="chip">Prostor &middot; temen / nadzorovan</span>
+      <span class="chip">Proračun &middot; 1.000&ndash;3.000 &euro;</span>
+      <span class="chip">Namestitev &middot; &le;3,5 m od stene</span>
+      <span class="chip">Stena &middot; 6 &times; 3 m</span>
+    </div>
+    <div class="spectrum-rule"></div>
+  </header>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>Geometrijska omejitev</h2></div>
+    <p class="sec-sub">Najširša slika, ki se prilega steni, je približno 5,33 m &times; 3,0 m &mdash; slika v razmerju 16:9, ki zapolni višino 3 m in pusti ~0,33 m temnega roba na vsaki strani vaše stene v razmerju 2:1. Da bi z 3,5 m ali manj dosegli širino 5,33 m, potrebuje projektor projekcijsko razmerje približno 0,66:1 ali manj. Preizkusite katerikoli model glede na omejitev namestitve:</p>
+    <div class="panel" style="margin-top:22px">
+      <div class="calc">
+        <div>
+          <div class="field">
+            <label for="calcModel">Model / leča</label>
+            <select id="calcModel"></select>
+          </div>
+          <div class="field">
+            <label for="calcDist">Projekcijska razdalja (m) &mdash; vaša omejitev je 3,5</label>
+            <div class="rangewrap">
+              <input type="range" id="calcDist" min="1.5" max="3.5" step="0.05" value="2.65">
+              <b id="calcDistVal">2,65 m</b>
+            </div>
+          </div>
+          <p class="tco-note">Širina slike = projekcijska razdalja &divide; projekcijsko razmerje. Višina sledi razmerju 16:9. Stena omejuje višino na 3,0 m in širino na 6,0 m.</p>
+        </div>
+        <div class="calc-out">
+          <div class="big" id="calcSize">5,33 m &times; 3,00 m</div>
+          <div class="lbl">projicirana slika pri tej razdalji</div>
+          <div class="verdict" id="calcVerdict">Zapolni višino stene</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>Kaj šteje in koliko</h2></div>
+    <p class="sec-sub">V temnem prostoru gola svetlost ni več najpomembnejša &mdash; vsi ti modeli imajo več lumnov, kot jih zatemnjena galerija potrebuje, laser pa se čisto zatemni in tako varuje umetnino. Ustreznost namestitve zdaj nosi kazen za projekcijsko razdaljo: projektor, ki s 3,5 m ne more zapolniti stene, tu dobi nizko oceno, ne glede na to, kako dobra je njegova slika.</p>
+    <div class="panel" style="margin-top:22px">
+      <div class="presets" id="presets"></div>
+      <div class="weights" id="weights"></div>
+      <div class="wsum">
+        <span id="sumtext">Uteži skupaj 100 %</span>
+        <button class="reset" id="resetBtn">Ponastavi na priporočeno</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>Ožji izbor, razvrščen</h2></div>
+    <p class="sec-sub">To steno lahko znotraj proračuna zapolnijo le kratkorazdaljni laserski modeli. Barvno vodilni Epson je namenoma na seznamu &mdash; opazujte, kako pade, ko se uveljavi kazen za projekcijsko razdaljo, kar je prav kompromis, ki ga vsiljuje vaša namestitev. Ocene so premišljena presoja 0&ndash;100, ne laboratorijski podatki; potrdite jih z demonstracijo in ponudbo.</p>
+    <div class="cards" id="cards" style="margin-top:22px"></div>
+    <div class="callout">
+      <b>Želite celotno steno 6 m?</b>
+      <p>En sam projektor 16:9 tu doseže največ 5,33 m širine. Dve kratkorazdaljni enoti drug ob drugem, z zlitjem robov, pokrijeta celotnih 6 &times; 3 m v pravem razmerju 2:1 &mdash; približno 2.800&ndash;3.400 &euro; za par Optom, kar je še vedno blizu proračuna na enoto. Potrebuje programsko opremo za zlivanje in natančno poravnavo, a je to standardna muzejska rešitev za projekcijo od stene do stene.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>Zakaj se laser splača</h2></div>
+    <p class="sec-sub">Vsi ti modeli uporabljajo laserski vir. Žarnični projektor izgubi polovico svetlosti v ~4.000 urah in potrebuje zamenjavo žarnice &mdash; strošek, izpad in barvni premik sredi razstave. Ocenite svoje ure delovanja.</p>
+    <div class="panel" style="margin-top:22px">
+      <div class="tco-grid">
+        <div class="tco-inputs">
+          <div class="field"><label for="hpd">Ure odprtja na dan</label>
+            <input type="number" id="hpd" value="8" min="1" max="24" step="1"></div>
+          <div class="field"><label for="yrs">Načrtovalno obdobje (leta)</label>
+            <input type="number" id="yrs" value="10" min="1" max="20" step="1"></div>
+          <p class="tco-note">Predpostavlja ~360 odprtih dni/leto, žarnico z življenjsko dobo 4.000 ur in ceno zamenjave &asymp; 200 &euro;, v primerjavi z 20.000&ndash;30.000-urnim laserjem brez vzdrževanja.</p>
+        </div>
+        <div class="tco-out">
+          <div class="big" id="tcoSave">1.800 &euro;</div>
+          <div class="lbl" id="tcoLbl">prihranka pri žarnicah v primerjavi z žarničnim projektorjem.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>Preverite pred nakupom</h2></div>
+    <p class="sec-sub">Ocene zožijo izbor; ta preverjanja odločijo, ali določena enota deluje v vašem prostoru. Za vsako pisno vprašajte prodajalca.</p>
+    <div class="checklist" id="checklist" style="margin-top:22px"></div>
+  </section>
+
+  <footer>
+    <p><strong>O številkah.</strong> Ocene po dejavnikih odražajo tehnologijo projektorja in objavljene specifikacije, ne neodvisnih meritev &mdash; obravnavajte jih kot pregleden, urejljiv model. Projekcijska razmerja izhajajo iz podatkov proizvajalcev (Optoma ZH451ST 0,496:1; ZH450ST ~0,5:1; Epson L255F standardna leča ~1,2:1 pri najširšem). Cene so približni tržni razponi, zbrani okoli julija 2026, prikazani brez DDV; upoštevajte slovenski DDV (22 %) in maržo prodajalca. Pred nakupom vedno zahtevajte uradno ponudbo in predstavitev na steni z lastnimi umetninami.</p>
+    <p style="margin-top:10px">Ni povezano z nobenim proizvajalcem niti ga ta ne podpira.</p>
+  </footer>
+</div>
+
+<script>
+const TARGET_W = 5.33, MAX_DIST = 3.5, WALL_W = 6.0, WALL_H = 3.0;
+const dec = (n,d=2)=>n.toFixed(d).replace(".",",");
+const trFmt = n => (""+n).replace(".",",");
+const intf = n => n.toLocaleString("sl-SI");
+
+const criteria = [
+  {key:"color",label:"Barvna zvestoba",weight:28,isColor:true,note:"Barvni obseg, kalibracija, odsotnost mavričnih artefaktov. Bistvo prikazovanja umetnin."},
+  {key:"contrast",label:"Kontrast / raven črne",weight:22,note:"Globoke črnine naredijo umetnino berljivo v temnem prostoru. Nativni kontrast, ne tržne dinamične številke."},
+  {key:"longevity",label:"Vzdržljivost in vzdrževanje",weight:18,note:"Ure delovanja laserja in delovanje brez vzdrževanja pri vsakodnevni galerijski rabi."},
+  {key:"install",label:"Ustreznost namestitve",weight:14,note:"Ustreznost projekcije z \u22643,5 m, premik leče, orientacija namestitve in tihost ventilatorja."},
+  {key:"value",label:"Vrednost v proračunu",weight:12,note:"Kakovost slike in izdelave na evro, znotraj 1\u20133 tisoč \u20ac."},
+  {key:"res",label:"Ločljivost / podrobnosti",weight:6,note:"Gostota slikovnih pik pri vaši razdalji gledanja. Za večino sten manj pomembna kot barva."}
+];
+const presets = {
+  "Priporočeno (temna galerija)":{color:28,contrast:22,longevity:18,install:14,value:12,res:6},
+  "Najprej barva":{color:40,contrast:22,longevity:12,install:10,value:10,res:6},
+  "Najprej proračun":{color:20,contrast:15,longevity:15,install:10,value:35,res:5},
+  "Najprej vzdržljivost / stroški":{color:20,contrast:15,longevity:35,install:12,value:13,res:5}
+};
+const candidates = [
+  {name:"Optoma ZH451ST",type:"laser DLP \u00b7 kratkorazdaljni \u00b7 0,496:1",tr:0.496,
+   specs:{Tehn:"DLP",Svetl:"4.200 lm","Ločlj":"1080p",Laser:"30.000 h",Cena:"\u2248 1.400\u20131.700 \u20ac"},
+   scores:{color:68,contrast:78,longevity:92,install:90,value:90,res:70},
+   note:"Izbira glede geometrije in vrednosti. Leča 0,496:1 zapolni steno z ~2,6 m, ponuja pa tudi 360\u00b0 / pokončno projekcijo, štirikotno korekcijo, oceno za 24/7 delovanje in 30.000-urni laser. Enočipni DLP pomeni nekoliko šibkejšo barvno svetlost in majhno tveganje mavričnega učinka \u2014 vredno preizkusa na barvno občutljivih delih."},
+  {name:"Optoma ZH450ST",type:"laser DLP \u00b7 kratkorazdaljni \u00b7 ~0,5:1",tr:0.50,
+   specs:{Tehn:"DLP",Svetl:"4.000 lm","Ločlj":"1080p",Laser:"30.000 h",Cena:"\u2248 1.300\u20131.600 \u20ac"},
+   scores:{color:67,contrast:77,longevity:92,install:86,value:92,res:70},
+   note:"Ekološko ohišni sorodnik modela ZH451ST: enak kratkorazdaljni razred in 30.000-urni laser, običajno nekoliko cenejši. Skoraj enaka ustreznost \u2014 izberite glede na ceno in zalogo ter preverite, ali ima enako prožnost štirikotne korekcije / orientacije, ki jo potrebujete za stropno namestitev."},
+  {name:"Epson PowerLite L255F",type:"laser 3LCD \u00b7 standardna razdalja \u00b7 ~1,2:1",tr:1.2,
+   specs:{Tehn:"3LCD",Svetl:"4.500 lm","Ločlj":"1080p",Laser:"20.000 h",Cena:"\u2248 2.000\u20132.400 \u20ac"},
+   scores:{color:90,contrast:62,longevity:82,install:35,value:74,res:70},
+   note:"Barvni prvak \u2014 trije čipi, brez mavrice, galerijskega razreda \u2014 a njegova standardna leča ne more zapolniti vaše stene s 3,5 m (glej vrstico o projekciji). Za uporabo barv 3LCD na tej razdalji bi potrebovali inštalacijsko ohišje z zamenljivo lečo, kar preseže 3.000 \u20ac. Vključen tukaj, da je kompromis viden."}
+];
+const checklist = [
+  ["Projekcijsko razmerje in razdalja (odloča o vsem)","Preverite, ali leča zapolni ~5,33 m širine z \u22643,5 m \u2014 to pomeni projekcijsko razmerje okoli 0,5:1. To eno preverjanje izloči večino standardnorazdaljnih modelov."],
+  ["Orientacija namestitve in ocena obremenitve","Preverite, ali je enota ocenjena za stropno / nagnjeno namestitev in neprekinjeno vsakodnevno delovanje. Načina 360\u00b0 in pokončno pomagata poravnati fiksno sliko."],
+  ["Premik leče ali štirikotna korekcija","Fiksna namestitev se redko poravna popolnoma. Geometrijska korekcija poravna sliko brez mehkobe, ki jo doda močna trapezna korekcija."],
+  ["Nativni (ne dinamični) kontrast","Vprašajte za nativno vrednost. Dinamični / tržni kontrast je za statično delo na temni steni nepomemben."],
+  ["Hrup ventilatorja v dB","Tiha galerija ojača hrup ventilatorja. Ciljajte na \u226430 dB v eko / zatemnjenem načinu pri svetlosti, ki jo boste dejansko uporabljali."],
+  ["Barvni načini in kalibracija","Poiščite nevtralni / sRGB način in ročne barvne nastavitve, da uskladite z delom, ne pa da sprejmete izrazito tovarniško nastavitev."],
+  ["Garancija in kritje svetlobnega vira","Preverite leta garancije in ali je laserski vir vključen. Pridobite pisno potrdilo."]
+];
+
+function fit(tr){
+  const distNeeded = tr * TARGET_W;
+  const fills = distNeeded <= MAX_DIST + 1e-9;
+  const maxWAt = MAX_DIST / tr;
+  return {distNeeded, fills, maxWAt};
+}
+
+const weightsEl=document.getElementById("weights");
+criteria.forEach(c=>{
+  const row=document.createElement("div");
+  row.className="wrow"+(c.isColor?" is-color":"");
+  row.innerHTML=`<div class="wlabel"><span class="swatch"></span>${c.label}</div>
+    <div class="wval" id="val-${c.key}">${c.weight}%</div>
+    <div class="wnote">${c.note}</div>
+    <input type="range" min="0" max="50" value="${c.weight}" id="rng-${c.key}" aria-label="Utež: ${c.label}">`;
+  weightsEl.appendChild(row);
+});
+const presetsEl=document.getElementById("presets");
+Object.keys(presets).forEach(name=>{
+  const b=document.createElement("button");b.className="preset";b.textContent=name;
+  b.onclick=()=>applyPreset(name);presetsEl.appendChild(b);
+});
+const clEl=document.getElementById("checklist");
+checklist.forEach((it,i)=>{
+  const d=document.createElement("div");d.className="cl-item";
+  d.innerHTML=`<div class="cl-num">${String(i+1).padStart(2,"0")}</div><div><b>${it[0]}</b><p>${it[1]}</p></div>`;
+  clEl.appendChild(d);
+});
+
+const cardsEl=document.getElementById("cards");
+const cardNodes={};
+candidates.forEach(c=>{
+  const f=fit(c.tr);
+  const card=document.createElement("div");card.className="card";
+  const specHtml=Object.entries(c.specs).map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join("");
+  const barsHtml=criteria.map(cr=>`<div class="bar-row${cr.isColor?" is-color":""}">
+      <span class="bar-name">${cr.label}</span>
+      <div class="track"><div class="fill" data-k="${cr.key}"></div></div>
+      <span class="bar-val">${c.scores[cr.key]}</span></div>`).join("");
+  const badge=f.fills
+    ? `<span class="fitbadge ok">\u2713 Zapolni steno 6\u00d73</span>`
+    : `<span class="fitbadge no">\u2717 Ne zapolni s 3,5 m</span>`;
+  const throwTxt=f.fills
+    ? `Razmerje ${trFmt(c.tr)}:1 \u2014 doseže 5,33 m širine z \u2248${dec(f.distNeeded)} m (znotraj vaše omejitve 3,5 m).`
+    : `Razmerje ${trFmt(c.tr)}:1 \u2014 pri največ 3,5 m ustvari le \u2248${dec(f.maxWAt)} m širine; za zapolnitev stene potrebuje \u2248${dec(f.distNeeded,1)} m.`;
+  card.innerHTML=`<div class="card-top">
+      <div class="rankbadge"></div>
+      <div class="titleblock">
+        <div class="cname">${c.name}</div>
+        <div class="ctype">${c.type}</div>
+        ${badge}
+        <span class="recflag">Priporočeno pri trenutnih utežeh</span>
+      </div>
+      <div class="scoreblock"><div class="bigscore">0</div><div class="scorelabel">utežena ocena</div></div>
+    </div>
+    <div class="throwline">${throwTxt}</div>
+    <div class="specs">${specHtml}</div>
+    <details class="detwrap"><summary>razčlenitev po dejavnikih in opombe</summary>
+      <div class="bars">${barsHtml}</div><p class="cnote">${c.note}</p></details>`;
+  cardsEl.appendChild(card);cardNodes[c.name]=card;
+});
+
+function currentWeights(){const w={};criteria.forEach(c=>w[c.key]=+document.getElementById("rng-"+c.key).value);return w;}
+function recompute(){
+  const w=currentWeights();const total=Object.values(w).reduce((a,b)=>a+b,0)||1;
+  criteria.forEach(c=>document.getElementById("val-"+c.key).textContent=Math.round(w[c.key]/total*100)+"%");
+  document.getElementById("sumtext").textContent="Surove uteži skupaj "+total+"  \u00b7  prikazano normalizirano na 100 %";
+  const scored=candidates.map(c=>{let s=0;criteria.forEach(cr=>s+=c.scores[cr.key]*w[cr.key]);return {name:c.name,score:s/total};})
+    .sort((a,b)=>b.score-a.score);
+  scored.forEach((s,i)=>{
+    const card=cardNodes[s.name];card.style.order=i;card.classList.toggle("rank1",i===0);
+    card.querySelector(".rankbadge").textContent=i+1;
+    card.querySelector(".bigscore").textContent=dec(s.score,1);
+    const cand=candidates.find(c=>c.name===s.name);
+    card.querySelectorAll(".fill").forEach(f=>f.style.width=cand.scores[f.dataset.k]+"%");
+  });
+  cardsEl.style.display="flex";cardsEl.style.flexDirection="column";
+}
+function applyPreset(name){
+  const p=presets[name];criteria.forEach(c=>document.getElementById("rng-"+c.key).value=p[c.key]);
+  document.querySelectorAll(".preset").forEach(b=>b.classList.toggle("active",b.textContent===name));
+  recompute();
+}
+document.getElementById("resetBtn").onclick=()=>applyPreset("Priporočeno (temna galerija)");
+criteria.forEach(c=>document.getElementById("rng-"+c.key).addEventListener("input",()=>{
+  document.querySelectorAll(".preset").forEach(b=>b.classList.remove("active"));recompute();}));
+
+const calcModel=document.getElementById("calcModel");
+candidates.forEach((c,i)=>{const o=document.createElement("option");o.value=i;o.textContent=`${c.name} (${trFmt(c.tr)}:1)`;calcModel.appendChild(o);});
+function calc(){
+  const c=candidates[+calcModel.value];const d=+document.getElementById("calcDist").value;
+  document.getElementById("calcDistVal").textContent=dec(d)+" m";
+  let w=d/c.tr;let h=w*9/16;let capped=false;
+  if(h>WALL_H){h=WALL_H;w=h*16/9;capped=true;}
+  document.getElementById("calcSize").innerHTML=dec(w)+" m &times; "+dec(h)+" m";
+  const el=document.getElementById("calcVerdict");
+  if(w>=TARGET_W-0.05){
+    el.textContent=capped?"Zapolni višino 3 m \u2014 sliko po višini omejuje stena":"Zapolni višino stene";
+  } else {
+    el.textContent="Premajhna \u2014 za "+dec(TARGET_W-w)+" m premalo, da bi zapolnila steno";
+  }
+}
+calcModel.addEventListener("change",calc);
+document.getElementById("calcDist").addEventListener("input",calc);
+
+function tco(){
+  const hpd=Math.max(1,+document.getElementById("hpd").value||8);
+  const yrs=Math.max(1,+document.getElementById("yrs").value||10);
+  const hours=hpd*360*yrs;const swaps=Math.floor(hours/4000);const cost=swaps*200;
+  const yrTxt=yrs===1?"1 letu":yrs+" letih";
+  document.getElementById("tcoSave").innerHTML=intf(cost)+" &euro;";
+  document.getElementById("tcoLbl").innerHTML=`prihranka pri žarnicah v ${yrTxt} (${intf(hours)} ur delovanja \u2248 ${swaps} preprečenih zamenjav žarnice) \u2014 poleg izpadov in barvnega zdrsa sredi razstave, s katerimi se nikoli ne ukvarjate.`;
+}
+["hpd","yrs"].forEach(id=>document.getElementById(id).addEventListener("input",tco));
+
+applyPreset("Priporočeno (temna galerija)");calc();tco();
+</script>
+</body>
+</html>
