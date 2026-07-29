@@ -167,6 +167,18 @@
   .rline.est .rp{color:var(--warn)}
   .poerow{display:flex;align-items:center;gap:9px;margin:16px 0 0;font-size:13.5px;color:var(--muted);cursor:pointer}
   .poerow input{width:16px;height:16px;accent-color:var(--accent);flex:none}
+  .storeline{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.55}
+  .storeline a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-soft)}
+  .storeline a:hover{border-color:var(--accent)}
+  .cprice{display:flex;flex-direction:column;align-items:flex-end}
+  .cprice small{font-weight:400;font-size:11px;color:var(--muted);margin-top:2px}
+  .disc{color:var(--warn);font-weight:600}
+  .opexrow{margin-top:6px}
+  .opexline{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:baseline;padding:11px 0;border-top:1px dashed var(--hair-strong)}
+  .opexline .rk{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
+  .opexline .rn{color:var(--ink);font-size:14px}
+  .opexline .rn small{color:var(--muted);display:block;font-size:12px;margin-top:2px}
+  .opexline .rp{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--ink);white-space:nowrap}
   .tco-out .verdict{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.25);
     font-family:"IBM Plex Mono",monospace;font-size:13px}
   @media(max-width:640px){
@@ -281,17 +293,19 @@
 
   <section id="sec-total">
     <div class="sec-head"><span class="sec-num">06</span><h2>Skupna cena postaje</h2></div>
-    <p class="sec-sub">Vsota izbranih komponent — projektor, računalnik in senzor — z morebitnimi PoE dodatki in licenco vmesne opreme. Cene so približne, brez DDV, zbrane okoli julija 2026; pred nabavo pridobite uradno ponudbo.</p>
+    <p class="sec-sub">Enkratna strojna oprema (kapitalski strošek) — projektor, računalnik in senzor — z morebitnimi PoE dodatki. Vsaka postavka ima <b>osnovno (neto) ceno</b>, <b>22 % DDV</b> in <b>povezavo do trgovine</b>. Licenca Nuitrack je <b>letna naročnina</b> in je prikazana ločeno. Cene so zbrane okoli julija 2026 in so volatilne — preverite prek povezav pred nabavo.</p>
     <div class="panel" style="margin-top:22px">
       <div class="tco-grid">
         <div>
           <div class="rollup" id="rollup"></div>
           <label class="poerow"><input type="checkbox" id="poeSwitch"> PoE stikalo že obstaja (odštej PoE dodatke)</label>
+          <label class="poerow"><input type="checkbox" id="spareSwitch"> Vključi rezervni komplet (PC + senzor) — priporočeno za stalno postavitev</label>
+          <div class="opexrow" id="opexrow"></div>
           <p class="tco-note" id="totalNote"></p>
         </div>
         <div class="tco-out">
           <div class="big" id="totalNet">—</div>
-          <div class="lbl">neto vsota, brez DDV</div>
+          <div class="lbl">neto (osnovna) vsota strojne opreme, brez DDV</div>
           <div class="verdict" id="totalGross"></div>
         </div>
       </div>
@@ -336,6 +350,26 @@ const dec = (n,d=2)=>n.toFixed(d).replace(".",",");
 const trFmt = n => (""+n).replace(".",",");
 const intf = n => n.toLocaleString("sl-SI");
 
+/* Cene: neto (osnovne, brez DDV) v EUR, iz EU trgovin (DE/BE/PL, skladišče v EU).
+   Trgovine navajajo ceno z DDV svoje države (npr. DE 19 %); neto = cena / (1 + DDV_trgovine).
+   Na neto se v vsoti obračuna SI DDV 22 %. Vse jul. 2026 — volatilno, preveri prek povezav. */
+const netVat=n=>Math.round(n*1.22); // neto → z DDV (SI 22 %)
+const RAM_NET=72, SSD_NET=62;       // 32 GB DDR5 SO-DIMM + 1 TB Gen4 NVMe (neto)
+const POE_ACC=48;                   // M12→RJ45 kabel (~27) + PoE injektor (~20), neto
+const NUITRACK_AI=46, NUITRACK_CREATIVE=183; // $49,99 / $199 na leto (neto EUR)
+
+function cardFoot(c){
+  const gross=netVat(c.net);
+  const bb=c.barebone?` · <span class="disc">barebone</span> — v ceni ni RAM/SSD (doda ~${intf(RAM_NET+SSD_NET)} €)`:"";
+  const disc=c.discontinued?` · <span class="disc">UKINJEN 2023</span>`:"";
+  return `<div class="cardfoot">
+      <button class="selectbtn" data-id="${c.id}">Izberi za postajo</button>
+      <span class="selflag">Izbrano</span>
+      <span class="cprice">≈ ${intf(c.net)} € <small>+ 22 % DDV = ${intf(gross)} €</small></span>
+    </div>
+    <div class="storeline"><a href="${c.url}" target="_blank" rel="noopener">${c.store} ↗</a> · ${c.orig}${bb}${disc} · cena jul. 2026, preveri</div>`;
+}
+
 const criteria = [
   {key:"color",label:"Barvna zvestoba",weight:28,isColor:true,note:"Barvni obseg, kalibracija, odsotnost mavričnih artefaktov. Bistvo prikazovanja umetnin."},
   {key:"contrast",label:"Kontrast / raven črne",weight:22,note:"Globoke črnine naredijo umetnino berljivo v temnem prostoru. Nativni kontrast, ne tržne dinamične številke."},
@@ -351,16 +385,16 @@ const presets = {
   "Najprej vzdržljivost / stroški":{color:20,contrast:15,longevity:35,install:12,value:13,res:5}
 };
 const candidates = [
-  {id:"optoma_zh451st",price:1550,name:"Optoma ZH451ST",type:"laser DLP \u00b7 kratkorazdaljni \u00b7 0,496:1",tr:0.496,
-   specs:{Tehn:"DLP",Svetl:"4.200 lm","Ločlj":"1080p",Laser:"30.000 h",Cena:"\u2248 1.400\u20131.700 \u20ac"},
+  {id:"optoma_zh451st",net:1134,store:"Beamer.pro (DE) / Geizhals EU",url:"https://beamer.pro/beamer/optoma-zh451st",orig:"\u2248 1.349 \u20ac z DDV (EU)",name:"Optoma ZH451ST",type:"laser DLP \u00b7 kratkorazdaljni \u00b7 0,496:1",tr:0.496,
+   specs:{Tehn:"DLP",Svetl:"4.200 lm","Ločlj":"1080p",Laser:"30.000 h"},
    scores:{color:68,contrast:78,longevity:92,install:90,value:90,res:70},
    note:"Izbira glede geometrije in vrednosti. Leča 0,496:1 zapolni steno z ~2,6 m, ponuja pa tudi 360\u00b0 / pokončno projekcijo, štirikotno korekcijo, oceno za 24/7 delovanje in 30.000-urni laser. Enočipni DLP pomeni nekoliko šibkejšo barvno svetlost in majhno tveganje mavričnega učinka \u2014 vredno preizkusa na barvno občutljivih delih."},
-  {id:"optoma_zh450st",price:1450,name:"Optoma ZH450ST",type:"laser DLP \u00b7 kratkorazdaljni \u00b7 ~0,5:1",tr:0.50,
-   specs:{Tehn:"DLP",Svetl:"4.000 lm","Ločlj":"1080p",Laser:"30.000 h",Cena:"\u2248 1.300\u20131.600 \u20ac"},
+  {id:"optoma_zh450st",net:1023,store:"Geizhals EU",url:"https://geizhals.eu/optoma-zh450-e9pd7l321ez1-a2901920.html",orig:"\u2248 1.218 \u20ac z DDV (preveri ST razli\u010dico)",name:"Optoma ZH450ST",type:"laser DLP \u00b7 kratkorazdaljni \u00b7 ~0,5:1",tr:0.50,
+   specs:{Tehn:"DLP",Svetl:"4.000 lm","Ločlj":"1080p",Laser:"30.000 h"},
    scores:{color:67,contrast:77,longevity:92,install:86,value:92,res:70},
    note:"Ekološko ohišni sorodnik modela ZH451ST: enak kratkorazdaljni razred in 30.000-urni laser, običajno nekoliko cenejši. Skoraj enaka ustreznost \u2014 izberite glede na ceno in zalogo ter preverite, ali ima enako prožnost štirikotne korekcije / orientacije, ki jo potrebujete za stropno namestitev."},
-  {id:"epson_l255f",price:2200,name:"Epson PowerLite L255F",type:"laser 3LCD \u00b7 standardna razdalja \u00b7 ~1,2:1",tr:1.2,
-   specs:{Tehn:"3LCD",Svetl:"4.500 lm","Ločlj":"1080p",Laser:"20.000 h",Cena:"\u2248 2.000\u20132.400 \u20ac"},
+  {id:"epson_l255f",net:1515,store:"Redcorp",url:"https://www.redcorp.com/en/product/projector-wuxga/epson/eb-l255f-digital-signage-projector-3lcd-4500-lm-full-hd-v11ha17140/1925y119",orig:"1.515 \u20ac brez DDV",discontinued:true,name:"Epson PowerLite L255F",type:"laser 3LCD \u00b7 standardna razdalja \u00b7 ~1,2:1",tr:1.2,
+   specs:{Tehn:"3LCD",Svetl:"4.500 lm","Ločlj":"1080p",Laser:"20.000 h"},
    scores:{color:90,contrast:62,longevity:82,install:35,value:74,res:70},
    note:"Barvni prvak \u2014 trije čipi, brez mavrice, galerijskega razreda \u2014 a njegova standardna leča ne more zapolniti vaše stene s 3,5 m (glej vrstico o projekciji). Za uporabo barv 3LCD na tej razdalji bi potrebovali inštalacijsko ohišje z zamenljivo lečo, kar preseže 3.000 \u20ac. Vključen tukaj, da je kompromis viden."}
 ];
@@ -438,7 +472,7 @@ candidates.forEach(c=>{
     <div class="specs">${specHtml}</div>
     <details class="detwrap"><summary>razčlenitev po dejavnikih in opombe</summary>
       <div class="bars">${barsHtml}</div><p class="cnote">${c.note}</p></details>
-    <div class="cardfoot"><button class="selectbtn" data-id="${c.id}">Izberi za postajo</button><span class="selflag">Izbrano</span><span class="cprice">≈ ${intf(c.price)} €</span></div>`;
+    ${cardFoot(c)}`;
   cardsEl.appendChild(card);cardNodes[c.name]=card;
 });
 
@@ -499,8 +533,6 @@ applyPreset("Priporočeno (temna galerija)");calc();tco();
 
 /* ============ Station: compute + sensor matrices + combined price ============ */
 const selection={projector:null,pc:null,sensor:null};
-const priceStr=n=>"≈ "+intf(n)+" €";
-const POE_ACC=58, NUITRACK_EST=200;
 
 const computeCriteria=[
   {key:"auto",label:"Zanesljivost & avtomatizacija",weight:30,note:"BIOS obnovitev po izpadu napajanja + RTC urnik za samodejni dnevni vklop. Brez tega ni nenadzorovane postavitve."},
@@ -517,24 +549,24 @@ const computePresets={
   "Najprej proračun":{auto:24,linux:12,thermal:12,perf:10,value:34,longevity:8}
 };
 const computeCandidates=[
-  {id:"geekom_a6",price:499,name:"Geekom A6",type:"Ryzen 7 6800H · Radeon 680M",
-   specs:{CPU:"Ryzen 7 6800H",iGPU:"Radeon 680M",RAM:"32 GB",Disk:"1 TB",Cena:"≈ 499 €"},
+  {id:"geekom_a6",net:402,store:"Geekom EU / Amazon.de",url:"https://geizhals.eu/?fs=geekom+a6",orig:"≈ 479 € z DDV (EU)",name:"Geekom A6",type:"Ryzen 7 6800H · Radeon 680M · komplet",
+   specs:{CPU:"Ryzen 7 6800H",iGPU:"Radeon 680M",RAM:"32 GB (vključen)",Disk:"1 TB (vključen)"},
    scores:{auto:90,linux:80,thermal:60,perf:86,value:92,longevity:72},
-   note:"Privzeta izbira: BIOS obnovitev po izpadu + RTC urnik, močan iGPU. Radeon 680M je dobro podprt v Mesa; MediaTek Wi-Fi je v Linuxu muhast — uporabite žični ethernet."},
-  {id:"geekom_it12",price:459,name:"Geekom IT12",type:"Intel · najboljša Linux gotovost",
-   specs:{CPU:"Intel Core i",iGPU:"Intel Iris Xe",RAM:"32 GB",Disk:"1 TB",Cena:"≈ 459 €"},
+   note:"Privzeta izbira in edini v tem seznamu, ki že vključuje 32 GB RAM + 1 TB SSD. BIOS obnovitev po izpadu + RTC urnik, močan iGPU. Radeon 680M je dobro podprt v Mesa; MediaTek Wi-Fi je v Linuxu muhast — uporabite žični ethernet."},
+  {id:"geekom_it12",net:377,store:"Geekom EU / Amazon.de",url:"https://geizhals.eu/?fs=geekom+it12",orig:"≈ 449 € z DDV (EU)",name:"Geekom IT12",type:"Intel i7-12650H · komplet",
+   specs:{CPU:"i7-12650H",iGPU:"Intel Iris Xe",RAM:"32 GB (vključen)",Disk:"1 TB (vključen)"},
    scores:{auto:88,linux:92,thermal:60,perf:72,value:88,longevity:74},
-   note:"Intel iGPU + Intel Wi-Fi = najbolj gotovi gonilniki v Linuxu. Odlična izbira, če je OS Linux in ne potrebujete največje 3D zmogljivosti."},
-  {id:"asus_nuc14pro",price:750,name:"ASUS NUC 14 Pro",type:"Intel · poslovni · 3-letna podpora",
-   specs:{CPU:"Intel Core Ultra",iGPU:"Intel",RAM:"32 GB",Disk:"1 TB",Cena:"≈ 600–900 €"},
+   note:"Intel iGPU + Intel Wi-Fi = najbolj gotovi gonilniki v Linuxu; RAM + SSD vključena (DDR4). Odlična izbira, če je OS Linux in ne potrebujete največje 3D zmogljivosti."},
+  {id:"asus_nuc14pro",net:419,barebone:true,store:"Geizhals EU (barebone)",url:"https://geizhals.eu/asus-nuc-14-pro-kit-barebone-v158051.html",orig:"barebone od ≈ 499 € z DDV",name:"ASUS NUC 14 Pro (barebone)",type:"Intel Core Ultra · poslovni · brez RAM/SSD",
+   specs:{CPU:"Core Ultra 5 125H",iGPU:"Intel Arc",RAM:"ni vključen",Disk:"ni vključen"},
    scores:{auto:82,linux:88,thermal:62,perf:88,value:60,longevity:92},
-   note:"Poslovni razred z dolgo razpoložljivostjo in 3-letno podporo. BIOS obnovitev po izpadu zahteva različico ≥0042 — preverite. Najboljši za dolgoživost, a dražji."},
-  {id:"fanless_industrial_n100",price:575,name:"Industrijski N100 (brez ventilatorja)",type:"pasivno hlajenje · zaprto ohišje",
-   specs:{CPU:"Intel N100",iGPU:"Intel UHD",RAM:"16 GB",Disk:"512 GB",Cena:"≈ 450–700 €"},
+   note:"Poslovni razred z dolgo razpoložljivostjo in 3-letno podporo, a prodaja se kot barebone komplet — RAM in SSD dokupite ločeno (~145 € neto). BIOS obnovitev po izpadu zahteva različico ≥0042 — preverite."},
+  {id:"fanless_industrial_n100",net:252,barebone:true,store:"Geizhals EU (primer)",url:"https://geizhals.eu/?cat=barebone&xf=1049_fanless",orig:"barebone od ≈ 300 € z DDV",name:"Industrijski N100 (brez ventilatorja)",type:"pasivno hlajenje · zaprto ohišje · pogosto barebone",
+   specs:{CPU:"Intel N100",iGPU:"Intel UHD",RAM:"pogosto ni vključen",Disk:"pogosto ni vključen"},
    scores:{auto:70,linux:78,thermal:95,perf:45,value:70,longevity:84},
-   note:"Za 24/7 in zaprta ali prašna ohišja: brez ventilatorja, brez prahu v hladilniku. BIOS obnovitev + RTC preverite na točnem SKU — se razlikuje. Šibkejši za 3D."},
-  {id:"mac_mini",price:0,excluded:true,name:"Apple Mac mini",type:"izločeno · ni avtomatizacije",
-   specs:{CPU:"Apple M-series",Cena:"—"},
+   note:"Za 24/7 in zaprta ali prašna ohišja: brez ventilatorja. Večina industrijskih SKU-jev je barebone — RAM in SSD dokupite ločeno. BIOS obnovitev + RTC preverite na točnem SKU. Šibkejši za 3D."},
+  {id:"mac_mini",net:0,excluded:true,name:"Apple Mac mini",type:"izločeno · ni avtomatizacije",
+   specs:{CPU:"Apple M-series"},
    note:"Izločeno: nima BIOS obnovitve po izpadu napajanja niti RTC urnika za vklop, zato ga ni mogoče samodejno vključiti s stikalno uro. Za nenadzorovano dnevno vključevanje neprimeren."}
 ];
 
@@ -554,32 +586,32 @@ const sensorPresets={
   "Onboard AI / procesiranje":{range:12,fov:24,lowlight:10,longevity:14,ai:30,value:5,conn:5}
 };
 const sensorCandidates=[
-  {id:"orbbec_gemini2",price:225,connection:"usb",name:"Orbbec Gemini 2",type:"active stereo · 91° · USB",
-   specs:{Tehn:"active stereo",FOV:"91°",Doseg:"0,12–10 m",Priključek:"USB",Cena:"≈ 225 €"},
+  {id:"orbbec_gemini2",net:374,connection:"usb",store:"MyBotShop (DE)",url:"https://www.mybotshop.de/Orbbec-Gemini-2_1",orig:"444,95 € z DDV (DE)",name:"Orbbec Gemini 2",type:"active stereo · 91° · USB",
+   specs:{Tehn:"active stereo",FOV:"91°",Doseg:"0,12–10 m",Priključek:"USB"},
    scores:{range:85,fov:88,lowlight:82,longevity:84,ai:30,value:95,conn:85},
    note:"Privzeta proračunska izbira; deluje z Nuitrack (okostje + odprta/stisnjena dlan, več uporabnikov). Najboljše razmerje cena/zmogljivost za USB postavitev na projektorju."},
-  {id:"orbbec_gemini335l",price:484,connection:"usb",name:"Orbbec Gemini 335L",type:"active stereo · ~90° · USB",
-   specs:{Tehn:"active stereo",FOV:"~90°",Doseg:"0,15–5 m",Priključek:"USB",Cena:"≈ 484 €"},
+  {id:"orbbec_gemini335l",net:429,connection:"usb",store:"Reichelt (DE)",url:"https://www.reichelt.com/de/en/shop/product/orbbec_gemini_335l-395026",orig:"510,95 € z DDV (DE)",name:"Orbbec Gemini 335L",type:"active stereo · ~90° · USB",
+   specs:{Tehn:"active stereo",FOV:"~90°",Doseg:"0,15–5 m",Priključek:"USB"},
    scores:{range:80,fov:86,lowlight:82,longevity:84,ai:30,value:70,conn:85},
    note:"Širša različica družine Gemini. Smiselna, če potrebujete več kakovosti globine kot pri Gemini 2, a ostajate na USB."},
-  {id:"orbbec_femto_bolt",price:700,connection:"usb",name:"Orbbec Femto Bolt",type:"ToF · 120° · USB",
-   specs:{Tehn:"ToF",FOV:"120°",Doseg:"0,25–5 m",Priključek:"USB",Cena:"≈ 700 €"},
+  {id:"orbbec_femto_bolt",net:588,connection:"usb",store:"MyBotShop (DE)",url:"https://www.mybotshop.de/Orbbec-Femto-Bolt_1",orig:"699,95 € z DDV (DE)",name:"Orbbec Femto Bolt",type:"ToF · 120° · USB",
+   specs:{Tehn:"ToF",FOV:"120°",Doseg:"0,25–5 m",Priključek:"USB"},
    scores:{range:78,fov:92,lowlight:85,longevity:78,ai:30,value:55,conn:82},
-   note:"Naslednik Azure Kinect (ToF), širok FOV in dobro v šibki svetlobi. Dražji; USB. Dobra izbira za širok zajem brez PoE."},
-  {id:"realsense_d455",price:690,connection:"usb",name:"Intel RealSense D455",type:"active stereo · 90° · USB",
-   specs:{Tehn:"active stereo",FOV:"90°",Doseg:"0,6–6 m",Priključek:"USB",Cena:"≈ 560–825 €"},
+   note:"Naslednik Azure Kinect (ToF), širok FOV in dobro v šibki svetlobi. Dražji; USB. Ob preverjanju je bil na Orbbec Store razprodan — preverite zalogo. Dobra izbira za širok zajem brez PoE."},
+  {id:"realsense_d455",net:403,connection:"usb",store:"Reichelt (DE)",url:"https://www.reichelt.com/de/en/depth-camera-intel-realsense-8482-d455-intel-d455-p291513.html",orig:"≈ 480 € z DDV (ocena; omejena zaloga v EU)",name:"Intel RealSense D455",type:"active stereo · 90° · USB",
+   specs:{Tehn:"active stereo",FOV:"90°",Doseg:"0,6–6 m",Priključek:"USB"},
    scores:{range:78,fov:86,lowlight:70,longevity:45,ai:30,value:50,conn:82},
-   note:"Tehnično zmogljiv, a slaba vrednost v EU in Intel to linijo ukinja — za stalno postavitev tvegano glede dolgoživosti in delov."},
-  {id:"oak_d_pro_poe_fixed",price:775,connection:"poe",name:"OAK-D Pro PoE (fiksni fokus)",type:"active stereo · ~72° · PoE",
-   specs:{Tehn:"active stereo",FOV:"~72°",Doseg:"~0,7–8 m",Priključek:"PoE",AI:"onboard",Cena:"≈ 775 € (+58 dod.)"},
+   note:"Tehnično zmogljiv, a Intel to linijo ukinja — pri EU trgovcih (npr. UnboundXR) že označen kot razprodaja/ni več na voljo. Za stalno postavitev tvegano glede dolgoživosti in delov; cena je ocena. Kupite rezervo ali izberite Orbbec/Luxonis."},
+  {id:"oak_d_pro_poe_fixed",net:455,connection:"poe",store:"MyBotShop (DE)",url:"https://www.mybotshop.de/Luxonis-DepthAI-OAK-D-Pro-POE-IP67-Fixed-Focus_1",orig:"540,95 € z DDV (DE)",name:"OAK-D Pro PoE (fiksni fokus)",type:"active stereo · ~72° · PoE",
+   specs:{Tehn:"active stereo",FOV:"~72°",Doseg:"~0,7–8 m",Priključek:"PoE",AI:"onboard"},
    scores:{range:82,fov:70,lowlight:82,longevity:88,ai:90,value:55,conn:60},
    note:"PoE + onboard AI (DepthAI/geaxgx, brezplačno), en kabel do oddaljene omare. Ožji FOV — primerneje za enega uporabnika. Doda PoE dodatke, če ni PoE stikala."},
-  {id:"oak_d_pro_poe_wide",price:810,connection:"poe",name:"OAK-D Pro PoE (širokokotni)",type:"active stereo · ~120–150° · PoE",
-   specs:{Tehn:"active stereo",FOV:"120–150°",Doseg:"~0,7–8 m",Priključek:"PoE",AI:"onboard",Cena:"≈ 810 € (+58 dod.)"},
+  {id:"oak_d_pro_poe_wide",net:602,connection:"poe",store:"Botland (EU/PL)",url:"https://botland.store/modules-smart-cameras/24901-luxonis-oak-d-pro-w-poe-ov9782-ai-set-for-image-recognition-fixed-focus.html",orig:"715,90 € z DDV / 601,60 € neto",name:"OAK-D Pro W PoE (širokokotni)",type:"active stereo · ~120–150° · PoE",
+   specs:{Tehn:"active stereo",FOV:"120–150°",Doseg:"~0,7–8 m",Priključek:"PoE",AI:"onboard"},
    scores:{range:82,fov:92,lowlight:82,longevity:88,ai:90,value:55,conn:60},
    note:"Najboljši za dva uporabnika prek PoE: širok FOV + onboard body/hand pose (DepthAI). Za oddaljeno omaro en sam kabel. Doda PoE dodatke brez PoE stikala."},
-  {id:"femto_mega",price:989,connection:"poe",name:"Orbbec Femto Mega",type:"ToF · 120° · PoE · onboard",
-   specs:{Tehn:"ToF",FOV:"120°",Doseg:"0,25–5 m",Priključek:"PoE",AI:"Jetson",Cena:"≈ 989 € (+58 dod.)"},
+  {id:"femto_mega",net:954,connection:"poe",store:"MyBotShop (DE)",url:"https://www.mybotshop.de/Orbbec-Femto-Mega_1",orig:"1.135,95 € z DDV (DE)",name:"Orbbec Femto Mega",type:"ToF · 120° · PoE · onboard",
+   specs:{Tehn:"ToF",FOV:"120°",Doseg:"0,25–5 m",Priključek:"PoE",AI:"Jetson"},
    scores:{range:78,fov:92,lowlight:85,longevity:80,ai:88,value:45,conn:62},
    note:"Vrhunski: PoE + onboard (Jetson) + širok ToF. Najdražji; smiseln, ko potrebujete PoE, širok zajem in procesiranje na kameri hkrati."},
   {id:"leap_motion",excluded:true,name:"Ultraleap / Leap Motion",type:"izločeno · prekratek doseg + EOL",
@@ -598,8 +630,12 @@ const sensorCandidates=[
 
 function middlewareFor(s){
   if(!s) return null;
-  if(s.id.indexOf("oak_")===0) return {label:"DepthAI (geaxgx)",price:0,est:false,sub:"odprtokodno / DIY, brezplačno"};
-  return {label:"Nuitrack",price:NUITRACK_EST,est:true,sub:"plačljiva licenca — ocena, pridobi ponudbo"};
+  if(s.id.indexOf("oak_")===0)
+    return {label:"DepthAI (geaxgx)",perYear:0,recurring:false,
+      sub:"odprtokodno / DIY — 0 €",url:"https://github.com/geaxgx/depthai_blazepose"};
+  return {label:"Nuitrack (naročnina)",perYear:NUITRACK_CREATIVE,recurring:true,
+    sub:`naročnina: AI ≈ ${NUITRACK_AI} €/leto ali Creative (Unity/Unreal/TouchDesigner) ≈ ${NUITRACK_CREATIVE} €/leto, na senzor`,
+    url:"https://nuitrack.com/"};
 }
 
 const byId={};
@@ -659,7 +695,7 @@ function createMatrix(cfg){
         <div class="specs">${specHtml}</div>
         <details class="detwrap"><summary>razčlenitev po dejavnikih in opombe</summary>
           <div class="bars">${barsHtml}</div><p class="cnote">${c.note}</p></details>
-        <div class="cardfoot"><button class="selectbtn" data-id="${c.id}">Izberi za postajo</button><span class="selflag">Izbrano</span><span class="cprice">${priceStr(c.price)}</span></div>`;
+        ${cardFoot(c)}`;
     }
     cardsEl.appendChild(card);cardNodes[c.id]=card;
   });
@@ -696,31 +732,49 @@ function createMatrix(cfg){
   return {recompute,applyPreset};
 }
 
+function pcTotalNet(pc){ return pc.net + (pc.barebone ? RAM_NET+SSD_NET : 0); } // vključi RAM/SSD če barebone
+
 function renderTotal(){
   const proj=byId[selection.projector], pc=byId[selection.pc], sen=byId[selection.sensor];
   const rows=[];let net=0;
-  const push=(kind,name,price,opts={})=>{rows.push({kind,name,price,est:opts.est,sub:opts.sub});if(price)net+=price;};
-  if(proj)push("Projektor",proj.name,proj.price);
-  if(pc)push("Računalnik",pc.name,pc.price);
-  if(sen)push("Senzor",sen.name,sen.price,{sub:sen.specs.Priključek?("priključek "+sen.specs.Priključek):""});
+  const push=(kind,name,price,opts={})=>{rows.push({kind,name,price,sub:opts.sub,link:opts.link});if(typeof price==="number")net+=price;};
+  const link=c=>`<a href="${c.url}" target="_blank" rel="noopener">${c.store} ↗</a>`;
+  if(proj)push("Projektor",proj.name,proj.net,{sub:proj.orig+" · "+link(proj)});
+  if(pc){
+    push("Računalnik",pc.name,pc.net,{sub:pc.orig+" · "+link(pc)});
+    if(pc.barebone)push("RAM + SSD","32 GB DDR5 + 1 TB NVMe",RAM_NET+SSD_NET,{sub:"barebone enota — dokup pomnilnika in diska"});
+  }
+  if(sen)push("Senzor",sen.name,sen.net,{sub:sen.orig+" · priključek "+(sen.specs.Priključek||"—")+" · "+link(sen)});
   const poeSwitch=document.getElementById("poeSwitch").checked;
   if(sen&&sen.connection==="poe"&&!poeSwitch)
     push("PoE dodatki","M12→RJ45 kabel + PoE injektor",POE_ACC,{sub:"potrebno pri PoE senzorju brez PoE stikala"});
-  const mw=middlewareFor(sen);
-  if(mw)push("Vmesna opr.",mw.label,mw.price,{est:mw.est,sub:mw.sub});
-  const rEl=document.getElementById("rollup");
-  rEl.innerHTML=rows.map(r=>`<div class="rline${r.est?" est":""}">
+  const spare=document.getElementById("spareSwitch").checked;
+  if(spare&&(pc||sen)){
+    let sp=0, parts=[];
+    if(pc){sp+=pcTotalNet(pc);parts.push("PC");}
+    if(sen){sp+=sen.net;parts.push("senzor");}
+    push("Rezerva","Rezervni komplet ("+parts.join(" + ")+")",sp,{sub:"priporočeno za stalno postavitev (PLAN: dolgoživost)"});
+  }
+  // capex rollup
+  document.getElementById("rollup").innerHTML=rows.map(r=>`<div class="rline">
       <span class="rk">${r.kind}</span>
       <span class="rn">${r.name}${r.sub?`<small>${r.sub}</small>`:""}</span>
-      <span class="rp">${r.price?(r.est?"* ":"")+priceStr(r.price):(r.price===0?"0 €":"—")}</span>
+      <span class="rp">${r.price?"≈ "+intf(r.price)+" €":"—"}</span>
     </div>`).join("");
   document.getElementById("totalNet").innerHTML=intf(net)+" €";
-  document.getElementById("totalGross").innerHTML="z 22 % DDV ≈ "+intf(Math.round(net*1.22))+" €";
-  const hasEst=rows.some(r=>r.est);
+  document.getElementById("totalGross").innerHTML="z 22 % DDV ≈ "+intf(netVat(net))+" €";
+  // opex (Nuitrack subscription / DepthAI free) — ločeno od strojne opreme
+  const mw=middlewareFor(sen);
+  document.getElementById("opexrow").innerHTML = mw ? `<div class="opexline">
+      <span class="rk">Letno</span>
+      <span class="rn"><a href="${mw.url}" target="_blank" rel="noopener">${mw.label}</a><small>${mw.sub}</small></span>
+      <span class="rp">${mw.recurring?"≈ "+intf(mw.perYear)+" €/leto":"0 €"}</span>
+    </div>` : "";
   document.getElementById("totalNote").innerHTML=
-    "Neto vsota izbranih komponent, brez DDV. "+
-    (hasEst?"* ocena licence Nuitrack — pridobi uradno ponudbo. ":"")+
-    "Za EU čezmejni B2B nakup velja obrnjena davčna obveznost (reverse-charge): dobavitelj zaračuna neto, DDV obračuna kupec.";
+    "Vse povezave vodijo do <b>trgovin s skladiščem v EU</b> (DE/BE/PL). Prikazane so <b>osnovne (neto) cene</b>; trgovine običajno navajajo ceno z DDV svoje države (npr. DE 19 %), zato je neto osnova preračunana in nanjo obračunan <b>slovenski DDV 22 %</b>. "+
+    "<b>Ni vključeno:</b> nosilec/ohišje, PoE stikalo, kabli, dostava in namestitev. "+
+    "Za EU čezmejni B2B nakup velja obrnjena davčna obveznost (reverse-charge): dobavitelj zaračuna neto, DDV obračuna kupec v SI. "+
+    "Cene jul. 2026 in volatilne — potrdite prek povezav in z uradno ponudbo.";
 }
 
 /* projector: add selection wiring + default pick (its cards already exist) */
@@ -731,6 +785,7 @@ createMatrix({key:"pc",criteria:computeCriteria,presets:computePresets,candidate
 createMatrix({key:"sensor",criteria:sensorCriteria,presets:sensorPresets,candidates:sensorCandidates,defaultPreset:"Priporočeno (proračun, USB)"});
 
 document.getElementById("poeSwitch").addEventListener("change",renderTotal);
+document.getElementById("spareSwitch").addEventListener("change",renderTotal);
 renderTotal();
 </script>
 </body>
