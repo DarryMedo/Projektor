@@ -561,14 +561,14 @@ const computePresets={
   "Najprej proračun":{auto:24,linux:12,thermal:12,perf:10,value:34,longevity:8}
 };
 const computeCandidates=[
-  {id:"geekom_a6",net:402,store:"Geekom EU / Amazon.de",url:"https://geizhals.eu/?fs=geekom+a6",orig:"≈ 479 € z DDV (EU)",name:"Geekom A6",type:"Ryzen 7 6800H · Radeon 680M · komplet",
-   specs:{CPU:"Ryzen 7 6800H",iGPU:"Radeon 680M",RAM:"32 GB (vključen)",Disk:"1 TB (vključen)"},
-   scores:{auto:90,linux:80,thermal:60,perf:86,value:92,longevity:72},
-   note:"Privzeta izbira in edini v tem seznamu, ki že vključuje 32 GB RAM + 1 TB SSD. BIOS obnovitev po izpadu + RTC urnik, močan iGPU. Radeon 680M je dobro podprt v Mesa; MediaTek Wi-Fi je v Linuxu muhast — uporabite žični ethernet."},
-  {id:"geekom_it12",net:377,store:"Geekom EU / Amazon.de",url:"https://geizhals.eu/?fs=geekom+it12",orig:"≈ 449 € z DDV (EU)",name:"Geekom IT12",type:"Intel i7-12650H · komplet",
+  {id:"geekom_a6",net:545,store:"Geizhals DE",url:"https://geizhals.de/geekom-a6-mini-pc-v227841.html",orig:"649,05 € z DDV (DE, model A6-1, 16 GB/1 TB) — 32 GB Aurora različica ob preverjanju brez ponudb",name:"Geekom A6",type:"Ryzen 7 6800H · Radeon 680M · komplet",
+   specs:{CPU:"Ryzen 7 6800H",iGPU:"Radeon 680M",RAM:"16 GB (vključen, nadgradljivo)",Disk:"1 TB (vključen)"},
+   scores:{auto:62,linux:80,thermal:60,perf:86,value:78,longevity:48},
+   note:"Cenovno privlačna na papirju, a več neodvisnih uporabniških ocen (Trustpilot idr.) poroča o okvarah znotraj 6–9 mesecev, več primerov z izgorelo napajalno stopnjo na plošči — tvegano ravno pri zanesljivosti in dolgoživosti, ki za stalno nenadzorovano postavitev štejeta največ. Zato je ne priporočamo kot privzete izbire; če jo kljub temu izberete, vztrajajte pri pisni 3-letni garanciji in kupite rezervno enoto. BIOS obnovitev po izpadu + RTC urnik sta sicer na voljo; MediaTek Wi-Fi je v Linuxu muhast — uporabite žični ethernet. Cene in konfiguracije (16/32 GB) pri tej znamki pogosto nihajo — preveri pred nakupom."},
+  {id:"geekom_it12",net:524,store:"Geekom uradna trgovina (DE)",url:"https://www.geekom.de/geekom-mini-it12-mini-pc/",orig:"549–699 € z DDV (DE, odvisno od konfiguracije; i7-12650H/32 GB/1 TB ni ločeno prikazan v ceniku)",name:"Geekom IT12",type:"Intel i7-12650H · komplet",
    specs:{CPU:"i7-12650H",iGPU:"Intel Iris Xe",RAM:"32 GB (vključen)",Disk:"1 TB (vključen)"},
-   scores:{auto:88,linux:92,thermal:60,perf:72,value:88,longevity:74},
-   note:"Intel iGPU + Intel Wi-Fi = najbolj gotovi gonilniki v Linuxu; RAM + SSD vključena (DDR4). Odlična izbira, če je OS Linux in ne potrebujete največje 3D zmogljivosti."},
+   scores:{auto:60,linux:92,thermal:60,perf:72,value:74,longevity:50},
+   note:"Ista znamka, ista tveganost kot A6: neodvisne uporabniške ocene poročajo o okvarah strojne opreme (izpad po 6–9 mesecih, izgorela napajalna stopnja) pri več modelih linije. Intel iGPU + Intel Wi-Fi dasta najbolj gotove gonilnike v Linuxu, a zaradi poročane zanesljivosti enote ne priporočamo kot privzete izbire za stalno postavitev — če jo izberete, zahtevajte pisno garancijo in kupite rezervo."},
   {id:"asus_nuc14pro",net:419,barebone:true,store:"Geizhals EU (barebone)",url:"https://geizhals.eu/asus-nuc-14-pro-kit-barebone-v158051.html",orig:"barebone od ≈ 499 € z DDV",name:"ASUS NUC 14 Pro (barebone)",type:"Intel Core Ultra · poslovni · brez RAM/SSD",
    specs:{CPU:"Core Ultra 5 125H",iGPU:"Intel Arc",RAM:"ni vključen",Disk:"ni vključen"},
    scores:{auto:82,linux:88,thermal:62,perf:88,value:60,longevity:92},
