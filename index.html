@@ -339,13 +339,16 @@
   </section>
 
   <footer>
-    <p><strong>O številkah.</strong> Ocene po dejavnikih odražajo tehnologijo projektorja in objavljene specifikacije, ne neodvisnih meritev &mdash; obravnavajte jih kot pregleden, urejljiv model. Projekcijska razmerja izhajajo iz podatkov proizvajalcev (Optoma ZH451ST 0,496:1; ZH450ST ~0,5:1; Epson L255F standardna leča ~1,2:1 pri najširšem). Cene so približni tržni razponi, zbrani okoli julija 2026, prikazani brez DDV; upoštevajte slovenski DDV (22 %) in maržo prodajalca. Pred nakupom vedno zahtevajte uradno ponudbo in predstavitev na steni z lastnimi umetninami.</p>
+    <p><strong>O številkah.</strong> Ocene po dejavnikih odražajo tehnologijo projektorja in objavljene specifikacije, ne neodvisnih meritev &mdash; obravnavajte jih kot pregleden, urejljiv model. Projekcijska razmerja so podatki proizvajalcev (BenQ LK830ST 0,496:1; ViewSonic LS711HD 0,49:1; Optoma ZH451ST 0,496:1); vsi trije zmorejo do 300&Prime; slike (~6,6 m širine, kar stena omeji na 5,33 m). Izločeni modeli: BenQ LH860ST (največ 200&Prime; &mdash; ne zapolni višine 3 m), Epson L255F (predolgo projekcijsko razmerje s 3,5 m), ter Panasonic / Sharp-NEC / Canon in ultra-kratkorazdaljne enote (odpadejo zaradi geometrije ali proračuna). Cene so tržne cene iz trgovin s skladiščem v EU (jul. 2026, z DDV države trgovine); v izračunu je prikazana neto osnova, na katero se obračuna slovenski DDV (22 %). Pred nakupom vedno zahtevajte uradno ponudbo in predstavitev na steni z lastnimi umetninami.</p>
     <p style="margin-top:10px">Ni povezano z nobenim proizvajalcem niti ga ta ne podpira.</p>
   </footer>
 </div>
 
 <script>
 const TARGET_W = 5.33, MAX_DIST = 3.5, WALL_W = 6.0, WALL_H = 3.0;
+const DIAGW = 16 / Math.sqrt(16*16 + 9*9);   // 16:9 širina kot delež diagonale ≈ 0,8716
+const M_PER_IN = 0.0254;
+const widthFromDiag = inch => inch * M_PER_IN * DIAGW; // diagonala (") → širina slike (m)
 const dec = (n,d=2)=>n.toFixed(d).replace(".",",");
 const trFmt = n => (""+n).replace(".",",");
 const intf = n => n.toLocaleString("sl-SI");
@@ -385,18 +388,18 @@ const presets = {
   "Najprej vzdržljivost / stroški":{color:20,contrast:15,longevity:35,install:12,value:13,res:5}
 };
 const candidates = [
-  {id:"optoma_zh451st",net:1134,store:"Beamer.pro (DE) / Geizhals EU",url:"https://beamer.pro/beamer/optoma-zh451st",orig:"\u2248 1.349 \u20ac z DDV (EU)",name:"Optoma ZH451ST",type:"laser DLP \u00b7 kratkorazdaljni \u00b7 0,496:1",tr:0.496,
+  {id:"benq_lk830st",net:1772,store:"Geizhals DE / visunext",url:"https://geizhals.de/benq-lk830st-a3557826.html",orig:"2.109 € z DDV (DE)",name:"BenQ LK830ST",type:"laser DLP · kratkorazdaljni · 4K UHD · 0,496:1",tr:0.496,maxImage:300,
+   specs:{Tehn:"DLP",Svetl:"4.000 lm","Ločlj":"4K UHD",Laser:"20.000 h"},
+   scores:{color:82,contrast:82,longevity:82,install:92,value:78,res:90},
+   note:"Najvišja ločljivost v izboru (4K UHD) in do 300\" slike — z lečo 0,496:1 zapolni steno znotraj 3,5 m. Odlična ustreznost namestitve: 360° / pokončna projekcija, motoriziran zoom, štirikotna korekcija. Enočipni DLP, laser 20.000 h. Najdražji v izboru, zato nekoliko nižja ocena vrednosti."},
+  {id:"viewsonic_ls711hd",net:1340,store:"guenstiger.de (DE)",url:"https://www.guenstiger.de/Produkt/ViewSonic/LS711HD.html",orig:"1.595 € z DDV (DE)",name:"ViewSonic LS711HD",type:"laser DLP · kratkorazdaljni · 0,49:1",tr:0.49,maxImage:300,
    specs:{Tehn:"DLP",Svetl:"4.200 lm","Ločlj":"1080p",Laser:"30.000 h"},
-   scores:{color:68,contrast:78,longevity:92,install:90,value:90,res:70},
-   note:"Izbira glede geometrije in vrednosti. Leča 0,496:1 zapolni steno z ~2,6 m, ponuja pa tudi 360\u00b0 / pokončno projekcijo, štirikotno korekcijo, oceno za 24/7 delovanje in 30.000-urni laser. Enočipni DLP pomeni nekoliko šibkejšo barvno svetlost in majhno tveganje mavričnega učinka \u2014 vredno preizkusa na barvno občutljivih delih."},
-  {id:"optoma_zh450st",net:1023,store:"Geizhals EU",url:"https://geizhals.eu/optoma-zh450-e9pd7l321ez1-a2901920.html",orig:"\u2248 1.218 \u20ac z DDV (preveri ST razli\u010dico)",name:"Optoma ZH450ST",type:"laser DLP \u00b7 kratkorazdaljni \u00b7 ~0,5:1",tr:0.50,
-   specs:{Tehn:"DLP",Svetl:"4.000 lm","Ločlj":"1080p",Laser:"30.000 h"},
-   scores:{color:67,contrast:77,longevity:92,install:86,value:92,res:70},
-   note:"Ekološko ohišni sorodnik modela ZH451ST: enak kratkorazdaljni razred in 30.000-urni laser, običajno nekoliko cenejši. Skoraj enaka ustreznost \u2014 izberite glede na ceno in zalogo ter preverite, ali ima enako prožnost štirikotne korekcije / orientacije, ki jo potrebujete za stropno namestitev."},
-  {id:"epson_l255f",net:1515,store:"Redcorp",url:"https://www.redcorp.com/en/product/projector-wuxga/epson/eb-l255f-digital-signage-projector-3lcd-4500-lm-full-hd-v11ha17140/1925y119",orig:"1.515 \u20ac brez DDV",discontinued:true,name:"Epson PowerLite L255F",type:"laser 3LCD \u00b7 standardna razdalja \u00b7 ~1,2:1",tr:1.2,
-   specs:{Tehn:"3LCD",Svetl:"4.500 lm","Ločlj":"1080p",Laser:"20.000 h"},
-   scores:{color:90,contrast:62,longevity:82,install:35,value:74,res:70},
-   note:"Barvni prvak \u2014 trije čipi, brez mavrice, galerijskega razreda \u2014 a njegova standardna leča ne more zapolniti vaše stene s 3,5 m (glej vrstico o projekciji). Za uporabo barv 3LCD na tej razdalji bi potrebovali inštalacijsko ohišje z zamenljivo lečo, kar preseže 3.000 \u20ac. Vključen tukaj, da je kompromis viden."}
+   scores:{color:70,contrast:80,longevity:90,install:88,value:92,res:70},
+   note:"Kratkorazdaljni 0,49:1, 4.200 lm in 30.000-urni laser — najboljše razmerje med ceno in vzdržljivostjo v izboru. Do 300\" slike zapolni steno znotraj 3,5 m. 1080p; 360° / pokončna projekcija in štirikotna korekcija za fiksno stropno postavitev."},
+  {id:"optoma_zh451st",net:1441,store:"Beamer.pro (DE)",url:"https://beamer.pro/beamer/optoma-zh451st",orig:"1.714,90 € z DDV (DE)",name:"Optoma ZH451ST",type:"laser DLP · kratkorazdaljni · 0,496:1",tr:0.496,maxImage:300,
+   specs:{Tehn:"DLP",Svetl:"4.200 lm","Ločlj":"1080p",Laser:"30.000 h"},
+   scores:{color:68,contrast:78,longevity:94,install:90,value:90,res:70},
+   note:"Izbira glede geometrije in vzdržljivosti. Leča 0,496:1 zapolni steno znotraj 3,5 m, do 300\" slike; ponuja 360° / pokončno projekcijo, štirikotno korekcijo, oceno za 24/7 delovanje in 30.000-urni laser. Enočipni DLP pomeni nekoliko šibkejšo barvno svetlost in majhno tveganje mavričnega učinka — vredno preizkusa na barvno občutljivih delih."}
 ];
 const checklist = [
   ["Projekcijsko razmerje in razdalja (odloča o vsem)","Preverite, ali leča zapolni ~5,33 m širine z \u22643,5 m \u2014 to pomeni projekcijsko razmerje okoli 0,5:1. To eno preverjanje izloči večino standardnorazdaljnih modelov."],
@@ -413,11 +416,12 @@ const checklist = [
   ["Senzor: doseg, FOV in svetloba na mestu","Potrdite delovanje pri vaši stoječi razdalji (>1,5 m) in dejanski osvetlitvi; za dva uporabnika preverite pokritost FOV. Izognite se strukturirani svetlobi."]
 ];
 
-function fit(tr){
-  const distNeeded = tr * TARGET_W;
-  const fills = distNeeded <= MAX_DIST + 1e-9;
-  const maxWAt = MAX_DIST / tr;
-  return {distNeeded, fills, maxWAt};
+function fit(tr, maxImage){
+  const distNeeded = tr * TARGET_W;                 // razdalja za 5,33 m širine
+  const throwFits  = distNeeded <= MAX_DIST + 1e-9; // dovolj kratka?
+  const maxW       = widthFromDiag(maxImage);       // najširša slika, ki jo optika dopušča
+  const sizeFits   = maxW >= TARGET_W - 0.02;       // dovolj velika za zapolnitev višine?
+  return {distNeeded, throwFits, maxW, sizeFits, fills: throwFits && sizeFits};
 }
 
 const weightsEl=document.getElementById("weights");
@@ -445,7 +449,7 @@ checklist.forEach((it,i)=>{
 const cardsEl=document.getElementById("cards");
 const cardNodes={};
 candidates.forEach(c=>{
-  const f=fit(c.tr);
+  const f=fit(c.tr, c.maxImage);
   const card=document.createElement("div");card.className="card";card.dataset.id=c.id;
   const specHtml=Object.entries(c.specs).map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join("");
   const barsHtml=criteria.map(cr=>`<div class="bar-row${cr.isColor?" is-color":""}">
@@ -453,11 +457,14 @@ candidates.forEach(c=>{
       <div class="track"><div class="fill" data-k="${cr.key}"></div></div>
       <span class="bar-val">${c.scores[cr.key]}</span></div>`).join("");
   const badge=f.fills
-    ? `<span class="fitbadge ok">\u2713 Zapolni steno 6\u00d73</span>`
-    : `<span class="fitbadge no">\u2717 Ne zapolni s 3,5 m</span>`;
-  const throwTxt=f.fills
-    ? `Razmerje ${trFmt(c.tr)}:1 \u2014 doseže 5,33 m širine z \u2248${dec(f.distNeeded)} m (znotraj vaše omejitve 3,5 m).`
-    : `Razmerje ${trFmt(c.tr)}:1 \u2014 pri največ 3,5 m ustvari le \u2248${dec(f.maxWAt)} m širine; za zapolnitev stene potrebuje \u2248${dec(f.distNeeded,1)} m.`;
+    ? `<span class="fitbadge ok">✓ Zapolni steno 6×3</span>`
+    : `<span class="fitbadge no">✗ Ne zapolni stene</span>`;
+  const throwLine=f.throwFits
+    ? `✓ Projekcija: razmerje ${trFmt(c.tr)}:1 doseže 5,33 m širine z ≈${dec(f.distNeeded)} m (znotraj 3,5 m).`
+    : `✗ Projekcija: pri 3,5 m ustvari le ≈${dec(MAX_DIST/c.tr)} m; za 5,33 m potrebuje ≈${dec(f.distNeeded,1)} m.`;
+  const sizeLine=f.sizeFits
+    ? `✓ Velikost slike: do ${c.maxImage}" ⇒ ≈${dec(f.maxW)} m širine (stena omeji na 5,33 m).`
+    : `✗ Velikost slike: največ ${c.maxImage}" ⇒ le ≈${dec(f.maxW)} m širine, premalo za 5,33 m.`;
   card.innerHTML=`<div class="card-top">
       <div class="rankbadge"></div>
       <div class="titleblock">
@@ -468,7 +475,8 @@ candidates.forEach(c=>{
       </div>
       <div class="scoreblock"><div class="bigscore">0</div><div class="scorelabel">utežena ocena</div></div>
     </div>
-    <div class="throwline">${throwTxt}</div>
+    <div class="throwline">${throwLine}</div>
+    <div class="throwline">${sizeLine}</div>
     <div class="specs">${specHtml}</div>
     <details class="detwrap"><summary>razčlenitev po dejavnikih in opombe</summary>
       <div class="bars">${barsHtml}</div><p class="cnote">${c.note}</p></details>
@@ -506,14 +514,18 @@ candidates.forEach((c,i)=>{const o=document.createElement("option");o.value=i;o.
 function calc(){
   const c=candidates[+calcModel.value];const d=+document.getElementById("calcDist").value;
   document.getElementById("calcDistVal").textContent=dec(d)+" m";
-  let w=d/c.tr;let h=w*9/16;let capped=false;
-  if(h>WALL_H){h=WALL_H;w=h*16/9;capped=true;}
+  let w=d/c.tr;let cap="";
+  const capOptics=widthFromDiag(c.maxImage);
+  if(w>capOptics){w=capOptics;cap="optika ("+c.maxImage+'")';}
+  if(w>WALL_W){w=WALL_W;cap="širina stene (6 m)";}
+  let h=w*9/16;
+  if(h>WALL_H){h=WALL_H;w=h*16/9;cap="višina stene (3 m)";}
   document.getElementById("calcSize").innerHTML=dec(w)+" m &times; "+dec(h)+" m";
   const el=document.getElementById("calcVerdict");
   if(w>=TARGET_W-0.05){
-    el.textContent=capped?"Zapolni višino 3 m \u2014 sliko po višini omejuje stena":"Zapolni višino stene";
+    el.textContent=cap?("Zapolni steno — omejeno z: "+cap):"Zapolni višino stene";
   } else {
-    el.textContent="Premajhna \u2014 za "+dec(TARGET_W-w)+" m premalo, da bi zapolnila steno";
+    el.textContent="Premajhna — za "+dec(TARGET_W-w)+" m premalo, da bi zapolnila steno";
   }
 }
 calcModel.addEventListener("change",calc);
