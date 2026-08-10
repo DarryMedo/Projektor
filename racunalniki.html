@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Računalniki postaje — vsi modeli in primerjava</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --plaster:#E7E4DB;--surface:#F5F3ED;--surface-2:#EFEDE5;--ink:#201E1A;
+    --muted:#6B6459;--faint:#938C7E;--hair:#CFC9BB;--hair-strong:#B9B2A1;
+    --accent:#1C4A45;--accent-soft:#dce6e3;--good:#2f6d4e;--good-soft:#dfeee5;
+    --warn:#8a5a1f;--warn-soft:#f2e6d4;
+    --spectrum:linear-gradient(90deg,#c0392b,#d98324,#d9c024,#4a9d5b,#2f7fb0,#3b3f9a,#7a3f9a);
+    --shadow:0 1px 2px rgba(32,30,26,.06),0 8px 24px rgba(32,30,26,.05);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--plaster);color:var(--ink);
+    font-family:"Inter",system-ui,sans-serif;line-height:1.5;padding:clamp(16px,4vw,56px)}
+  .wrap{max-width:1060px;margin:0 auto}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:clamp(34px,6.2vw,64px);
+    line-height:1.02;letter-spacing:-.01em;margin:0}
+  .lede{max-width:64ch;color:var(--muted);font-size:clamp(15px,1.6vw,17px);margin:16px 0 0}
+  .context{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .chip{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink);
+    background:var(--surface);border:1px solid var(--hair);border-radius:999px;padding:5px 12px}
+  .spectrum-rule{height:3px;background:var(--spectrum);border-radius:2px;margin:26px 0 0;opacity:.85}
+  section{margin-top:clamp(38px,6vw,64px)}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:20px}
+  .sec-num{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--faint)}
+  h2{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:clamp(22px,3.4vw,30px);
+    letter-spacing:-.01em;margin:0}
+  .sec-sub{color:var(--muted);max-width:72ch;margin:-6px 0 0;font-size:15px}
+  .panel{background:var(--surface);border:1px solid var(--hair);border-radius:14px;
+    padding:clamp(18px,3vw,28px);box-shadow:var(--shadow)}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  .preset{font-family:"IBM Plex Mono",monospace;font-size:12.5px;cursor:pointer;
+    background:var(--surface-2);border:1px solid var(--hair-strong);color:var(--ink);
+    border-radius:8px;padding:8px 13px;transition:background .15s,border-color .15s}
+  .preset:hover{background:var(--accent-soft);border-color:var(--accent)}
+  .preset.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .weights{display:grid;gap:20px}
+  .wrow{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center}
+  .wlabel{display:flex;align-items:center;gap:9px;font-weight:500}
+  .wlabel .swatch{width:11px;height:11px;border-radius:3px;background:var(--accent);flex:none}
+  .wrow.is-color .swatch{background:var(--spectrum)}
+  .wnote{grid-column:1/2;color:var(--muted);font-size:13px;margin-top:-2px}
+  .wval{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px;
+    min-width:52px;text-align:right;color:var(--accent)}
+  input[type=range]{grid-column:1/3;width:100%;margin:6px 0 0;accent-color:var(--accent);height:22px}
+  .wsum{margin-top:20px;padding-top:16px;border-top:1px solid var(--hair);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .wsum span{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted)}
+  .reset{background:none;border:none;color:var(--accent);cursor:pointer;font-size:13px;
+    font-family:"IBM Plex Mono",monospace;text-decoration:underline;padding:0}
+  .cards{display:grid;gap:16px}
+  .card{background:var(--surface);border:1px solid var(--hair);border-radius:14px;
+    padding:clamp(16px,2.4vw,24px);box-shadow:var(--shadow);
+    transition:border-color .2s,box-shadow .2s,transform .35s cubic-bezier(.4,0,.2,1)}
+  .card.rank1{border-color:var(--accent);border-width:1.5px;
+    box-shadow:0 2px 4px rgba(28,74,69,.1),0 12px 30px rgba(28,74,69,.12)}
+  .card-top{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+  .rankbadge{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:14px;
+    width:34px;height:34px;flex:none;border-radius:9px;display:grid;place-items:center;
+    background:var(--surface-2);border:1px solid var(--hair-strong);color:var(--muted)}
+  .card.rank1 .rankbadge{background:var(--accent);border-color:var(--accent);color:#fff}
+  .titleblock{flex:1 1 220px;min-width:0}
+  .cname{font-family:"Fraunces",Georgia,serif;font-size:20px;font-weight:500;line-height:1.15}
+  .ctype{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.05em;
+    text-transform:uppercase;color:var(--faint);margin-top:3px}
+  .fitbadge{display:inline-flex;align-items:center;gap:6px;font-family:"IBM Plex Mono",monospace;
+    font-size:11.5px;border-radius:999px;padding:4px 11px;margin-top:9px}
+  .fitbadge.ok{background:var(--good-soft);color:var(--good);border:1px solid var(--good)}
+  .fitbadge.no{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn)}
+  .recflag{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;
+    color:var(--accent);margin-top:8px;opacity:0}
+  .card.rank1 .recflag{opacity:1}
+  .scoreblock{text-align:right;flex:none}
+  .bigscore{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px;line-height:1;color:var(--ink)}
+  .card.rank1 .bigscore{color:var(--accent)}
+  .scorelabel{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint);margin-top:4px}
+  .throwline{margin:15px 0 0;font-family:"IBM Plex Mono",monospace;font-size:12.5px;
+    color:var(--ink);background:var(--surface-2);border:1px solid var(--hair);
+    border-radius:8px;padding:10px 13px}
+  .specs{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 4px;
+    font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted)}
+  .specs b{color:var(--ink);font-weight:500}
+  .cnote{color:var(--muted);font-size:13.5px;margin:10px 0 0;max-width:76ch}
+  .bars{margin-top:18px;display:grid;gap:9px}
+  .bar-row{display:grid;grid-template-columns:150px 1fr 38px;gap:12px;align-items:center;font-size:12.5px}
+  .bar-name{color:var(--muted);font-size:12px}
+  .track{height:8px;background:var(--surface-2);border-radius:5px;overflow:hidden}
+  .fill{height:100%;background:var(--accent);border-radius:5px;width:0;transition:width .5s cubic-bezier(.4,0,.2,1)}
+  .bar-row.is-color .fill{background:var(--spectrum)}
+  .bar-val{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--faint);text-align:right}
+  details.detwrap{margin-top:14px;border-top:1px solid var(--hair);padding-top:12px}
+  details.detwrap summary{cursor:pointer;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--accent);list-style:none}
+  details.detwrap summary::-webkit-details-marker{display:none}
+  details.detwrap summary::before{content:"\25B8 "}
+  details.detwrap[open] summary::before{content:"\25BE "}
+  .calc{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+  .calc .field{margin-bottom:16px}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .field select,.field input[type=number]{width:100%;font-family:"IBM Plex Mono",monospace;font-size:15px;
+    padding:9px 12px;border:1px solid var(--hair-strong);border-radius:8px;background:var(--surface-2);color:var(--ink)}
+  .rangewrap{display:flex;align-items:center;gap:12px}
+  .rangewrap input[type=range]{grid-column:auto;margin:0}
+  .rangewrap b{font-family:"IBM Plex Mono",monospace;min-width:60px;text-align:right;color:var(--accent)}
+  .calc-out{background:var(--accent);color:#fff;border-radius:12px;padding:22px 24px}
+  .calc-out .big{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px;line-height:1.1}
+  .calc-out .lbl{font-size:13px;opacity:.85;margin-top:8px;line-height:1.45}
+  .calc-out .verdict{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.25);
+    font-family:"IBM Plex Mono",monospace;font-size:13px}
+  .tco-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+  .tco-inputs{display:grid;gap:16px}
+  .tco-out{background:var(--accent);color:#fff;border-radius:12px;padding:22px 24px}
+  .tco-out .big{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:34px;line-height:1}
+  .tco-out .lbl{font-size:13px;opacity:.85;margin-top:8px;line-height:1.4}
+  .tco-note{color:var(--muted);font-size:13px;margin-top:16px}
+  .checklist{display:grid;gap:0;background:var(--surface);border:1px solid var(--hair);
+    border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  .cl-item{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:16px 20px;border-bottom:1px solid var(--hair)}
+  .cl-item:last-child{border-bottom:none}
+  .cl-num{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--accent);padding-top:2px}
+  .cl-item b{font-weight:600}
+  .cl-item p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+  .callout{background:var(--accent-soft);border:1px solid var(--accent);border-radius:14px;
+    padding:20px 24px;margin-top:16px}
+  .callout b{font-weight:600}
+  .callout p{margin:6px 0 0;color:var(--ink);font-size:14px}
+  footer{margin-top:52px;padding-top:22px;border-top:1px solid var(--hair);
+    color:var(--faint);font-size:12.5px;line-height:1.6}
+  .navlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .navlinks a{font-family:"IBM Plex Mono",monospace;font-size:12px;text-decoration:none;color:var(--ink);
+    background:var(--surface);border:1px solid var(--hair-strong);border-radius:999px;padding:5px 12px;
+    transition:background .15s,border-color .15s}
+  .navlinks a:hover{background:var(--accent-soft);border-color:var(--accent)}
+  .cardfoot{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--hair)}
+  .selectbtn{font-family:"IBM Plex Mono",monospace;font-size:12.5px;cursor:pointer;
+    background:var(--surface-2);border:1px solid var(--hair-strong);color:var(--ink);
+    border-radius:8px;padding:8px 15px;transition:background .15s,border-color .15s,color .15s}
+  .selectbtn:hover{background:var(--accent-soft);border-color:var(--accent)}
+  .card.selected{border-color:var(--accent);border-width:1.5px;
+    box-shadow:0 2px 4px rgba(28,74,69,.1),0 12px 30px rgba(28,74,69,.12)}
+  .card.selected .selectbtn{background:var(--accent);border-color:var(--accent);color:#fff}
+  .selflag{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--accent);opacity:0}
+  .card.selected .selflag{opacity:1}
+  .cprice{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px;color:var(--accent);margin-left:auto}
+  .card.excluded{opacity:.72;border-style:dashed}
+  .card.excluded .cname{color:var(--muted)}
+  .exbadge{display:inline-flex;align-items:center;gap:6px;font-family:"IBM Plex Mono",monospace;
+    font-size:11.5px;border-radius:999px;padding:4px 11px;margin-top:9px;
+    background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn)}
+  .rollup{display:grid;gap:0;margin-bottom:4px}
+  .rline{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:baseline;
+    padding:11px 0;border-bottom:1px solid var(--hair)}
+  .rline .rk{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint);
+    text-transform:uppercase;letter-spacing:.05em}
+  .rline .rn{color:var(--ink);font-size:14px}
+  .rline .rn small{color:var(--muted);display:block;font-size:12px;margin-top:2px}
+  .rline .rp{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--ink);white-space:nowrap}
+  .rline.est .rp{color:var(--warn)}
+  .poerow{display:flex;align-items:center;gap:9px;margin:16px 0 0;font-size:13.5px;color:var(--muted);cursor:pointer}
+  .poerow input{width:16px;height:16px;accent-color:var(--accent);flex:none}
+  .storeline{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.55}
+  .storeline a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-soft)}
+  .storeline a:hover{border-color:var(--accent)}
+  .cprice{display:flex;flex-direction:column;align-items:flex-end}
+  .cprice small{font-weight:400;font-size:11px;color:var(--muted);margin-top:2px}
+  .disc{color:var(--warn);font-weight:600}
+  .opexrow{margin-top:6px}
+  .opexline{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:baseline;padding:11px 0;border-top:1px dashed var(--hair-strong)}
+  .opexline .rk{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
+  .opexline .rn{color:var(--ink);font-size:14px}
+  .opexline .rn small{color:var(--muted);display:block;font-size:12px;margin-top:2px}
+  .opexline .rp{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--ink);white-space:nowrap}
+  .tco-out .verdict{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.25);
+    font-family:"IBM Plex Mono",monospace;font-size:13px}
+  /* feature comparison table */
+  .cmp-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--hair);border-radius:14px;box-shadow:var(--shadow)}
+  table.cmp{border-collapse:collapse;width:100%;min-width:560px;font-size:13.5px;background:var(--surface)}
+  table.cmp th,table.cmp td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--hair);vertical-align:top}
+  table.cmp thead th{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:15px;background:var(--surface-2)}
+  table.cmp thead th.rec{color:var(--accent)}
+  table.cmp thead th small{display:block;font-family:"IBM Plex Mono",monospace;font-size:10px;
+    letter-spacing:.05em;text-transform:uppercase;color:var(--faint);margin-top:3px;font-weight:400}
+  table.cmp th.rowlab{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:11px;
+    letter-spacing:.03em;text-transform:uppercase;color:var(--muted);background:var(--surface);white-space:nowrap}
+  table.cmp td b{font-weight:600}
+  table.cmp td.win{background:var(--good-soft)}
+  table.cmp td.win::after{content:" ✓";color:var(--good);font-family:"IBM Plex Mono",monospace;font-size:12px}
+  table.cmp td.warn{color:var(--warn)}
+  table.cmp td.rec{background:var(--accent-soft)}
+  table.cmp tbody tr:last-child th,table.cmp tbody tr:last-child td{border-bottom:none}
+  .cmp-note{color:var(--faint);font-size:12px;margin:10px 2px 0;font-family:"IBM Plex Mono",monospace}
+  /* recommended / why badges on static cards */
+  .recbadge{display:inline-flex;align-items:center;gap:6px;font-family:"IBM Plex Mono",monospace;
+    font-size:11.5px;border-radius:999px;padding:4px 11px;margin-top:9px;
+    background:var(--good-soft);color:var(--good);border:1px solid var(--good)}
+  .whybadge{display:inline-flex;align-items:center;gap:6px;font-family:"IBM Plex Mono",monospace;
+    font-size:11.5px;border-radius:999px;padding:4px 11px;margin-top:9px;
+    background:var(--surface-2);color:var(--muted);border:1px solid var(--hair-strong)}
+  .why{color:var(--ink);font-size:13.5px;margin:12px 0 0;max-width:78ch}
+  .why b{font-weight:600}
+  .staticfoot{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--hair);flex-wrap:wrap}
+  /* sensor feature selector */
+  .selpanel .sel-head h4{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:18px;margin:0}
+  .selpanel .sel-head p{color:var(--muted);font-size:13.5px;margin:7px 0 0;max-width:78ch}
+  .sel-grid{display:grid;grid-template-columns:1fr 360px;gap:26px;margin-top:20px}
+  .sel-lbl{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.05em;
+    text-transform:uppercase;color:var(--accent);margin:20px 0 9px}
+  .sel-controls .wrow+.wrow{margin-top:14px}
+  .featgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .featbox{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--ink);cursor:pointer;
+    background:var(--surface-2);border:1px solid var(--hair);border-radius:10px;padding:10px 12px;line-height:1.35}
+  .featbox input{width:16px;height:16px;accent-color:var(--accent);flex:none;margin-top:1px}
+  .featbox.on{border-color:var(--accent);background:var(--accent-soft)}
+  .sel-result{background:var(--surface-2);border:1px solid var(--hair-strong);border-radius:14px;padding:16px}
+  .sel-result h5{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--accent);margin:0 0 12px}
+  .topcard{background:var(--surface);border:1px solid var(--hair);border-radius:11px;padding:12px 13px;margin-bottom:11px}
+  .topcard:last-child{margin-bottom:0}
+  .topcard.t1{border-color:var(--accent);border-width:1.5px}
+  .topcard .th{display:flex;align-items:center;gap:9px}
+  .topcard .trank{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;
+    width:22px;height:22px;flex:none;display:flex;align-items:center;justify-content:center;
+    border-radius:6px;background:var(--surface-2);border:1px solid var(--hair-strong);color:var(--muted)}
+  .topcard.t1 .trank{background:var(--accent);border-color:var(--accent);color:#fff}
+  .topcard .tname{font-weight:600;font-size:14px;flex:1}
+  .topcard .tpct{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--accent)}
+  .topcard .tmeter{height:5px;border-radius:4px;background:var(--surface-2);border:1px solid var(--hair);
+    overflow:hidden;margin:9px 0 8px}
+  .topcard .tmeter i{display:block;height:100%;background:var(--accent);border-radius:4px;
+    transition:width .45s cubic-bezier(.4,0,.2,1)}
+  .topcard .treason{font-size:12.5px;color:var(--muted);line-height:1.45}
+  .topcard .treason .pro{color:var(--good)}
+  .topcard .treason .con{color:var(--warn)}
+  .topcard .tsel{margin-top:10px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;cursor:pointer;
+    background:var(--surface-2);border:1px solid var(--hair-strong);color:var(--accent);
+    border-radius:8px;padding:6px 11px}
+  .topcard .tsel:hover{background:var(--accent-soft);border-color:var(--accent)}
+  .topcard .tsel.is-sel{background:var(--accent);border-color:var(--accent);color:#fff;cursor:default}
+  .sel-tco{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);margin-left:auto}
+  @media(max-width:760px){.sel-grid{grid-template-columns:1fr}}
+  /* installation scenarios */
+  .scenarios{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+  .scen{background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
+  .scen .tag{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+  .scen h4{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:17px;margin:4px 0 0}
+  .scen p{color:var(--muted);font-size:13.5px;margin:8px 0 0}
+  .scen .pick{margin-top:11px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink);
+    background:var(--surface-2);border:1px solid var(--hair);border-radius:8px;padding:9px 12px}
+  @media(max-width:640px){
+    .bar-row{grid-template-columns:110px 1fr 34px;gap:9px}
+    .tco-grid,.calc{grid-template-columns:1fr}
+    .rline{grid-template-columns:80px 1fr auto;gap:10px}
+    .scenarios{grid-template-columns:1fr}
+    .scoreblock{text-align:left}.card-top{align-items:center}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Referenca &middot; ra&ccaron;unalniki postaje &middot; julij 2026</p>
+    <h1>Ra&ccaron;unalniki postaje<br>vsi modeli in primerjava</h1>
+    <p class="lede">Podroben pregled vseh obravnavanih mini ra&ccaron;unalnikov za nenadzorovano interaktivno postajo &mdash; s primerjalno tabelo klju&ccaron;nih razlik in celotnimi opombami za vsak model, vklju&ccaron;no z modeli, ki jih <strong>ne priporo&ccaron;amo</strong>. Priporo&ccaron;ene tri izbire in skupni obra&ccaron;un postaje so na glavni strani.</p>
+    <div class="spectrum-rule"></div>
+    <nav class="navlinks">
+      <a href="index.html">&larr; Nazaj na izbiro postaje</a>
+      <a href="projektorji-capex.html">Projektorji &rarr;</a>
+      <a href="senzorji.html">Senzorji &rarr;</a>
+    </nav>
+  </header>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>Kaj lo&ccaron;i tri najbolj smiselne izbire</h2></div>
+    <p class="sec-sub">Mini ra&ccaron;unalnik poganja interaktivno instalacijo ves dan, brez upravljavca. Klju&ccaron;no je, da se enota po izpadu napajanja <strong>sama vklju&ccaron;i</strong> in jo je mogo&ccaron;e dnevno pri&zcaron;gati s stikalno uro. Priporo&ccaron;ena izbira je <strong>ASUS NUC 15 Pro</strong>, kupljen kot <strong>komplet z 16 GB DDR5 in 500 GB NVMe</strong>: ob cenovnem skoku DDR5 v 2026 je konfigurirana enota bolj smiselna kot barebone z lo&ccaron;enim dokupom pomnilnika. Spodnja tabela primerja tri najbolj smiselne izbire po klju&ccaron;nih razlikah.</p>
+    <div class="cmp-wrap" id="pccmp" style="margin-top:22px"></div>
+    <p class="cmp-note" id="pccmp-note"></p>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>Vsi modeli</h2></div>
+    <p class="sec-sub">Celoten seznam obravnavanih enot, razvr&scaron;&ccaron;en od priporo&ccaron;enih k odsvetovanim. Cene so neto (brez DDV) iz EU trgovin, zbrane okoli julija 2026 &mdash; volatilne, preverite prek povezav.</p>
+    <div class="cards" id="pc-cards" style="margin-top:22px"></div>
+  </section>
+
+  <footer>
+    <p><strong>O cenah.</strong> Prikazane so <b>osnovne (neto) cene</b> iz trgovin s skladi&scaron;&ccaron;em v EU; trgovine obi&ccaron;ajno navajajo ceno z DDV svoje dr&zcaron;ave (npr. DE 19 %), zato je neto osnova prera&ccaron;unana. Cene RAM/SSD so v 2026 posko&ccaron;ile (pomanjkanje AI DRAM/NAND). Rabljene enote (npr. refurb Mac mini) se prodajajo po diferencialni obdav&ccaron;itvi (&sect;25a) &mdash; prikazana cena je kon&ccaron;na. Cene jul. 2026 in volatilne &mdash; potrdite prek povezav in z uradno ponudbo.</p>
+    <p style="margin-top:10px">Ni povezano z nobenim proizvajalcem niti ga ta ne podpira. &middot; <a href="index.html">&larr; Nazaj na izbiro postaje</a></p>
+  </footer>
+</div>
+
+<script>
+const dec=(n,d=2)=>n.toFixed(d).replace(".",",");
+const intf=n=>n.toLocaleString("sl-SI");
+const netVat=n=>Math.round(n*1.22);            // neto → z DDV (SI 22 %)
+const RAM_NET=113, SSD_NET=29;                  // 16 GB DDR5 SO-DIMM + 256 GB NVMe (neto)
+
+/* OPOMBA: podatki o modelih so podvojeni z index.html (tam jih potrebuje skupni obra&ccaron;un).
+   Ob posodobitvi cen posodobite oba mesta. */
+const computeCandidates=[
+  {id:"asus_nuc15pro",net:714,store:"Amazon.de (konfigurirano 16/500)",url:"https://www.amazon.de/-/en/ASUS-NUC-Pro-Core-210H/dp/B0FNWV8X4F",orig:"≈ 850 € z DDV (DE 19 %) — konfigurirano 16 GB / 500 GB",name:"ASUS NUC 15 Pro (16/500)",type:"Intel Core Ultra 5 210H · komplet z RAM+SSD",
+   specs:{CPU:"Core Ultra 5 210H (8C/12T)",iGPU:"Intel Arc (integr.)",RAM:"16 GB DDR5 (vključen, do 96 GB)",Disk:"500 GB NVMe (vključen)"},
+   note:"<b>Priporočeno.</b> Poslovni razred NUC v novi 15 Pro generaciji, kupljen kot <b>komplet z 16 GB DDR5 in 500 GB NVMe</b> — ob cenovnem skoku DDR5 v 2026 je konfigurirana enota (~850 € z DDV) <b>bolj smiselna kot barebone + ločen dokup pomnilnika</b> (brez iskanja združljivega DDR5-5600, s tovarniško garancijo na celotno enoto in dvojnim M.2 za širitev). Teče z Linuxom + Nuitrack (poljuben senzor), Thunderbolt 4 in Wi-Fi 7. BIOS obnovitev po izpadu — preverite različico. VESA nosilec je priložen."},
+  {id:"geekom_a6",net:545,store:"Geizhals DE",url:"https://geizhals.de/geekom-a6-mini-pc-v227841.html",orig:"649,05 € z DDV (DE, model A6-1, 16 GB/1 TB) — 32 GB Aurora različica ob preverjanju brez ponudb",name:"Geekom A6",type:"Ryzen 7 6800H · Radeon 680M · komplet",
+   specs:{CPU:"Ryzen 7 6800H",iGPU:"Radeon 680M",RAM:"16 GB (vključen, nadgradljivo)",Disk:"1 TB (vključen)"},
+   note:"Cenovno privlačna na papirju, a več neodvisnih uporabniških ocen (Trustpilot idr.) poroča o okvarah znotraj 6–9 mesecev, več primerov z izgorelo napajalno stopnjo na plošči — tvegano ravno pri zanesljivosti in dolgoživosti, ki za stalno nenadzorovano postavitev štejeta največ. Zato je ne priporočamo kot privzete izbire; če jo kljub temu izberete, vztrajajte pri pisni 3-letni garanciji in kupite rezervno enoto. BIOS obnovitev po izpadu + RTC urnik sta sicer na voljo; MediaTek Wi-Fi je v Linuxu muhast — uporabite žični ethernet. Cene in konfiguracije (16/32 GB) pri tej znamki pogosto nihajo — preveri pred nakupom."},
+  {id:"geekom_it12",net:524,store:"Geekom uradna trgovina (DE)",url:"https://www.geekom.de/geekom-mini-it12-mini-pc/",orig:"549–699 € z DDV (DE, odvisno od konfiguracije; i7-12650H/32 GB/1 TB ni ločeno prikazan v ceniku)",name:"Geekom IT12",type:"Intel i7-12650H · komplet",
+   specs:{CPU:"i7-12650H",iGPU:"Intel Iris Xe",RAM:"32 GB (vključen)",Disk:"1 TB (vključen)"},
+   note:"Ista znamka, ista tveganost kot A6: neodvisne uporabniške ocene poročajo o okvarah strojne opreme (izpad po 6–9 mesecih, izgorela napajalna stopnja) pri več modelih linije. Intel iGPU + Intel Wi-Fi dasta najbolj gotove gonilnike v Linuxu, a zaradi poročane zanesljivosti enote ne priporočamo kot privzete izbire za stalno postavitev — če jo izberete, zahtevajte pisno garancijo in kupite rezervo."},
+  {id:"asus_nuc14pro",net:419,barebone:true,store:"Geizhals EU (barebone)",url:"https://geizhals.eu/asus-nuc-14-pro-kit-barebone-v158051.html",orig:"barebone od ≈ 499 € z DDV",name:"ASUS NUC 14 Pro (barebone)",type:"Intel Core Ultra · poslovni · brez RAM/SSD",
+   specs:{CPU:"Core Ultra 5 125H",iGPU:"Intel Arc",RAM:"ni vključen",Disk:"ni vključen"},
+   note:"<b>Cenejša DIY pot.</b> Prejšnja generacija poslovnega NUC-a z dolgo razpoložljivostjo in 3-letno podporo; teče tako z Linuxom kot z Nuitrackom (poljuben senzor). Prodaja se kot barebone in zahteva <b>DDR5</b> SO-DIMM — ob cenovnem skoku 2026 dokup 16 GB DDR5 (~135 € z DDV) + 256 GB NVMe (~35 €) doda <b>~142 € neto</b>. Kljub temu skupaj (~684 € z DDV) ostaja <b>cenejši od refurb Mac mini M4</b> (~849 €) in je za VAT-zavezanca ob reverse-charge le ~561 € neto. BIOS obnovitev po izpadu zahteva različico ≥0042 — preverite."},
+  {id:"fanless_industrial_n100",net:252,barebone:true,store:"Geizhals EU (primer)",url:"https://geizhals.eu/?cat=barebone&xf=1049_fanless",orig:"barebone od ≈ 300 € z DDV",name:"Industrijski N100 (brez ventilatorja)",type:"pasivno hlajenje · zaprto ohišje · pogosto barebone",
+   specs:{CPU:"Intel N100",iGPU:"Intel UHD",RAM:"pogosto ni vključen",Disk:"pogosto ni vključen"},
+   note:"Za 24/7 in zaprta ali prašna ohišja: brez ventilatorja. Večina industrijskih SKU-jev je barebone — RAM in SSD dokupite ločeno. BIOS obnovitev + RTC preverite na točnem SKU. Šibkejši za 3D."},
+  {id:"mac_mini",net:849,flat:true,store:"mac-store24 / enaa (refurb)",url:"https://mac-store24.com/en/products/apple-mac-mini-m4-used-refurbished",orig:"849 € končno (refurb M4 16/256, mac-store24, §25a); enaa M4 16/512 ≈ 993 €",name:"Apple Mac mini (M4, refurb)",type:"Apple M4 · 16 GB / 256 GB vključeno · tih",
+   specs:{CPU:"Apple M4",iGPU:"10-core GPU",RAM:"16 GB (vključen)",Disk:"256 GB (vključen)"},
+   note:"Ponovno ovrednoten: <b>se samodejno vklopi</b> ob vrnitvi napajanja (Nastavitve → Energija → „zaženi ob priklopu napajanja“), dnevni urnik pa nastavite s <code>pmset repeat wakeorpoweron</code> — torej nenadzorovano delovanje s stikalno uro <b>je</b> mogoče. RAM in SSD sta vključena (brez iskanja in dokupa DDR5 v pomanjkanju), tih, majhen, VESA nosilec. <b>Cena (popravljeno):</b> refurb M4 16/256 ≈ <b>849 € končno</b> (rabljeno, §25a — DDV se ne izkaže in ni odbiten), torej <b>dražji</b> od NUC + 16 GB DDR5 + 256 GB (~684 € z DDV, oz. ~561 € neto ob reverse-charge). Cenovno se izplača šele starejši refurb <b>M2/M1</b> (~450–650 €), ki se prav tako sam vklopi. <b>Pomembno:</b> Nuitrack ne teče na macOS — Mac je smiseln le na poti <b>OAK / DepthAI</b> (naša priporočena) s TouchDesignerjem. Smiseln, če želite tiho enoto vse-v-enem in se izogniti volatilnim cenam DDR5; ne kot najcenejša izbira."}
+];
+const pcRank=["asus_nuc15pro","asus_nuc14pro","mac_mini","fanless_industrial_n100","geekom_it12","geekom_a6"];
+const pcStatus={
+  asus_nuc15pro:{kind:"rec",badge:"✓ Priporočeno · komplet 16/500, brez dokupa DDR5"},
+  asus_nuc14pro:{kind:"alt",badge:"Cenejša DIY pot · barebone (dokup DDR5/SSD)"},
+  mac_mini:{kind:"rec2",badge:"✓ Vredna izbira (refurb) · samo pot OAK/DepthAI"},
+  fanless_industrial_n100:{kind:"alt",badge:"Alternativa · brez ventilatorja za 24/7"},
+  geekom_it12:{kind:"no",badge:"Ni priporočeno · poročane okvare"},
+  geekom_a6:{kind:"no",badge:"Ni priporočeno · poročane okvare"}
+};
+const pcCmpRank=["asus_nuc15pro","asus_nuc14pro","mac_mini"];
+const pcCmp=[
+  {lab:"Procesor", v:{asus_nuc15pro:"Core Ultra 5 210H (8C/12T)", asus_nuc14pro:"Core Ultra 5 125H (14C/18T)", mac_mini:"Apple M4 (10-core)"}},
+  {lab:"Grafika (TouchDesigner ≥4 GB VRAM)", v:{asus_nuc15pro:"Intel Arc (integr.)", asus_nuc14pro:"Intel Arc (integr.)", mac_mini:"10-core GPU, unificiran pomnilnik"}, win:["mac_mini"]},
+  {lab:"RAM", v:{asus_nuc15pro:"16 GB DDR5 vključen (do 96 GB)", asus_nuc14pro:"ni vključen — dokup DDR5", mac_mini:"16 GB, ni nadgradljiv"}, win:["asus_nuc15pro"], warn:["asus_nuc14pro","mac_mini"]},
+  {lab:"Shramba", v:{asus_nuc15pro:"500 GB NVMe + 2. M.2 reža", asus_nuc14pro:"ni vključen — dokup NVMe", mac_mini:"256 GB (prispajkan)"}, win:["asus_nuc15pro"], warn:["asus_nuc14pro","mac_mini"]},
+  {lab:"Nadgradljivost", v:{asus_nuc15pro:"RAM + SSD (2× M.2)", asus_nuc14pro:"RAM + SSD", mac_mini:"brez (vse prispajkano)"}, win:["asus_nuc15pro","asus_nuc14pro"], warn:["mac_mini"]},
+  {lab:"Zanesljivost 24/7", v:{asus_nuc15pro:"poslovni razred", asus_nuc14pro:"poslovni razred", mac_mini:"zanesljiv (uporabniška poročila)"}, win:["asus_nuc15pro","asus_nuc14pro"]},
+  {lab:"Samodejni vklop po izpadu", v:{asus_nuc15pro:"BIOS „Power On“ + RTC urnik", asus_nuc14pro:"BIOS „Power On“ + RTC urnik", mac_mini:"Energija + pmset"}},
+  {lab:"OS / vmesna programska oprema", v:{asus_nuc15pro:"Linux + Nuitrack (poljuben senzor)", asus_nuc14pro:"Linux + Nuitrack (poljuben senzor)", mac_mini:"samo macOS → OAK/DepthAI"}, win:["asus_nuc15pro","asus_nuc14pro"], warn:["mac_mini"]},
+  {lab:"Cena (neto)", v:{asus_nuc15pro:"714 € (komplet 16/500)", asus_nuc14pro:"419 € + ~142 € dokup ≈ 561 €", mac_mini:"849 € (končna, §25a)"}, win:["asus_nuc14pro"]}
+];
+
+function priceHtml(c){
+  return c.flat
+    ? `≈ ${intf(c.net)} € <small>končna cena · rabljeno (§25a), DDV se ne izkaže</small>`
+    : `≈ ${intf(c.net)} € <small>+ 22 % DDV = ${intf(netVat(c.net))} €</small>`;
+}
+function staticFoot(c){
+  if(!c.net) return "";
+  const bb=c.barebone?` · <span class="disc">barebone</span> — doda ~${intf(RAM_NET+SSD_NET)} € (RAM+SSD)`:"";
+  const store=c.url?`<div class="storeline"><a href="${c.url}" target="_blank" rel="noopener">${c.store} ↗</a> · ${c.orig}${bb} · cena jul. 2026, preveri</div>`:"";
+  return `<div class="staticfoot"><span class="cprice">${priceHtml(c)}</span></div>${store}`;
+}
+function cmpTable(order, rows, heads, recId){
+  const th=order.map(id=>`<th class="${id===recId?'rec':''}">${heads[id]}</th>`).join("");
+  const body=rows.map(r=>{
+    const cells=order.map(id=>{
+      const cls=[(r.win&&r.win.includes(id))?'win':'', (r.warn&&r.warn.includes(id))?'warn':''].filter(Boolean).join(' ');
+      return `<td class="${cls}">${r.v[id]}</td>`;
+    }).join("");
+    return `<tr><th class="rowlab">${r.lab}</th>${cells}</tr>`;
+  }).join("");
+  return `<table class="cmp"><thead><tr><th></th>${th}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+/* Primerjalna tabela treh najbolj smiselnih izbir */
+(function(){
+  const heads={};
+  pcCmpRank.forEach(id=>{const c=computeCandidates.find(x=>x.id===id);heads[id]=`${c.name}<small>${c.specs.CPU||""}</small>`;});
+  document.getElementById("pccmp").innerHTML=cmpTable(pcCmpRank,pcCmp,heads,"asus_nuc15pro");
+  document.getElementById("pccmp-note").innerHTML='Razlike po zahtevah iz poročila: interaktivne vsebine (TouchDesigner) zahtevajo GPU z <b>≥4 GB VRAM</b> in <b>≥16 GB RAM</b>, senzorji razreda Kinect pa večjedrni CPU; za nenadzorovano postavitev je nujen <b>samodejni vklop po izpadu napajanja</b>. ✓ = najboljša vrednost v vrstici. Cena NUC 14 Pro se po dokupu DDR5/SSD skoraj izenači z NUC 15 Pro; cena Mac mini je končna (rabljeno, §25a — DDV se ne izkaže). Nuitrack ne teče na macOS, zato je Mac smiseln le na poti OAK/DepthAI.';
+})();
+
+/* Vse kartice */
+(function(){
+  const el=document.getElementById("pc-cards");
+  pcRank.forEach((id,i)=>{
+    const c=computeCandidates.find(x=>x.id===id);
+    const st=pcStatus[id]||{kind:"no",badge:""};
+    const isRec=(st.kind==="rec"||st.kind==="rec2");
+    const badge=isRec?`<span class="recbadge">${st.badge}</span>`:`<span class="whybadge">${st.badge}</span>`;
+    const specHtml=Object.entries(c.specs).map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join("");
+    const card=document.createElement("div");
+    card.className="card"+(st.kind==="rec"?" rank1":"");
+    card.dataset.id=c.id;card.style.order=i;
+    card.innerHTML=`<div class="card-top"><div class="titleblock">
+        <div class="cname">${c.name}</div><div class="ctype">${c.type}</div>${badge}
+      </div></div>
+      <div class="specs">${specHtml}</div>
+      <p class="why">${c.note}</p>
+      ${staticFoot(c)}`;
+    el.appendChild(card);
+  });
+  el.style.display="flex";el.style.flexDirection="column";
+})();
+</script>
+</body>
+</html>

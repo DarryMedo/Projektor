@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projektorji — proračunski razredi in 5/10-letni CAPEX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --plaster:#E7E4DB;--surface:#F5F3ED;--surface-2:#EFEDE5;--ink:#201E1A;
+    --muted:#6B6459;--faint:#938C7E;--hair:#CFC9BB;--hair-strong:#B9B2A1;
+    --accent:#1C4A45;--accent-soft:#dce6e3;--good:#2f6d4e;--good-soft:#dfeee5;
+    --warn:#8a5a1f;--warn-soft:#f2e6d4;
+    --spectrum:linear-gradient(90deg,#c0392b,#d98324,#d9c024,#4a9d5b,#2f7fb0,#3b3f9a,#7a3f9a);
+    --shadow:0 1px 2px rgba(32,30,26,.06),0 8px 24px rgba(32,30,26,.05);
+    /* pisave usklajene z index.html */
+    --serif:"Fraunces",Georgia,serif;
+    --sans:"Inter",system-ui,sans-serif;
+    --mono:"IBM Plex Mono",monospace;
+    --c-lamp:#b8752a;--c-laser:#1C4A45;--c-led:#2f6d4e;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--plaster);color:var(--ink);
+    font-family:var(--sans);line-height:1.5;padding:clamp(16px,4vw,56px)}
+  .wrap{max-width:1060px;margin:0 auto}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:var(--serif);font-weight:500;font-size:clamp(34px,6.2vw,64px);
+    line-height:1.02;letter-spacing:-.01em;margin:0;text-wrap:balance}
+  .lede{max-width:66ch;color:var(--muted);font-size:clamp(15px,1.6vw,17px);margin:16px 0 0}
+  .context{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .chip{font-family:var(--mono);font-size:12px;color:var(--ink);
+    background:var(--surface);border:1px solid var(--hair);border-radius:999px;padding:5px 12px}
+  .chip b{color:var(--accent);font-weight:600}
+  .spectrum-rule{height:3px;background:var(--spectrum);border-radius:2px;margin:26px 0 0;opacity:.85}
+  section{margin-top:clamp(40px,6vw,66px)}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+  .sec-num{font-family:var(--mono);font-size:13px;color:var(--faint)}
+  h2{font-family:var(--serif);font-weight:500;font-size:clamp(22px,3.4vw,30px);
+    letter-spacing:-.01em;margin:0;text-wrap:balance}
+  .sec-sub{color:var(--muted);max-width:74ch;margin:8px 0 22px;font-size:15px}
+  .panel{background:var(--surface);border:1px solid var(--hair);border-radius:14px;
+    padding:clamp(18px,3vw,28px);box-shadow:var(--shadow)}
+  .callout{background:var(--accent-soft);border:1px solid var(--accent);border-radius:14px;
+    padding:20px 24px;margin-top:18px}
+  .callout b{font-weight:600}
+  .callout p{margin:6px 0 0;color:var(--ink);font-size:14.5px}
+  .callout p:first-child{margin-top:0}
+
+  /* master classification table */
+  .cmp-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--hair);
+    border-radius:14px;box-shadow:var(--shadow)}
+  table.data{border-collapse:collapse;width:100%;min-width:720px;font-size:13px;background:var(--surface)}
+  table.data th,table.data td{text-align:left;padding:10px 13px;border-bottom:1px solid var(--hair);vertical-align:top}
+  table.data thead th{font-family:var(--mono);font-weight:500;font-size:10.5px;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--muted);background:var(--surface-2);position:sticky;top:0}
+  table.data td.num{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.data td.model b{font-weight:600}
+  table.data tbody tr:last-child td{border-bottom:none}
+  table.data tr.t1-row td:first-child{box-shadow:inset 3px 0 0 var(--c-led)}
+  table.data tr.t2-row td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+  table.data tr.t3-row td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+
+  .src{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:11px;
+    padding:2px 8px;border-radius:999px;border:1px solid var(--hair-strong);white-space:nowrap}
+  .src.lamp{color:var(--c-lamp);border-color:color-mix(in srgb,var(--c-lamp) 45%,var(--hair-strong))}
+  .src.laser{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--hair-strong))}
+  .src.led{color:var(--good);border-color:color-mix(in srgb,var(--good) 45%,var(--hair-strong))}
+
+  /* axis legend cards */
+  .axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-top:4px}
+  .axis{background:var(--surface);border:1px solid var(--hair);border-radius:13px;padding:16px 18px;box-shadow:var(--shadow)}
+  .axis .k{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin:0}
+  .axis h4{font-family:var(--serif);font-weight:600;font-size:16px;margin:6px 0 0}
+  .axis p{color:var(--muted);font-size:13px;margin:8px 0 0;line-height:1.5}
+  .axis .vals{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px}
+  .axis .vals span{font-family:var(--mono);font-size:11px;background:var(--surface-2);
+    border:1px solid var(--hair);border-radius:6px;padding:3px 8px;color:var(--ink)}
+
+  /* methodology + chart */
+  .method{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:26px;align-items:stretch}
+  @media(max-width:780px){.method{grid-template-columns:1fr}}
+  .assump{display:grid;gap:0}
+  .assump .row{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:13px 0;border-bottom:1px dashed var(--hair-strong)}
+  .assump .row:first-child{padding-top:0}
+  .assump .row:last-child{border-bottom:none;padding-bottom:0}
+  .assump .ic{width:30px;height:30px;flex:none;border-radius:8px;display:grid;place-items:center;
+    font-family:var(--mono);font-size:14px;font-weight:600;background:var(--surface-2);border:1px solid var(--hair-strong);color:var(--accent)}
+  .assump .tx b{font-weight:600;font-size:14px}
+  .assump .tx p{margin:3px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+  .chartcard{background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:18px 20px 14px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .chartcard h4{font-family:var(--serif);font-weight:600;font-size:16px;margin:0 0 2px}
+  .chartcard .sub{color:var(--muted);font-size:12.5px;margin:0 0 10px}
+  .chart{width:100%;height:auto}
+  .chart .grid{stroke:var(--hair);stroke-width:1}
+  .chart .axl{fill:var(--faint);font-family:var(--mono);font-size:10px}
+  .chart .ln{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+  .chart .ln.lamp{stroke:var(--c-lamp)}
+  .chart .ln.laser{stroke:var(--c-laser)}
+  .chart .ln.led{stroke:var(--c-led)}
+  .chart .dot{stroke:var(--surface);stroke-width:1.5}
+  .chart .xover{stroke:var(--faint);stroke-width:1;stroke-dasharray:3 3}
+  .clegend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-family:var(--mono);font-size:11.5px}
+  .clegend span{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+  .clegend i{width:14px;height:3px;border-radius:2px;display:inline-block}
+
+  /* tier overview */
+  .tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:4px}
+  .tier{background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:20px;box-shadow:var(--shadow);border-top:3px solid var(--edge)}
+  .tier.a{--edge:var(--c-led)}.tier.b{--edge:var(--warn)}.tier.c{--edge:var(--accent)}
+  .tier .tk{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0}
+  .tier h3{font-family:var(--serif);font-weight:600;font-size:20px;margin:5px 0 0}
+  .tier .rng{font-family:var(--mono);font-size:14px;color:var(--accent);font-weight:600;margin-top:6px}
+  .tier .cnt{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .tier ul{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:7px}
+  .tier li{font-size:13px;display:flex;justify-content:space-between;gap:10px;padding-bottom:7px;border-bottom:1px solid var(--hair)}
+  .tier li:last-child{border-bottom:none;padding-bottom:0}
+  .tier li.pick{font-weight:600}
+  .tier li .pr{font-family:var(--mono);color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tier li.pick .pr{color:var(--accent)}
+  .tier li .st{font-size:10px;font-family:var(--mono);color:var(--good);letter-spacing:.03em}
+
+  /* comparison tables (per tier) */
+  table.cmp{border-collapse:collapse;width:100%;min-width:600px;font-size:13.5px;background:var(--surface)}
+  table.cmp th,table.cmp td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--hair);vertical-align:top}
+  table.cmp thead th{font-family:var(--serif);font-weight:500;font-size:15.5px;background:var(--surface-2)}
+  table.cmp thead th.rec{color:var(--accent)}
+  table.cmp thead th small{display:block;font-family:var(--mono);font-size:10px;
+    letter-spacing:.05em;text-transform:uppercase;color:var(--faint);margin-top:3px;font-weight:400}
+  table.cmp th.rowlab{font-family:var(--mono);font-weight:500;font-size:11px;
+    letter-spacing:.03em;text-transform:uppercase;color:var(--muted);background:var(--surface);white-space:nowrap;width:150px}
+  table.cmp td b{font-weight:600}
+  table.cmp td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  table.cmp td.win{background:var(--good-soft)}
+  table.cmp td.win::after{content:" ✓";color:var(--good);font-family:var(--mono);font-size:12px}
+  table.cmp td.warn{color:var(--warn)}
+  table.cmp td.rec{background:var(--accent-soft)}
+  table.cmp tbody tr:last-child th,table.cmp tbody tr:last-child td{border-bottom:none}
+  .cmp-note{color:var(--faint);font-size:12px;margin:10px 2px 0;font-family:var(--mono)}
+  .tierlabel{display:inline-flex;align-items:center;gap:9px;margin-bottom:14px}
+  .tierlabel .dot{width:11px;height:11px;border-radius:3px;flex:none}
+  .tierlabel.a .dot{background:var(--c-led)}.tierlabel.b .dot{background:var(--warn)}.tierlabel.c .dot{background:var(--accent)}
+  .tierlabel span{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--hair);
+    color:var(--faint);font-size:12.5px;line-height:1.65}
+  footer b{color:var(--muted)}
+  a{color:var(--accent)}
+
+  /* cross-page nav + appended station-guide detail */
+  .navlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .navlinks a{font-family:var(--mono);font-size:12px;text-decoration:none;color:var(--ink);
+    background:var(--surface);border:1px solid var(--hair-strong);border-radius:999px;padding:5px 12px;
+    transition:background .15s,border-color .15s}
+  .navlinks a:hover{background:var(--accent-soft);border-color:var(--accent)}
+  .calcgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;margin-top:22px}
+  @media(max-width:640px){.calcgrid{grid-template-columns:1fr}}
+  .calcfield+.calcfield{margin-top:14px}
+  .calcfield label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .calcfield input{width:100%;font-family:var(--mono);font-size:15px;padding:9px 12px;
+    border:1px solid var(--hair-strong);border-radius:8px;background:var(--surface-2);color:var(--ink)}
+  .calcbox{background:var(--surface-2);border:1px solid var(--hair-strong);border-radius:12px;padding:22px 24px}
+  .calcbox .big{font-family:var(--mono);font-weight:600;font-size:32px;line-height:1.1;color:var(--accent)}
+  .calcbox .lbl{color:var(--muted);font-size:13px;margin-top:8px;line-height:1.45}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Nakupna analiza · projektorji ~0,49 : 1 · &lt; 2.500 € z DDV</p>
+    <h1>Trije proračunski razredi in 5- ter 10-letni CAPEX</h1>
+    <p class="lede">Iz poročila o dvajsetih modelih kratkega dometa (projekcijsko razmerje 0,40–0,60 : 1,
+      žive EU/SI ponudbe, preverjeno 7. avgusta 2026) so tu izpeljane glavne razlike med modeli,
+      trije cenovni razredi ter skupni strošek lastništva na 5 in 10 let — z upoštevanjem menjav
+      svetlobnega vira. Za vsak razred so izbrani trije priporočeni modeli s primerjalno tabelo.</p>
+    <div class="context">
+      <span class="chip">Osnova uporabe: <b>10 h/dan × 360 dni</b></span>
+      <span class="chip">5 let ≈ <b>18.000 h</b></span>
+      <span class="chip">10 let ≈ <b>36.000 h</b></span>
+      <span class="chip">Izbor: <b>primernost za galerijo</b></span>
+    </div>
+    <div class="spectrum-rule"></div>
+    <nav class="navlinks">
+      <a href="index.html">&larr; Nazaj na izbiro postaje</a>
+      <a href="racunalniki.html">Ra&ccaron;unalniki &rarr;</a>
+      <a href="senzorji.html">Senzorji &rarr;</a>
+    </nav>
+  </header>
+
+  <!-- 01 · categorization -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>Glavne razlike med modeli</h2></div>
+    <p class="sec-sub">Pet lastnosti loči te projektorje med seboj. Prvi dve — vir svetlobe in ločljivost —
+      najbolj vplivata na dolgoročni strošek in na kakovost slike v galeriji.</p>
+
+    <div class="axes">
+      <div class="axis">
+        <p class="k">Odločilno za CAPEX</p>
+        <h4>Vir svetlobe</h4>
+        <p>Žarnica potrebuje redne menjave; laser in LED praviloma zdržita celotno načrtovano dobo brez menjave.</p>
+        <div class="vals"><span>Žarnica ×6</span><span>Laser ×12</span><span>LED ×2</span></div>
+      </div>
+      <div class="axis">
+        <p class="k">Kakovost slike</p>
+        <h4>Ločljivost</h4>
+        <p>Za veliko projekcijo v galeriji je Full HD ali več občutno ostrejši od WXGA.</p>
+        <div class="vals"><span>WXGA 1280×800</span><span>Full HD</span><span>WUXGA</span><span>4K UHD</span></div>
+      </div>
+      <div class="axis">
+        <p class="k">Barvna zvestoba</p>
+        <h4>Slikovna tehnologija</h4>
+        <p>Enočipni DLP je lahko podvržen mavričnemu učinku; 3LCD daje mirnejšo, barvno zanesljivo sliko — pomembno za umetnine.</p>
+        <div class="vals"><span>enočipni DLP</span><span>3LCD</span></div>
+      </div>
+      <div class="axis">
+        <p class="k">Geometrija namestitve</p>
+        <h4>Projekcijsko razmerje</h4>
+        <p>Večina ima fiksno ~0,49–0,52 : 1; Epsoni imajo zoom razpon, ki delno presega 0,60.</p>
+        <div class="vals"><span>fiksno 0,49–0,52</span><span>zoom 0,45–0,65</span></div>
+      </div>
+      <div class="axis">
+        <p class="k">Svetlost prostora</p>
+        <h4>Svetilnost</h4>
+        <p>Vsi so v razponu 3.300–4.300 lm — dovolj za zatemnjen do srednje osvetljen prostor.</p>
+        <div class="vals"><span>3.300–4.300 lm</span></div>
+      </div>
+    </div>
+
+    <div class="sec-sub" style="margin:24px 0 12px">Vseh dvajset modelov, razvrščenih po ceni in obarvanih po proračunskem razredu:</div>
+    <div class="cmp-wrap">
+      <table class="data">
+        <thead><tr>
+          <th>Model</th><th>Vir</th><th>Ločljivost</th><th>Tehn.</th><th>Razmerje</th>
+          <th>Svetilnost</th><th>Cena z DDV</th>
+        </tr></thead>
+        <tbody>
+          <tr class="t1-row"><td class="model"><b>ViewSonic PS502W</b></td><td><span class="src lamp">žarnica</span></td><td>WXGA</td><td>DLP</td><td>0,52</td><td>4.000 lm</td><td class="num">479 €</td></tr>
+          <tr class="t1-row"><td class="model"><b>Acer S1386WH</b></td><td><span class="src lamp">žarnica</span></td><td>WXGA</td><td>DLP</td><td>0,52</td><td>3.600 lm</td><td class="num">483 €</td></tr>
+          <tr class="t1-row"><td class="model"><b>InFocus IN0046ST</b></td><td><span class="src lamp">žarnica</span></td><td>WXGA</td><td>DLP</td><td>0,52</td><td>4.300 lm</td><td class="num">659 €</td></tr>
+          <tr class="t1-row"><td class="model"><b>Epson EB-W56S</b></td><td><span class="src lamp">žarnica</span></td><td>WXGA</td><td>3LCD</td><td>0,60–0,81</td><td>3.700 lm</td><td class="num">706 €</td></tr>
+          <tr class="t1-row"><td class="model"><b>Acer H6518STi</b></td><td><span class="src lamp">žarnica</span></td><td>Full HD</td><td>DLP</td><td>0,50</td><td>3.500 lm</td><td class="num">799 €</td></tr>
+          <tr class="t1-row"><td class="model"><b>ViewSonic LSD300W-ST</b></td><td><span class="src led">LED</span></td><td>WXGA</td><td>DLP</td><td>0,49</td><td>3.300 lm</td><td class="num">838 €</td></tr>
+          <tr class="t1-row"><td class="model"><b>BenQ MW809STH</b></td><td><span class="src lamp">žarnica</span></td><td>WXGA</td><td>DLP</td><td>0,49</td><td>3.600 lm</td><td class="num">852 €</td></tr>
+          <tr class="t2-row"><td class="model"><b>Optoma ZW350ST</b></td><td><span class="src laser">laser</span></td><td>WXGA</td><td>DLP</td><td>0,521</td><td>3.600 lm</td><td class="num">1.172 €</td></tr>
+          <tr class="t2-row"><td class="model"><b>Optoma GT2000HDR</b></td><td><span class="src laser">laser</span></td><td>Full HD</td><td>DLP</td><td>0,496</td><td>3.500 lm</td><td class="num">1.229 €</td></tr>
+          <tr class="t2-row"><td class="model"><b>Optoma ZH350ST</b></td><td><span class="src laser">laser</span></td><td>Full HD</td><td>DLP</td><td>0,496</td><td>3.500 lm</td><td class="num">1.348 €</td></tr>
+          <tr class="t2-row"><td class="model"><b>ViewSonic LS610WH</b></td><td><span class="src led">LED</span></td><td>WXGA</td><td>DLP</td><td>~0,49</td><td>4.000 lm</td><td class="num">1.425 €</td></tr>
+          <tr class="t2-row"><td class="model"><b>Optoma UHZ36STe</b></td><td><span class="src laser">laser</span></td><td>4K UHD</td><td>DLP</td><td>0,496</td><td>4.000 lm</td><td class="num">1.545 €</td></tr>
+          <tr class="t2-row"><td class="model"><b>Epson EB-L210SW</b></td><td><span class="src laser">laser</span></td><td>WXGA</td><td>3LCD</td><td>0,48–0,65</td><td>4.000 lm</td><td class="num">1.549 €</td></tr>
+          <tr class="t2-row"><td class="model"><b>Epson EB-L210SF</b></td><td><span class="src laser">laser</span></td><td>Full HD</td><td>3LCD</td><td>0,45–0,61</td><td>4.000 lm</td><td class="num">1.732 €</td></tr>
+          <tr class="t2-row"><td class="model"><b>Optoma GT2100HDR</b></td><td><span class="src laser">laser</span></td><td>Full HD</td><td>DLP</td><td>0,496</td><td>4.200 lm</td><td class="num">1.799 €</td></tr>
+          <tr class="t3-row"><td class="model"><b>Optoma ZH451ST</b></td><td><span class="src laser">laser</span></td><td>Full HD</td><td>DLP</td><td>0,496</td><td>4.200 lm</td><td class="num">1.829 €</td></tr>
+          <tr class="t3-row"><td class="model"><b>Optoma ZH450ST</b></td><td><span class="src laser">laser</span></td><td>Full HD</td><td>DLP</td><td>0,496</td><td>4.200 lm</td><td class="num">1.840 €</td></tr>
+          <tr class="t3-row"><td class="model"><b>Optoma UHZ35ST</b></td><td><span class="src laser">laser</span></td><td>4K UHD</td><td>DLP</td><td>0,496</td><td>3.500 lm</td><td class="num">1.990 €</td></tr>
+          <tr class="t3-row"><td class="model"><b>ViewSonic LSD400HD-ST</b></td><td><span class="src laser">laser</span></td><td>Full HD</td><td>DLP</td><td>0,50</td><td>4.000 lm</td><td class="num">2.225 €</td></tr>
+          <tr class="t3-row"><td class="model"><b>Panasonic PT-TMZ400</b></td><td><span class="src laser">laser</span></td><td>WUXGA</td><td>3LCD</td><td>0,43–0,54</td><td>4.000 lm</td><td class="num">2.290 €</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cmp-note">Barvni rob levo: ▎ vstopni razred · ▎ srednji razred · ▎ premijski razred. Cene z DDV, preverjene avg. 2026.</p>
+  </section>
+
+  <!-- 02 · methodology -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>Kako je izračunan CAPEX</h2></div>
+    <p class="sec-sub">CAPEX (skupni strošek lastništva) = nabavna cena + menjave svetlobnega vira v obdobju.
+      Predpostavke so navedene odkrito; ključna razlika med modeli izvira iz vira svetlobe.</p>
+
+    <div class="method">
+      <div class="panel">
+        <div class="assump">
+          <div class="row"><div class="ic">⏱</div><div class="tx"><b>Uporaba: 10 h/dan × 360 dni = 3.600 h/leto</b><p>Galerijska raba. 5 let ≈ 18.000 h, 10 let ≈ 36.000 h.</p></div></div>
+          <div class="row"><div class="ic" style="color:var(--c-lamp)">◐</div><div class="tx"><b>Žarnica: doba 6.000 h, menjava ≈ 200 €</b><p>Menjave = ⌈ur/6.000⌉ − 1 → <b>+400 € (5 let)</b>, <b>+1.000 € (10 let)</b>. Proizvajalci navajajo do 15.000 h v eko-načinu, a svetlost in barva popustita že prej — v galeriji je smiselna zgodnejša menjava.</p></div></div>
+          <div class="row"><div class="ic" style="color:var(--c-laser)">◆</div><div class="tx"><b>Laser: doba 20.000–30.000 h</b><p><b>5 let: 0 €.</b> Pri 10 letih (36.000 h) vir doseže konec dobe — ker laser ni uporabniško zamenljiv, gre za menjavo celotne naprave, ne postavko (v tabelah označeno ⚠).</p></div></div>
+          <div class="row"><div class="ic" style="color:var(--c-led)">●</div><div class="tx"><b>LED: doba do 60.000 h</b><p><b>0 € na 5 in 10 let</b> — udobno znotraj dobe; najdaljša življenjska doba vira.</p></div></div>
+        </div>
+      </div>
+
+      <div class="chartcard">
+        <h4>Kumulativni CAPEX skozi 10 let</h4>
+        <p class="sub">Reprezentativni primeri: žarnica ~800 €, laser ~1.300 €, LED ~840 €.</p>
+        <svg class="chart" viewBox="0 0 420 250" role="img" aria-label="Graf kumulativnega stroška: žarnica narašča, laser in LED ostajata ravna">
+          <!-- plot area x:48..404 y:16..210 ; years 0..10 ; euros 0..2000 -->
+          <line class="grid" x1="48" y1="210" x2="404" y2="210"></line>
+          <line class="grid" x1="48" y1="161.5" x2="404" y2="161.5"></line>
+          <line class="grid" x1="48" y1="113" x2="404" y2="113"></line>
+          <line class="grid" x1="48" y1="64.5" x2="404" y2="64.5"></line>
+          <line class="grid" x1="48" y1="16" x2="404" y2="16"></line>
+          <text class="axl" x="42" y="213" text-anchor="end">0 €</text>
+          <text class="axl" x="42" y="164.5" text-anchor="end">500</text>
+          <text class="axl" x="42" y="116" text-anchor="end">1.000</text>
+          <text class="axl" x="42" y="67.5" text-anchor="end">1.500</text>
+          <text class="axl" x="42" y="19" text-anchor="end">2.000</text>
+          <text class="axl" x="48" y="226" text-anchor="middle">0</text>
+          <text class="axl" x="226" y="226" text-anchor="middle">5 let</text>
+          <text class="axl" x="404" y="226" text-anchor="middle">10 let</text>
+          <!-- crossover marker at year 5 -->
+          <line class="xover" x1="226" y1="16" x2="226" y2="210"></line>
+          <!-- LED flat at 840 -> y = 210 - 840/2000*194 = 210-81.5=128.5 -->
+          <path class="ln led" d="M48,128.5 L404,128.5"></path>
+          <!-- Laser flat at 1300 -> y = 210 - 1300/2000*194 = 210-126.1=83.9 -->
+          <path class="ln laser" d="M48,83.9 L404,83.9"></path>
+          <!-- Lamp step: 0:800(132.4) 1.67y+200 ... approximate cumulative at 6k/12k/18k/24k/30k h -->
+          <!-- euros: 800,1000,1200,1400,1600,1800 ; years:0,1.67,3.33,5,6.67,8.33 -->
+          <!-- x = 48 + yr/10*356 ; y = 210 - eur/2000*194 -->
+          <path class="ln lamp" d="M48,132.4 L107.4,132.4 L107.4,113 L166.9,113 L166.9,93.6 L226.3,93.6 L226.3,74.2 L285.8,74.2 L285.8,54.8 L345.2,54.8 L345.2,35.4 L404,35.4"></path>
+          <circle class="dot" cx="226" cy="74.2" r="3.4" fill="var(--c-lamp)"></circle>
+          <circle class="dot" cx="404" cy="35.4" r="3.4" fill="var(--c-lamp)"></circle>
+          <circle class="dot" cx="404" cy="83.9" r="3.4" fill="var(--c-laser)"></circle>
+          <circle class="dot" cx="404" cy="128.5" r="3.4" fill="var(--c-led)"></circle>
+        </svg>
+        <div class="clegend">
+          <span><i style="background:var(--c-lamp)"></i>Žarnica</span>
+          <span><i style="background:var(--c-laser)"></i>Laser</span>
+          <span><i style="background:var(--c-led)"></i>LED</span>
+        </div>
+        <p class="cmp-note" style="margin-top:8px">Žarnica prehiti LED že po prvi menjavi in laser okoli 5. leta.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · tiers -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>Trije proračunski razredi</h2></div>
+    <p class="sec-sub">Razdelitev po nabavni ceni z DDV. V vsakem razredu so odebeljeni trije priporočeni modeli
+      (izbor uteži primernost za galerijo: Full HD ali več, pravo razmerje, čim manj vzdrževanja).</p>
+    <div class="tiers">
+      <div class="tier a">
+        <p class="tk">Razred 1</p>
+        <h3>Vstopni</h3>
+        <div class="rng">479 – 852 €</div>
+        <div class="cnt">7 modelov · pretežno žarnica + WXGA</div>
+        <ul>
+          <li class="pick">Acer H6518STi <span class="pr">799 €</span></li>
+          <li class="pick">ViewSonic LSD300W-ST <span class="pr">838 €</span></li>
+          <li class="pick">BenQ MW809STH <span class="pr">852 €</span></li>
+          <li>ViewSonic PS502W <span class="pr">479 €</span></li>
+          <li>Acer S1386WH <span class="pr">483 €</span></li>
+          <li>InFocus IN0046ST <span class="pr">659 €</span></li>
+          <li>Epson EB-W56S <span class="pr">706 €</span></li>
+        </ul>
+      </div>
+      <div class="tier b">
+        <p class="tk">Razred 2</p>
+        <h3>Srednji</h3>
+        <div class="rng">1.172 – 1.799 €</div>
+        <div class="cnt">8 modelov · sladka točka Full HD laser</div>
+        <ul>
+          <li class="pick">Optoma GT2000HDR <span class="pr">1.229 €</span></li>
+          <li class="pick">Optoma UHZ36STe <span class="pr">1.545 €</span></li>
+          <li class="pick">Epson EB-L210SF <span class="pr">1.732 €</span></li>
+          <li>Optoma ZW350ST <span class="pr">1.172 €</span></li>
+          <li>Optoma ZH350ST <span class="pr">1.348 €</span></li>
+          <li>ViewSonic LS610WH <span class="pr">1.425 €</span></li>
+          <li>Epson EB-L210SW <span class="pr">1.549 €</span></li>
+          <li>Optoma GT2100HDR <span class="pr">1.799 €</span></li>
+        </ul>
+      </div>
+      <div class="tier c">
+        <p class="tk">Razred 3</p>
+        <h3>Premijski</h3>
+        <div class="rng">1.829 – 2.290 €</div>
+        <div class="cnt">5 modelov · aktualne generacije, 4K in WUXGA</div>
+        <ul>
+          <li class="pick">Optoma ZH451ST <span class="pr">1.829 €</span></li>
+          <li class="pick">Optoma UHZ35ST <span class="pr">1.990 €</span></li>
+          <li class="pick">Panasonic PT-TMZ400 <span class="pr">2.290 €</span></li>
+          <li>Optoma ZH450ST <span class="pr">1.840 €</span></li>
+          <li>ViewSonic LSD400HD-ST <span class="pr">2.225 €</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · tier 1 comparison -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>Razred 1 — top 3</h2></div>
+    <div class="tierlabel a"><span class="dot"></span><span>Vstopni · 479–852 €</span></div>
+    <p class="sec-sub">Kompromis razreda je jasen: edini Full HD (H6518STi) uporablja žarnico, najnižji dolgoročni
+      strošek pa prinaša LED (LSD300W-ST), ki ostaja WXGA. MW809STH ima najboljšo povezljivost in točno razmerje.</p>
+    <div class="cmp-wrap">
+      <table class="cmp">
+        <thead><tr>
+          <th class="rowlab"></th>
+          <th class="rec">Acer H6518STi<small>Priporočeno · slika</small></th>
+          <th>ViewSonic LSD300W-ST<small>Najnižji CAPEX</small></th>
+          <th>BenQ MW809STH<small>Povezljivost</small></th>
+        </tr></thead>
+        <tbody>
+          <tr><th class="rowlab">Projekcijsko razmerje</th><td class="rec">0,50</td><td class="win">0,49</td><td class="win">0,49</td></tr>
+          <tr><th class="rowlab">Ločljivost</th><td class="rec win"><b>Full HD</b> 1920×1080</td><td class="warn">WXGA 1280×800</td><td class="warn">WXGA 1280×800</td></tr>
+          <tr><th class="rowlab">Vir svetlobe</th><td class="rec warn">žarnica</td><td class="win"><b>LED</b> (do 60.000 h)</td><td class="warn">žarnica</td></tr>
+          <tr><th class="rowlab">Svetilnost</th><td class="rec">3.500 lm</td><td>3.300 ANSI lm</td><td class="win">3.600 ANSI lm</td></tr>
+          <tr><th class="rowlab">Tehnologija</th><td class="rec">DLP</td><td>DLP</td><td>DLP</td></tr>
+          <tr><th class="rowlab">Cena z DDV</th><td class="rec num win">799 €</td><td class="num">838 €</td><td class="num">852 €</td></tr>
+          <tr><th class="rowlab">CAPEX 5 let</th><td class="rec num">1.199 €</td><td class="num win">838 €</td><td class="num">1.252 €</td></tr>
+          <tr><th class="rowlab">CAPEX 10 let</th><td class="rec num">1.799 €</td><td class="num win">838 €</td><td class="num">1.852 €</td></tr>
+          <tr><th class="rowlab">≈ €/leto (10 let)</th><td class="rec num">180 €</td><td class="num win">84 €</td><td class="num">185 €</td></tr>
+          <tr><th class="rowlab">Za galerijo</th><td class="rec">Najostrejša slika v razredu, a žarnico je treba menjati</td><td>Brez vzdrževanja, a WXGA je na veliki steni mehkejši</td><td>Točno razmerje in obilo AV-vhodov; žarnica</td></tr>
+          <tr><th class="rowlab">Najbolje za</th><td class="rec"><b>Kakovost slike</b> ob nizki nabavni ceni</td><td><b>Najnižji dolgoročni strošek</b>, stalna raba</td><td>Zamenjavo obstoječega šolskega/AV projektorja</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cmp-note">✓ = prednost v vrstici. CAPEX po metodologiji iz razdelka 02.</p>
+  </section>
+
+  <!-- 05 · tier 2 comparison -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>Razred 2 — top 3</h2></div>
+    <div class="tierlabel b"><span class="dot"></span><span>Srednji · 1.172–1.799 €</span></div>
+    <p class="sec-sub">Tu se odpre Full HD laser brez menjav. GT2000HDR je najboljša vrednost, UHZ36STe je najcenejši 4K,
+      EB-L210SF pa 3LCD z najboljšo barvno zvestobo za umetnine.</p>
+    <div class="cmp-wrap">
+      <table class="cmp">
+        <thead><tr>
+          <th class="rowlab"></th>
+          <th class="rec">Optoma GT2000HDR<small>Priporočeno · vrednost</small></th>
+          <th>Optoma UHZ36STe<small>Najcenejši 4K</small></th>
+          <th>Epson EB-L210SF<small>Barvna zvestoba</small></th>
+        </tr></thead>
+        <tbody>
+          <tr><th class="rowlab">Projekcijsko razmerje</th><td class="rec win">0,496</td><td class="win">0,496</td><td>0,45–0,61</td></tr>
+          <tr><th class="rowlab">Ločljivost</th><td class="rec">Full HD</td><td class="win"><b>4K UHD</b> 3840×2160</td><td>Full HD</td></tr>
+          <tr><th class="rowlab">Vir svetlobe</th><td class="rec win">laser</td><td class="win">laser</td><td class="win">laser</td></tr>
+          <tr><th class="rowlab">Svetilnost</th><td class="rec">3.500 lm</td><td class="win">4.000 lm</td><td class="win">4.000 lm</td></tr>
+          <tr><th class="rowlab">Tehnologija</th><td class="rec">DLP</td><td>DLP</td><td class="win"><b>3LCD</b> — brez mavrice</td></tr>
+          <tr><th class="rowlab">Cena z DDV</th><td class="rec num win">1.229 €</td><td class="num">1.545 €</td><td class="num">1.732 €</td></tr>
+          <tr><th class="rowlab">CAPEX 5 let</th><td class="rec num win">1.229 €</td><td class="num">1.545 €</td><td class="num">1.732 €</td></tr>
+          <tr><th class="rowlab">CAPEX 10 let</th><td class="rec num win">1.229 € ⚠</td><td class="num">1.545 € ⚠</td><td class="num">1.732 € ⚠</td></tr>
+          <tr><th class="rowlab">≈ €/leto (10 let)</th><td class="rec num win">123 €</td><td class="num">155 €</td><td class="num">173 €</td></tr>
+          <tr><th class="rowlab">Za galerijo</th><td class="rec">Najboljše razmerje cena/Full HD/laser; dober tudi za video</td><td>Prava 4K ostrina za detajle; ponudba je bila po povpraševanju</td><td>3LCD daje mirno, barvno zvesto sliko za umetnine</td></tr>
+          <tr><th class="rowlab">Najbolje za</th><td class="rec"><b>Najboljša vrednost</b> Full HD laser</td><td><b>Najvišja ostrina</b> ob zmernem strošku</td><td><b>Barvna natančnost</b> reprodukcij</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cmp-note">⚠ = laser se pri ~36.000 h (10 let) približa koncu dobe — menjava naprave, ne vira. UHZ36STe: pred naročilom potrdi zalogo/rok.</p>
+  </section>
+
+  <!-- 06 · tier 3 comparison -->
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>Razred 3 — top 3</h2></div>
+    <div class="tierlabel c"><span class="dot"></span><span>Premijski · 1.829–2.290 €</span></div>
+    <p class="sec-sub">Aktualne generacije z največ svetlosti, zatesnjeno optiko in najboljšo ločljivostjo.
+      ZH451ST ima lokalnega distributerja s servisom, UHZ35ST prava 4K, PT-TMZ400 pa WUXGA 3LCD za detajl in barvo.</p>
+    <div class="cmp-wrap">
+      <table class="cmp">
+        <thead><tr>
+          <th class="rowlab"></th>
+          <th class="rec">Optoma ZH451ST<small>Priporočeno · servis</small></th>
+          <th>Optoma UHZ35ST<small>Prava 4K</small></th>
+          <th>Panasonic PT-TMZ400<small>WUXGA 3LCD</small></th>
+        </tr></thead>
+        <tbody>
+          <tr><th class="rowlab">Projekcijsko razmerje</th><td class="rec win">0,496</td><td class="win">0,496</td><td>0,43–0,54</td></tr>
+          <tr><th class="rowlab">Ločljivost</th><td class="rec">Full HD</td><td class="win"><b>4K UHD</b> 3840×2160</td><td class="win"><b>WUXGA</b> 1920×1200</td></tr>
+          <tr><th class="rowlab">Vir svetlobe</th><td class="rec win">laser</td><td class="win">laser</td><td class="win">laser</td></tr>
+          <tr><th class="rowlab">Svetilnost</th><td class="rec win">4.200 lm</td><td>3.500 lm</td><td>4.000 ANSI lm</td></tr>
+          <tr><th class="rowlab">Tehnologija</th><td class="rec">DLP · IP6X optika</td><td>DLP · HDMI eARC</td><td class="win"><b>3LCD</b> — brez mavrice</td></tr>
+          <tr><th class="rowlab">Cena z DDV</th><td class="rec num win">1.829 €</td><td class="num">1.990 €</td><td class="num">2.290 €</td></tr>
+          <tr><th class="rowlab">CAPEX 5 let</th><td class="rec num win">1.829 €</td><td class="num">1.990 €</td><td class="num">2.290 €</td></tr>
+          <tr><th class="rowlab">CAPEX 10 let</th><td class="rec num win">1.829 € ⚠</td><td class="num">1.990 € ⚠</td><td class="num">2.290 € ⚠</td></tr>
+          <tr><th class="rowlab">≈ €/leto (10 let)</th><td class="rec num win">183 €</td><td class="num">199 €</td><td class="num">229 €</td></tr>
+          <tr><th class="rowlab">Za galerijo</th><td class="rec">Aktualna generacija, IP6X, 360°; slov. distributer + servis (Inovatio)</td><td>Prava 4K in eARC; neposredno naročljiv</td><td>WUXGA 16:10 in 3LCD — najboljši za detajl, CAD in barve</td></tr>
+          <tr><th class="rowlab">Najbolje za</th><td class="rec"><b>Najbolj uravnotežen</b> poslovni laser s servisom</td><td><b>Najvišja ostrina</b> z zanesljivo dobavo</td><td><b>Barva + resolucija</b> za zahtevne razstave</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cmp-note">ZH450ST je tehnično skoraj enak ZH451ST — izberi po zalogi/garancijskem kanalu. LSD400HD-ST je dražji od primerljivih Optom.</p>
+  </section>
+
+  <!-- 08 · station-guide short-throw trio -->
+  <section>
+    <div class="sec-head"><span class="sec-num">08</span><h2>Ožji izbor iz vodnika za postajo — trije modeli</h2></div>
+    <p class="sec-sub">Za galerijsko postajo z omejitvijo namestitve (stropno pritrdišče &le; 3,5 m od stene 6 &times; 3 m)
+      odloča geometrija: le kratkorazdaljna leča (~0,49 : 1) zapolni steno s te razdalje. Iz širšega trga (zgoraj)
+      so za to postavitev v <a href="index.html">vodniku za izbiro postaje</a> obravnavani trije konkretni modeli;
+      spodnja tabela primerja njihove drobne, a odločilne razlike.</p>
+    <div class="cmp-wrap" id="stationprojcmp" style="margin-top:22px"></div>
+    <p class="cmp-note" id="stationprojcmp-note"></p>
+  </section>
+
+  <!-- 09 · excluded for this geometry -->
+  <section>
+    <div class="sec-head"><span class="sec-num">09</span><h2>Zakaj drugi modeli izpadejo (geometrija / proračun)</h2></div>
+    <p class="sec-sub">Ti modeli izpadejo za konkretno postavitev postaje (&le; 3,5 m, stena 6 &times; 3 m) &mdash; ne nujno
+      na splošno. Razlogi so geometrijski ali proračunski.</p>
+    <div class="panel">
+      <div class="assump">
+        <div class="row"><div class="ic">✗</div><div class="tx"><b>BenQ LH860ST</b><p>Največ 200&Prime; slike &rArr; ne zapolni višine 3 m stene.</p></div></div>
+        <div class="row"><div class="ic">✗</div><div class="tx"><b>Epson L255F</b><p>Projekcijsko razmerje je pri 3,5 m predolgo &mdash; s te razdalje ne doseže 5,33 m širine, ne glede na odlično barvo.</p></div></div>
+        <div class="row"><div class="ic">✗</div><div class="tx"><b>Panasonic / Sharp-NEC / Canon (instalacijski razred)</b><p>Primerni modeli presegajo proračun 1&ndash;3 tisoč &euro;, cenejši pa nimajo dovolj kratke leče za 3,5 m.</p></div></div>
+        <div class="row"><div class="ic">✗</div><div class="tx"><b>Ultra-kratkorazdaljni (UST, razmerje &lt; 0,3 : 1)</b><p>UST leče so zasnovane za montažo tik pod steno (&asymp; 0,5 m), ne za stropno pritrdišče 2,6&ndash;3,5 m stran &mdash; geometrija se ne ujema.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10 · laser vs lamp interactive -->
+  <section>
+    <div class="sec-head"><span class="sec-num">10</span><h2>Prihranek pri laserju (interaktivno)</h2></div>
+    <p class="sec-sub">Metodologija zgoraj (razdelek 02) pokaže vzorec; tu ga preračunate za svoje ure delovanja.
+      Žarnični projektor izgubi polovico svetlosti v ~4.000 urah in potrebuje zamenjavo žarnice &mdash; strošek,
+      izpad in barvni premik sredi razstave.</p>
+    <div class="calcgrid">
+      <div class="panel">
+        <div class="calcfield"><label for="hpd">Ure odprtja na dan</label>
+          <input type="number" id="hpd" value="8" min="1" max="24" step="1"></div>
+        <div class="calcfield"><label for="yrs">Načrtovalno obdobje (leta)</label>
+          <input type="number" id="yrs" value="10" min="1" max="20" step="1"></div>
+        <p class="cmp-note" style="font-family:var(--sans);color:var(--muted)">Predpostavlja ~360 odprtih dni/leto, žarnico z življenjsko dobo 4.000 ur in ceno zamenjave &asymp; 200 &euro;, v primerjavi z 20.000&ndash;30.000-urnim laserjem brez vzdrževanja.</p>
+      </div>
+      <div class="calcbox">
+        <div class="big" id="tcoSave">1.800 &euro;</div>
+        <div class="lbl" id="tcoLbl">prihranka pri žarnicah v primerjavi z žarničnim projektorjem.</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+  (function(){
+    const intf=n=>n.toLocaleString("sl-SI");
+    /* trije modeli iz vodnika za postajo — imena za glave stolpcev */
+    const projRank=["benq_lk830st","optoma_zh451st","viewsonic_ls711hd"];
+    const projName={benq_lk830st:"BenQ LK830ST",optoma_zh451st:"Optoma ZH451ST",viewsonic_ls711hd:"ViewSonic LS711HD"};
+    const projRes={benq_lk830st:"4K UHD",optoma_zh451st:"1080p",viewsonic_ls711hd:"1080p"};
+    const projCmp=[
+      {lab:"Ločljivost", v:{benq_lk830st:"4K UHD (3840×2160)", optoma_zh451st:"1080p", viewsonic_ls711hd:"1080p"}, win:["benq_lk830st"]},
+      {lab:"Testirana svetlost*", v:{benq_lk830st:"3.781 lm (sRGB 3.164)", optoma_zh451st:"ni neodv. testa", viewsonic_ls711hd:"4.220 lm"}, win:["viewsonic_ls711hd"]},
+      {lab:"Barvni način / zvestoba", v:{benq_lk830st:"sRGB @ 93 % Rec.709", optoma_zh451st:"brez neodv. testa", viewsonic_ls711hd:"brez sRGB načina"}, win:["benq_lk830st"]},
+      {lab:"HDMI vhodi", v:{benq_lk830st:"2× HDMI 2.0b", optoma_zh451st:"2× HDMI 2.0", viewsonic_ls711hd:"2× HDMI 1.4"}, win:["benq_lk830st"]},
+      {lab:"Laser vs 10 let (≈28.800 h)", v:{benq_lk830st:"20.000 h (eco 30.000)", optoma_zh451st:"30.000 h", viewsonic_ls711hd:"30.000 h"}, win:["optoma_zh451st","viewsonic_ls711hd"]},
+      {lab:"Garancija / servis", v:{benq_lk830st:"3 leta, brez omejitve ur na viru", optoma_zh451st:"3 leta", viewsonic_ls711hd:"3 leta → 1 leto pri >14 h/dan"}, win:["benq_lk830st"], warn:["viewsonic_ls711hd"]},
+      {lab:"24/7 ocena", v:{benq_lk830st:"—", optoma_zh451st:"izrecno 24/7", viewsonic_ls711hd:"installacijski"}, win:["optoma_zh451st"]},
+      {lab:"Hrup ventilatorja", v:{benq_lk830st:"42,5 dBA", optoma_zh451st:"ni podatka", viewsonic_ls711hd:"39,3 / eco 36,7 dBA"}, win:["viewsonic_ls711hd"]},
+      {lab:"Neto cena", v:{benq_lk830st:"1.772 €", optoma_zh451st:"1.441 €", viewsonic_ls711hd:"1.340 €"}, win:["viewsonic_ls711hd"]}
+    ];
+    function cmpTable(order, rows, heads, recId){
+      const th=order.map(id=>`<th class="${id===recId?'rec':''}">${heads[id]}</th>`).join("");
+      const body=rows.map(r=>{
+        const cells=order.map(id=>{
+          const cls=[(r.win&&r.win.includes(id))?'win':'', (r.warn&&r.warn.includes(id))?'warn':''].filter(Boolean).join(' ');
+          return `<td class="${cls}">${r.v[id]}</td>`;
+        }).join("");
+        return `<tr><th class="rowlab">${r.lab}</th>${cells}</tr>`;
+      }).join("");
+      return `<table class="cmp"><thead><tr><th></th>${th}</tr></thead><tbody>${body}</tbody></table>`;
+    }
+    const heads={};
+    projRank.forEach(id=>{heads[id]=`${projName[id]}<small>${projRes[id]}</small>`;});
+    document.getElementById("stationprojcmp").innerHTML=cmpTable(projRank,projCmp,heads,"benq_lk830st");
+    document.getElementById("stationprojcmp-note").innerHTML='* Izmerjeno (ProjectorCentral): BenQ Bright 3.781 lm / sRGB 3.164 lm; ViewSonic 4.220 lm. Optoma ZH451ST ni neodvisno testiran. ✓ označuje najboljšo vrednost v vrstici.';
+
+    /* interaktivni prihranek laser vs žarnica */
+    function tco(){
+      const hpd=Math.max(1,+document.getElementById("hpd").value||8);
+      const yrs=Math.max(1,+document.getElementById("yrs").value||10);
+      const hours=hpd*360*yrs;const swaps=Math.floor(hours/4000);const cost=swaps*200;
+      const yrTxt=yrs===1?"1 letu":yrs+" letih";
+      document.getElementById("tcoSave").innerHTML=intf(cost)+" &euro;";
+      document.getElementById("tcoLbl").innerHTML=`prihranka pri žarnicah v ${yrTxt} (${intf(hours)} ur delovanja ≈ ${swaps} preprečenih zamenjav žarnice) — poleg izpadov in barvnega zdrsa sredi razstave, s katerimi se nikoli ne ukvarjate.`;
+    }
+    ["hpd","yrs"].forEach(id=>document.getElementById(id).addEventListener("input",tco));
+    tco();
+  })();
+  </script>
+
+  <!-- 07 · verdict -->
+  <section>
+    <div class="sec-head"><span class="sec-num">11</span><h2>Skupno priporočilo</h2></div>
+    <div class="callout">
+      <p><b>Vstopni:</b> če šteje slika, <b>Acer H6518STi</b> (edini Full HD); če šteje najnižji strošek in mir pred vzdrževanjem, <b>ViewSonic LSD300W-ST</b> (LED — na 10 let več kot 1.000 € ceneje od žarničnih sosedov).</p>
+      <p><b>Srednji:</b> <b>Optoma GT2000HDR</b> je najboljše razmerje cena/Full HD/laser; za pravo 4K doplačaj na <b>UHZ36STe</b>, za barvno zvestobo umetnin na 3LCD <b>Epson EB-L210SF</b>.</p>
+      <p><b>Premijski:</b> <b>Optoma ZH451ST</b> zaradi aktualne generacije in lokalnega servisa; <b>UHZ35ST</b> za 4K; <b>Panasonic PT-TMZ400</b> za WUXGA 3LCD, kjer sta barva in detajl najpomembnejša.</p>
+      <p style="margin-top:12px;color:var(--muted)">Ključni vzorec CAPEX: žarnični modeli so cenejši ob nakupu, a laser/LED jih dohitijo ali prehitijo do 10. leta — pri stalni galerijski rabi ima laser ali LED prednost.</p>
+    </div>
+    <footer>
+      <b>Viri in opozorila.</b> Podatki izhajajo iz poročila »Projektorji ~0,49 : 1 do 2.500 € na trgu EU«, preverjenega 7. avgusta 2026.
+      Cene z DDV se lahko spremenijo — pred nakupom preveri aktualno ceno, zalogo in garancijski kanal.
+      Optoma UHZ36STe je bila objavljena kot ponudba po povpraševanju. CAPEX temelji na navedenih predpostavkah (10 h/dan × 360 dni; žarnica 6.000 h / 200 €; laser/LED brez menjave vira);
+      dejanski strošek žarnic je odvisen od izbranega načina svetlosti in cene nadomestne žarnice. Za garancijo je pristojen prodajalec z računa.
+    </footer>
+  </section>
+</div>
+</body>
+</html>

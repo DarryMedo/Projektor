@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Globinski senzorji — vsi modeli in 5-letni TCO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --plaster:#E7E4DB;--surface:#F5F3ED;--surface-2:#EFEDE5;--ink:#201E1A;
+    --muted:#6B6459;--faint:#938C7E;--hair:#CFC9BB;--hair-strong:#B9B2A1;
+    --accent:#1C4A45;--accent-soft:#dce6e3;--good:#2f6d4e;--good-soft:#dfeee5;
+    --warn:#8a5a1f;--warn-soft:#f2e6d4;
+    --spectrum:linear-gradient(90deg,#c0392b,#d98324,#d9c024,#4a9d5b,#2f7fb0,#3b3f9a,#7a3f9a);
+    --shadow:0 1px 2px rgba(32,30,26,.06),0 8px 24px rgba(32,30,26,.05);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--plaster);color:var(--ink);
+    font-family:"Inter",system-ui,sans-serif;line-height:1.5;padding:clamp(16px,4vw,56px)}
+  .wrap{max-width:1060px;margin:0 auto}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:clamp(34px,6.2vw,64px);
+    line-height:1.02;letter-spacing:-.01em;margin:0}
+  .lede{max-width:64ch;color:var(--muted);font-size:clamp(15px,1.6vw,17px);margin:16px 0 0}
+  .context{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .chip{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink);
+    background:var(--surface);border:1px solid var(--hair);border-radius:999px;padding:5px 12px}
+  .spectrum-rule{height:3px;background:var(--spectrum);border-radius:2px;margin:26px 0 0;opacity:.85}
+  section{margin-top:clamp(38px,6vw,64px)}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:20px}
+  .sec-num{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--faint)}
+  h2{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:clamp(22px,3.4vw,30px);
+    letter-spacing:-.01em;margin:0}
+  .sec-sub{color:var(--muted);max-width:72ch;margin:-6px 0 0;font-size:15px}
+  .panel{background:var(--surface);border:1px solid var(--hair);border-radius:14px;
+    padding:clamp(18px,3vw,28px);box-shadow:var(--shadow)}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  .preset{font-family:"IBM Plex Mono",monospace;font-size:12.5px;cursor:pointer;
+    background:var(--surface-2);border:1px solid var(--hair-strong);color:var(--ink);
+    border-radius:8px;padding:8px 13px;transition:background .15s,border-color .15s}
+  .preset:hover{background:var(--accent-soft);border-color:var(--accent)}
+  .preset.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .weights{display:grid;gap:20px}
+  .wrow{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center}
+  .wlabel{display:flex;align-items:center;gap:9px;font-weight:500}
+  .wlabel .swatch{width:11px;height:11px;border-radius:3px;background:var(--accent);flex:none}
+  .wrow.is-color .swatch{background:var(--spectrum)}
+  .wnote{grid-column:1/2;color:var(--muted);font-size:13px;margin-top:-2px}
+  .wval{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px;
+    min-width:52px;text-align:right;color:var(--accent)}
+  input[type=range]{grid-column:1/3;width:100%;margin:6px 0 0;accent-color:var(--accent);height:22px}
+  .wsum{margin-top:20px;padding-top:16px;border-top:1px solid var(--hair);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+  .wsum span{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted)}
+  .reset{background:none;border:none;color:var(--accent);cursor:pointer;font-size:13px;
+    font-family:"IBM Plex Mono",monospace;text-decoration:underline;padding:0}
+  .cards{display:grid;gap:16px}
+  .card{background:var(--surface);border:1px solid var(--hair);border-radius:14px;
+    padding:clamp(16px,2.4vw,24px);box-shadow:var(--shadow);
+    transition:border-color .2s,box-shadow .2s,transform .35s cubic-bezier(.4,0,.2,1)}
+  .card.rank1{border-color:var(--accent);border-width:1.5px;
+    box-shadow:0 2px 4px rgba(28,74,69,.1),0 12px 30px rgba(28,74,69,.12)}
+  .card-top{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+  .rankbadge{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:14px;
+    width:34px;height:34px;flex:none;border-radius:9px;display:grid;place-items:center;
+    background:var(--surface-2);border:1px solid var(--hair-strong);color:var(--muted)}
+  .card.rank1 .rankbadge{background:var(--accent);border-color:var(--accent);color:#fff}
+  .titleblock{flex:1 1 220px;min-width:0}
+  .cname{font-family:"Fraunces",Georgia,serif;font-size:20px;font-weight:500;line-height:1.15}
+  .ctype{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.05em;
+    text-transform:uppercase;color:var(--faint);margin-top:3px}
+  .fitbadge{display:inline-flex;align-items:center;gap:6px;font-family:"IBM Plex Mono",monospace;
+    font-size:11.5px;border-radius:999px;padding:4px 11px;margin-top:9px}
+  .fitbadge.ok{background:var(--good-soft);color:var(--good);border:1px solid var(--good)}
+  .fitbadge.no{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn)}
+  .recflag{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;
+    color:var(--accent);margin-top:8px;opacity:0}
+  .card.rank1 .recflag{opacity:1}
+  .scoreblock{text-align:right;flex:none}
+  .bigscore{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px;line-height:1;color:var(--ink)}
+  .card.rank1 .bigscore{color:var(--accent)}
+  .scorelabel{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint);margin-top:4px}
+  .throwline{margin:15px 0 0;font-family:"IBM Plex Mono",monospace;font-size:12.5px;
+    color:var(--ink);background:var(--surface-2);border:1px solid var(--hair);
+    border-radius:8px;padding:10px 13px}
+  .specs{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 4px;
+    font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--muted)}
+  .specs b{color:var(--ink);font-weight:500}
+  .cnote{color:var(--muted);font-size:13.5px;margin:10px 0 0;max-width:76ch}
+  .bars{margin-top:18px;display:grid;gap:9px}
+  .bar-row{display:grid;grid-template-columns:150px 1fr 38px;gap:12px;align-items:center;font-size:12.5px}
+  .bar-name{color:var(--muted);font-size:12px}
+  .track{height:8px;background:var(--surface-2);border-radius:5px;overflow:hidden}
+  .fill{height:100%;background:var(--accent);border-radius:5px;width:0;transition:width .5s cubic-bezier(.4,0,.2,1)}
+  .bar-row.is-color .fill{background:var(--spectrum)}
+  .bar-val{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--faint);text-align:right}
+  details.detwrap{margin-top:14px;border-top:1px solid var(--hair);padding-top:12px}
+  details.detwrap summary{cursor:pointer;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--accent);list-style:none}
+  details.detwrap summary::-webkit-details-marker{display:none}
+  details.detwrap summary::before{content:"\25B8 "}
+  details.detwrap[open] summary::before{content:"\25BE "}
+  .calc{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:start}
+  .calc .field{margin-bottom:16px}
+  .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  .field select,.field input[type=number]{width:100%;font-family:"IBM Plex Mono",monospace;font-size:15px;
+    padding:9px 12px;border:1px solid var(--hair-strong);border-radius:8px;background:var(--surface-2);color:var(--ink)}
+  .rangewrap{display:flex;align-items:center;gap:12px}
+  .rangewrap input[type=range]{grid-column:auto;margin:0}
+  .rangewrap b{font-family:"IBM Plex Mono",monospace;min-width:60px;text-align:right;color:var(--accent)}
+  .calc-out{background:var(--accent);color:#fff;border-radius:12px;padding:22px 24px}
+  .calc-out .big{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:30px;line-height:1.1}
+  .calc-out .lbl{font-size:13px;opacity:.85;margin-top:8px;line-height:1.45}
+  .calc-out .verdict{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.25);
+    font-family:"IBM Plex Mono",monospace;font-size:13px}
+  .tco-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+  .tco-inputs{display:grid;gap:16px}
+  .tco-out{background:var(--accent);color:#fff;border-radius:12px;padding:22px 24px}
+  .tco-out .big{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:34px;line-height:1}
+  .tco-out .lbl{font-size:13px;opacity:.85;margin-top:8px;line-height:1.4}
+  .tco-note{color:var(--muted);font-size:13px;margin-top:16px}
+  .checklist{display:grid;gap:0;background:var(--surface);border:1px solid var(--hair);
+    border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  .cl-item{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:16px 20px;border-bottom:1px solid var(--hair)}
+  .cl-item:last-child{border-bottom:none}
+  .cl-num{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--accent);padding-top:2px}
+  .cl-item b{font-weight:600}
+  .cl-item p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+  .callout{background:var(--accent-soft);border:1px solid var(--accent);border-radius:14px;
+    padding:20px 24px;margin-top:16px}
+  .callout b{font-weight:600}
+  .callout p{margin:6px 0 0;color:var(--ink);font-size:14px}
+  footer{margin-top:52px;padding-top:22px;border-top:1px solid var(--hair);
+    color:var(--faint);font-size:12.5px;line-height:1.6}
+  .navlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .navlinks a{font-family:"IBM Plex Mono",monospace;font-size:12px;text-decoration:none;color:var(--ink);
+    background:var(--surface);border:1px solid var(--hair-strong);border-radius:999px;padding:5px 12px;
+    transition:background .15s,border-color .15s}
+  .navlinks a:hover{background:var(--accent-soft);border-color:var(--accent)}
+  .cardfoot{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--hair)}
+  .selectbtn{font-family:"IBM Plex Mono",monospace;font-size:12.5px;cursor:pointer;
+    background:var(--surface-2);border:1px solid var(--hair-strong);color:var(--ink);
+    border-radius:8px;padding:8px 15px;transition:background .15s,border-color .15s,color .15s}
+  .selectbtn:hover{background:var(--accent-soft);border-color:var(--accent)}
+  .card.selected{border-color:var(--accent);border-width:1.5px;
+    box-shadow:0 2px 4px rgba(28,74,69,.1),0 12px 30px rgba(28,74,69,.12)}
+  .card.selected .selectbtn{background:var(--accent);border-color:var(--accent);color:#fff}
+  .selflag{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--accent);opacity:0}
+  .card.selected .selflag{opacity:1}
+  .cprice{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px;color:var(--accent);margin-left:auto}
+  .card.excluded{opacity:.72;border-style:dashed}
+  .card.excluded .cname{color:var(--muted)}
+  .exbadge{display:inline-flex;align-items:center;gap:6px;font-family:"IBM Plex Mono",monospace;
+    font-size:11.5px;border-radius:999px;padding:4px 11px;margin-top:9px;
+    background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn)}
+  .rollup{display:grid;gap:0;margin-bottom:4px}
+  .rline{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:baseline;
+    padding:11px 0;border-bottom:1px solid var(--hair)}
+  .rline .rk{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint);
+    text-transform:uppercase;letter-spacing:.05em}
+  .rline .rn{color:var(--ink);font-size:14px}
+  .rline .rn small{color:var(--muted);display:block;font-size:12px;margin-top:2px}
+  .rline .rp{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--ink);white-space:nowrap}
+  .rline.est .rp{color:var(--warn)}
+  .poerow{display:flex;align-items:center;gap:9px;margin:16px 0 0;font-size:13.5px;color:var(--muted);cursor:pointer}
+  .poerow input{width:16px;height:16px;accent-color:var(--accent);flex:none}
+  .storeline{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.55}
+  .storeline a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent-soft)}
+  .storeline a:hover{border-color:var(--accent)}
+  .cprice{display:flex;flex-direction:column;align-items:flex-end}
+  .cprice small{font-weight:400;font-size:11px;color:var(--muted);margin-top:2px}
+  .disc{color:var(--warn);font-weight:600}
+  .opexrow{margin-top:6px}
+  .opexline{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:baseline;padding:11px 0;border-top:1px dashed var(--hair-strong)}
+  .opexline .rk{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
+  .opexline .rn{color:var(--ink);font-size:14px}
+  .opexline .rn small{color:var(--muted);display:block;font-size:12px;margin-top:2px}
+  .opexline .rp{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--ink);white-space:nowrap}
+  .tco-out .verdict{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.25);
+    font-family:"IBM Plex Mono",monospace;font-size:13px}
+  /* feature comparison table */
+  .cmp-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--hair);border-radius:14px;box-shadow:var(--shadow)}
+  table.cmp{border-collapse:collapse;width:100%;min-width:560px;font-size:13.5px;background:var(--surface)}
+  table.cmp th,table.cmp td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--hair);vertical-align:top}
+  table.cmp thead th{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:15px;background:var(--surface-2)}
+  table.cmp thead th.rec{color:var(--accent)}
+  table.cmp thead th small{display:block;font-family:"IBM Plex Mono",monospace;font-size:10px;
+    letter-spacing:.05em;text-transform:uppercase;color:var(--faint);margin-top:3px;font-weight:400}
+  table.cmp th.rowlab{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:11px;
+    letter-spacing:.03em;text-transform:uppercase;color:var(--muted);background:var(--surface);white-space:nowrap}
+  table.cmp td b{font-weight:600}
+  table.cmp td.win{background:var(--good-soft)}
+  table.cmp td.win::after{content:" ✓";color:var(--good);font-family:"IBM Plex Mono",monospace;font-size:12px}
+  table.cmp td.warn{color:var(--warn)}
+  table.cmp td.rec{background:var(--accent-soft)}
+  table.cmp tbody tr:last-child th,table.cmp tbody tr:last-child td{border-bottom:none}
+  .cmp-note{color:var(--faint);font-size:12px;margin:10px 2px 0;font-family:"IBM Plex Mono",monospace}
+  /* recommended / why badges on static cards */
+  .recbadge{display:inline-flex;align-items:center;gap:6px;font-family:"IBM Plex Mono",monospace;
+    font-size:11.5px;border-radius:999px;padding:4px 11px;margin-top:9px;
+    background:var(--good-soft);color:var(--good);border:1px solid var(--good)}
+  .whybadge{display:inline-flex;align-items:center;gap:6px;font-family:"IBM Plex Mono",monospace;
+    font-size:11.5px;border-radius:999px;padding:4px 11px;margin-top:9px;
+    background:var(--surface-2);color:var(--muted);border:1px solid var(--hair-strong)}
+  .why{color:var(--ink);font-size:13.5px;margin:12px 0 0;max-width:78ch}
+  .why b{font-weight:600}
+  .staticfoot{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--hair);flex-wrap:wrap}
+  /* sensor feature selector */
+  .selpanel .sel-head h4{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:18px;margin:0}
+  .selpanel .sel-head p{color:var(--muted);font-size:13.5px;margin:7px 0 0;max-width:78ch}
+  .sel-grid{display:grid;grid-template-columns:1fr 360px;gap:26px;margin-top:20px}
+  .sel-lbl{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.05em;
+    text-transform:uppercase;color:var(--accent);margin:20px 0 9px}
+  .sel-controls .wrow+.wrow{margin-top:14px}
+  .featgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .featbox{display:flex;align-items:flex-start;gap:9px;font-size:13px;color:var(--ink);cursor:pointer;
+    background:var(--surface-2);border:1px solid var(--hair);border-radius:10px;padding:10px 12px;line-height:1.35}
+  .featbox input{width:16px;height:16px;accent-color:var(--accent);flex:none;margin-top:1px}
+  .featbox.on{border-color:var(--accent);background:var(--accent-soft)}
+  .sel-result{background:var(--surface-2);border:1px solid var(--hair-strong);border-radius:14px;padding:16px}
+  .sel-result h5{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;
+    color:var(--accent);margin:0 0 12px}
+  .topcard{background:var(--surface);border:1px solid var(--hair);border-radius:11px;padding:12px 13px;margin-bottom:11px}
+  .topcard:last-child{margin-bottom:0}
+  .topcard.t1{border-color:var(--accent);border-width:1.5px}
+  .topcard .th{display:flex;align-items:center;gap:9px}
+  .topcard .trank{font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;
+    width:22px;height:22px;flex:none;display:flex;align-items:center;justify-content:center;
+    border-radius:6px;background:var(--surface-2);border:1px solid var(--hair-strong);color:var(--muted)}
+  .topcard.t1 .trank{background:var(--accent);border-color:var(--accent);color:#fff}
+  .topcard .tname{font-weight:600;font-size:14px;flex:1}
+  .topcard .tpct{font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:600;color:var(--accent)}
+  .topcard .tmeter{height:5px;border-radius:4px;background:var(--surface-2);border:1px solid var(--hair);
+    overflow:hidden;margin:9px 0 8px}
+  .topcard .tmeter i{display:block;height:100%;background:var(--accent);border-radius:4px;
+    transition:width .45s cubic-bezier(.4,0,.2,1)}
+  .topcard .treason{font-size:12.5px;color:var(--muted);line-height:1.45}
+  .topcard .treason .pro{color:var(--good)}
+  .topcard .treason .con{color:var(--warn)}
+  .topcard .tsel{margin-top:10px;font-family:"IBM Plex Mono",monospace;font-size:11.5px;cursor:pointer;
+    background:var(--surface-2);border:1px solid var(--hair-strong);color:var(--accent);
+    border-radius:8px;padding:6px 11px}
+  .topcard .tsel:hover{background:var(--accent-soft);border-color:var(--accent)}
+  .topcard .tsel.is-sel{background:var(--accent);border-color:var(--accent);color:#fff;cursor:default}
+  .sel-tco{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);margin-left:auto}
+  @media(max-width:760px){.sel-grid{grid-template-columns:1fr}}
+  /* installation scenarios */
+  .scenarios{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+  .scen{background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
+  .scen .tag{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+  .scen h4{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:17px;margin:4px 0 0}
+  .scen p{color:var(--muted);font-size:13.5px;margin:8px 0 0}
+  .scen .pick{margin-top:11px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink);
+    background:var(--surface-2);border:1px solid var(--hair);border-radius:8px;padding:9px 12px}
+  @media(max-width:640px){
+    .bar-row{grid-template-columns:110px 1fr 34px;gap:9px}
+    .tco-grid,.calc{grid-template-columns:1fr}
+    .rline{grid-template-columns:80px 1fr auto;gap:10px}
+    .scenarios{grid-template-columns:1fr}
+    .scoreblock{text-align:left}.card-top{align-items:center}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">Referenca &middot; globinski senzorji &middot; julij 2026</p>
+    <h1>Globinski senzorji<br>vsi modeli in 5-letni TCO</h1>
+    <p class="lede">Podroben pregled vseh obravnavanih globinskih senzorjev za sledenje obiskovalcem pred steno &mdash; s primerjalno tabelo <strong>5-letnega TCO (strojna + programska oprema)</strong>, celotnimi opombami in izlo&ccaron;enimi modeli. Interaktivni izbirnik lastnosti (trije najprimernej&scaron;i za va&scaron;e pogoje) in skupni obra&ccaron;un postaje sta na glavni strani.</p>
+    <div class="spectrum-rule"></div>
+    <nav class="navlinks">
+      <a href="index.html">&larr; Nazaj na izbiro postaje</a>
+      <a href="projektorji-capex.html">Projektorji &rarr;</a>
+      <a href="racunalniki.html">Ra&ccaron;unalniki &rarr;</a>
+    </nav>
+  </header>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>Zakaj &scaron;teje 5-letni TCO, ne le nakupna cena</h2></div>
+    <p class="sec-sub">Senzor zazna obiskovalca in kretnje pred steno. Pri stoje&ccaron;i razdalji nad ~1,5 m potrebujete globinsko kamero s sledenjem okostja; strukturirana svetloba odpade. Klju&ccaron;no: cena senzorja ni le strojna oprema. Sledenje poze potrebuje <strong>programsko opremo</strong> &mdash; Nuitrack se prodaja <strong>samo &scaron;e kot naro&ccaron;nina</strong> (perpetual od 2022 ni ve&ccaron; v prodaji), Creative &asymp; 183 &euro;/leto <em>na senzor</em>. Senzorji z <strong>onboard AI</strong> (Luxonis OAK + DepthAI, 0 &euro;) to izognejo. Zato spodaj primerjamo <strong>5-letni TCO = strojna + programska oprema</strong>, ne le nakupne cene.</p>
+    <div class="cmp-wrap" id="sensorcmp" style="margin-top:22px"></div>
+    <p class="cmp-note" id="sensorcmp-note"></p>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>Vsi modeli</h2></div>
+    <p class="sec-sub">Celoten seznam obravnavanih senzorjev, razvr&scaron;&ccaron;en po 5-letnem TCO, ter na koncu izlo&ccaron;eni modeli z razlogom. Cene so neto (brez DDV) iz EU trgovin, zbrane okoli julija 2026 &mdash; volatilne, preverite prek povezav.</p>
+    <div class="cards" id="sensor-cards" style="margin-top:22px"></div>
+  </section>
+
+  <footer>
+    <p><strong>O &scaron;tevilkah.</strong> TCO 5 let = strojna oprema (neto) + programska oprema 5 let + PoE dodatki (48 &euro;, kjer velja). Programska oprema: Nuitrack Creative &asymp; 183 &euro;/leto na senzor (perpetual od 2022 ni ve&ccaron; v prodaji); OAK / DepthAI onboard = 0 &euro;. OAK PoE cene so za <b>konfigurirano</b> enoto (gola enota 540,95 &euro; + kamerni modul: fiksni +234 &euro;, autofokus +149 &euro;, &scaron;irokokotni +269 &euro;) in se razlikujejo po trgovcu &mdash; USB razli&ccaron;ica je bistveno cenej&scaron;a. Cene jul. 2026 in volatilne &mdash; potrdite prek povezav in z uradno ponudbo.</p>
+    <p style="margin-top:10px">Ni povezano z nobenim proizvajalcem niti ga ta ne podpira. &middot; <a href="index.html">&larr; Nazaj na izbiro postaje</a></p>
+  </footer>
+</div>
+
+<script>
+const intf=n=>n.toLocaleString("sl-SI");
+const SW_YEARS=5;
+const POE_ACC=48;                                   // M12→RJ45 kabel + PoE injektor (neto)
+const NUITRACK_AI=46, NUITRACK_CREATIVE=183;        // $49,99 / $199 na leto (neto EUR)
+
+/* OPOMBA: podatki o senzorjih so podvojeni z index.html (tam jih potrebujeta izbirnik in skupni obračun).
+   Ob posodobitvi cen posodobite oba mesta. */
+const sensorRank=["oak_d_pro_usb","oak_d_pro_poe_fixed","oak_d_pro_poe_wide","orbbec_gemini2","realsense_d455","orbbec_gemini335l","orbbec_femto_bolt","femto_mega"];
+const sensorWhy={
+  oak_d_pro_usb:"<b>Priporočeno (scenarij A).</b> Za vašo rabo — pretežno <b>1–2 obiskovalca na ~3 m</b>, senzor pod kotom nad projekcijo — je FOV ~72° ravno prav: pri 3 m pokrije ~4,3 m širine z <b>boljšo kotno ločljivostjo</b> kot ultra-širok objektiv. Onboard AI (DepthAI, <b>0 € programske opreme</b>) in <b>USB</b> (brez PoE dodatkov) dasta <b>najnižji 5-letni TCO</b>. Idealno, ko je PC na steni ob senzorju.",
+  oak_d_pro_poe_fixed:"<b>Za scenarij B (PC v strežniku).</b> Ista ~72° optika kot USB, a prek <b>PoE</b> v IP65 ohišju — en mrežni kabel do oddaljene omare. Onboard AI (0 € SW). <b>Cena popravljena: 774,95 € z DDV</b> (gola enota 540,95 € + kamera fiksni fokus 234 €) — precej dražji od USB, zato le, kadar je PC dejansko oddaljen. Doda še PoE dodatke, če ni PoE stikala.",
+  oak_d_pro_poe_wide:"Enaka logika (onboard AI, 0 € SW, PoE), a širok FOV (120–150°). Izberite le, če bodo obiskovalci <b>razpršeni po celotni širini stene</b> ali pričakujete več kot dva hkrati; pri 1–2 osebah na 3 m je širok kot nepotreben in nekoliko poslabša natančnost ter doda popačenje na robovih.",
+  orbbec_gemini2:"Najcenejša strojna oprema in odličen USB senzor za scenarij A (PC ob senzorju). A potrebuje <b>Nuitrack naročnino</b> (~183 €/leto na senzor); v 5 letih to prevlada in dvigne skupni strošek nad OAK.",
+  realsense_d455:"Tehnično zmogljiv, a Intel <b>ukinja to linijo</b> (EOL) — za stalno postavitev tvegano glede delov. Poleg tega Nuitrack naročnina. Izberite le, če imate razlog in rezervo.",
+  orbbec_gemini335l:"Kakovostnejša globina od Gemini 2, a dražja in prav tako z Nuitrack naročnino. Smiselna le, če potrebujete boljšo globino na USB.",
+  orbbec_femto_bolt:"Širok ToF FOV (120°) na USB, dober v šibki svetlobi. Dražja strojna oprema + Nuitrack; preverite zalogo.",
+  femto_mega:"Vrhunski: PoE + onboard (Jetson) + širok ToF. Najdražji; onboard procesiranje razbremeni PC, a za skeletno sledenje še vedno računa na Nuitrack. Smiseln le pri posebnih zahtevah."
+};
+const sensorCandidates=[
+  {id:"orbbec_gemini2",net:374,connection:"usb",store:"MyBotShop (DE)",url:"https://www.mybotshop.de/Orbbec-Gemini-2_1",orig:"444,95 € z DDV (DE)",name:"Orbbec Gemini 2",type:"active stereo · 91° · USB",
+   specs:{Tehn:"active stereo",FOV:"91°",Doseg:"0,12–10 m",Priključek:"USB"},
+   note:"Privzeta proračunska izbira; deluje z Nuitrack (okostje + odprta/stisnjena dlan, več uporabnikov). Najboljše razmerje cena/zmogljivost za USB postavitev na projektorju."},
+  {id:"orbbec_gemini335l",net:429,connection:"usb",store:"Reichelt (DE)",url:"https://www.reichelt.com/de/en/shop/product/orbbec_gemini_335l-395026",orig:"510,95 € z DDV (DE)",name:"Orbbec Gemini 335L",type:"active stereo · ~90° · USB",
+   specs:{Tehn:"active stereo",FOV:"~90°",Doseg:"0,15–5 m",Priključek:"USB"},
+   note:"Širša različica družine Gemini. Smiselna, če potrebujete več kakovosti globine kot pri Gemini 2, a ostajate na USB."},
+  {id:"orbbec_femto_bolt",net:588,connection:"usb",store:"MyBotShop (DE)",url:"https://www.mybotshop.de/Orbbec-Femto-Bolt_1",orig:"699,95 € z DDV (DE)",name:"Orbbec Femto Bolt",type:"ToF · 120° · USB",
+   specs:{Tehn:"ToF",FOV:"120°",Doseg:"0,25–5 m",Priključek:"USB"},
+   note:"Naslednik Azure Kinect (ToF), širok FOV in dobro v šibki svetlobi. Dražji; USB. Ob preverjanju je bil na Orbbec Store razprodan — preverite zalogo. Dobra izbira za širok zajem brez PoE."},
+  {id:"realsense_d455",net:403,connection:"usb",store:"Reichelt (DE)",url:"https://www.reichelt.com/de/en/depth-camera-intel-realsense-8482-d455-intel-d455-p291513.html",orig:"≈ 480 € z DDV (ocena; omejena zaloga v EU)",name:"Intel RealSense D455",type:"active stereo · 90° · USB",
+   specs:{Tehn:"active stereo",FOV:"90°",Doseg:"0,6–6 m",Priključek:"USB"},
+   note:"Tehnično zmogljiv, a Intel to linijo ukinja — pri EU trgovcih (npr. UnboundXR) že označen kot razprodaja/ni več na voljo. Za stalno postavitev tvegano glede dolgoživosti in delov; cena je ocena. Kupite rezervo ali izberite Orbbec/Luxonis."},
+  {id:"oak_d_pro_usb",net:395,connection:"usb",store:"Luxonis (uvoz) / MyBotShop EU",url:"https://shop.luxonis.com/products/oak-d-pro",orig:"US $429 brez DDV / $523 z DDV (Luxonis) ≈ 395 € neto; EU prodajalec lahko odstopa",name:"OAK-D Pro (USB)",type:"active stereo · ~72° · USB · onboard",
+   specs:{Tehn:"active stereo",FOV:"~72°",Doseg:"~0,7–8 m",Priključek:"USB",AI:"onboard"},
+   note:"Najcenejša pot z onboard AI (DepthAI, 0 € SW) in ~72° FOV — točno prav za 1–2 obiskovalca na ~3 m. USB pomeni brez PoE dodatkov: idealno za scenarij A (PC na steni ob senzorju). Luxonis US $429 brez DDV / $523 z DDV; EU prodajalec (npr. MyBotShop) v EUR lahko odstopa — preverite pred nakupom."},
+  {id:"oak_d_pro_poe_fixed",net:651,connection:"poe",store:"MyBotShop (DE)",url:"https://www.mybotshop.de/Luxonis-DepthAI-OAK-D-Pro-POE-IP65-Fixed-Focus_2",orig:"774,95 € z DDV (IP65, konfigurirano: gola enota 540,95 € + kamera fiksni fokus +234 €)",name:"OAK-D Pro PoE (fiksni fokus, IP65)",type:"active stereo · ~72° · PoE",
+   specs:{Tehn:"active stereo",FOV:"~72°",Doseg:"~0,7–8 m",Priključek:"PoE",AI:"onboard"},
+   note:"Ista ~72° optika kot USB, a prek <b>PoE</b> v IP65 ohišju (en kabel do strežnika) — za scenarij B. <b>Popravljena cena:</b> gola enota je 540,95 €, konfigurirana s <b>kamero fiksni fokus (+234 €) = 774,95 € z DDV</b> (možnosti: autofokus +149 €, širokokotna +269 €, OV9782 +216 €). Bistveno dražji od USB različice — če PC ni v strežniku, ostanite pri USB. Doda še PoE dodatke, če ni PoE stikala."},
+  {id:"oak_d_pro_poe_wide",net:602,connection:"poe",store:"Botland (EU/PL)",url:"https://botland.store/modules-smart-cameras/24901-luxonis-oak-d-pro-w-poe-ov9782-ai-set-for-image-recognition-fixed-focus.html",orig:"715,90 € z DDV (Botland W set) — pri MyBotShop bi konfiguracija W stala ≈ 809,95 € (gola 540,95 € + širokokotna 269 €)",name:"OAK-D Pro W PoE (širokokotni)",type:"active stereo · ~120–150° · PoE",
+   specs:{Tehn:"active stereo",FOV:"120–150°",Doseg:"~0,7–8 m",Priključek:"PoE",AI:"onboard"},
+   note:"Širok FOV za dva uporabnika, razpršena po celotni steni, prek PoE (en kabel). Cena je za konfigurirano enico s širokokotno kamero; Botland W set (≈ 715,90 €) je tu ceneje od fiksne konfiguracije pri MyBotShop (774,95 €) — a za 1–2 osebi na ~3 m ožja ~72° optika daje boljšo natančnost. Doda PoE dodatke brez PoE stikala."},
+  {id:"femto_mega",net:954,connection:"poe",store:"MyBotShop (DE)",url:"https://www.mybotshop.de/Orbbec-Femto-Mega_1",orig:"1.135,95 € z DDV (DE)",name:"Orbbec Femto Mega",type:"ToF · 120° · PoE · onboard",
+   specs:{Tehn:"ToF",FOV:"120°",Doseg:"0,25–5 m",Priključek:"PoE",AI:"Jetson"},
+   note:"Vrhunski: PoE + onboard (Jetson) + širok ToF. Najdražji; smiseln, ko potrebujete PoE, širok zajem in procesiranje na kameri hkrati."},
+  {id:"leap_motion",excluded:true,name:"Ultraleap / Leap Motion",type:"izločeno · prekratek doseg + EOL",
+   specs:{Doseg:"≤ ~1,1 m",Status:"EOL (2025)"},
+   note:"Izločeno: uporaben doseg do ~1,1 m je precej pod tipično razdaljo interakcije; poleg tega konec življenjske dobe (prevzem ROLI, 2025)."},
+  {id:"azure_kinect",excluded:true,name:"Microsoft Azure Kinect",type:"izločeno · ukinjeno",
+   specs:{Status:"ukinjeno (2023)"},
+   note:"Izločeno: ukinjeno leta 2023. Uporabite naslednika Orbbec Femto Bolt / Femto Mega."},
+  {id:"realsense_d405",excluded:true,name:"Intel RealSense D405",type:"izločeno · bližnji doseg",
+   specs:{Doseg:"7–50 cm"},
+   note:"Izločeno: bližnji doseg (7–50 cm) je napačno orodje za stoječo interakcijo pred steno."},
+  {id:"orbbec_astra2",excluded:true,name:"Orbbec Astra 2",type:"izločeno · strukturirana svetloba",
+   specs:{Tehn:"structured light"},
+   note:"Izločeno: strukturirana svetloba se poslabša v mešani ali svetli svetlobi in ob IR motnjah med več enotami."}
+];
+
+function sensorById(id){return sensorCandidates.find(x=>x.id===id);}
+function middlewareFor(s){
+  if(!s) return null;
+  if(s.id.indexOf("oak_")===0) return {recurring:false,perYear:0};
+  return {recurring:true,perYear:NUITRACK_CREATIVE};
+}
+function sensorSW(s){const mw=middlewareFor(s);return (mw&&mw.recurring)?SW_YEARS*mw.perYear:0;}
+function sensorTCO(s){return s.net + sensorSW(s) + (s.connection==="poe"?POE_ACC:0);}
+
+function priceHtml(c){return `≈ ${intf(c.net)} € <small>+ 22 % DDV</small>`;}
+function staticFoot(c){
+  if(!c.net) return "";
+  const store=c.url?`<div class="storeline"><a href="${c.url}" target="_blank" rel="noopener">${c.store} ↗</a> · ${c.orig} · cena jul. 2026, preveri</div>`:"";
+  return `<div class="staticfoot"><span class="cprice">${priceHtml(c)}</span></div>${store}`;
+}
+
+/* Primerjalna tabela — 5-letni TCO */
+(function(){
+  const rec="oak_d_pro_usb";
+  const minTCO=Math.min(...sensorRank.map(id=>sensorTCO(sensorById(id))));
+  const head=`<thead><tr>
+      <th>Senzor</th><th>Tehnologija / FOV</th><th>Doseg</th><th>Priključek</th>
+      <th>Onboard AI</th><th>HW neto</th><th>SW 5 let</th><th class="rec">TCO 5 let</th>
+    </tr></thead>`;
+  const body=sensorRank.map(id=>{
+    const s=sensorById(id);const sw=sensorSW(s);const tco=sensorTCO(s);
+    const onb=(s.specs.AI)?"da":"ne";
+    const rc=id===rec?' style="background:var(--accent-soft)"':'';
+    return `<tr${rc}>
+      <td><b>${s.name}</b>${id===rec?' <span style="color:var(--good)">◆ priporočeno</span>':''}</td>
+      <td>${s.specs.Tehn} · ${s.specs.FOV}</td>
+      <td>${s.specs.Doseg}</td>
+      <td>${s.specs.Priključek}</td>
+      <td class="${sw===0?'win':''}">${onb}</td>
+      <td>${intf(s.net)} €</td>
+      <td class="${sw===0?'win':''}">${sw?intf(sw)+" €":"0 €"}</td>
+      <td class="${tco===minTCO?'win':''}"><b>${intf(tco)} €</b></td>
+    </tr>`;
+  }).join("");
+  document.getElementById("sensorcmp").innerHTML=`<table class="cmp" style="min-width:720px">${head}<tbody>${body}</tbody></table>`;
+  document.getElementById("sensorcmp-note").innerHTML='TCO 5 let = strojna oprema (neto) + programska oprema 5 let + PoE dodatki (48 €, kjer velja). Programska oprema: Nuitrack Creative ≈ 183 €/leto na senzor (perpetual od 2022 ni več v prodaji); OAK / DepthAI onboard = 0 €. OAK PoE cene so za <b>konfigurirano</b> enoto (gola enota 540,95 € + kamerni modul: fiksni +234 €, autofokus +149 €, širokokotni +269 €) in se razlikujejo po trgovcu — USB različica je bistveno cenejša. ✓ = najboljša vrednost v stolpcu.';
+})();
+
+/* Vse kartice + izločeni */
+(function(){
+  const el=document.getElementById("sensor-cards");
+  const rec="oak_d_pro_usb";
+  sensorRank.forEach((id,i)=>{
+    const c=sensorById(id);
+    const specHtml=Object.entries(c.specs).map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join("");
+    const sw=sensorSW(c);const tco=sensorTCO(c);
+    const tcoLine=`5-letni TCO: ≈ ${intf(tco)} € — HW ${intf(c.net)} € + SW ${sw?intf(sw)+' €':'0 €'}${c.connection==="poe"?' + PoE '+POE_ACC+' €':''}`;
+    const card=document.createElement("div");
+    card.className="card"+(id===rec?" rank1":"");card.dataset.id=c.id;card.style.order=i;
+    card.innerHTML=`<div class="card-top"><div class="titleblock">
+        <div class="cname">${c.name}</div><div class="ctype">${c.type}</div>
+        ${id===rec?'<span class="recbadge">✓ Priporočeno · najboljši 5-letni TCO za 1–2 obiskovalca na ~3 m</span>':''}
+      </div></div>
+      <div class="throwline">${tcoLine}</div>
+      <div class="specs">${specHtml}</div>
+      <p class="why">${sensorWhy[c.id]||c.note}</p>
+      ${staticFoot(c)}`;
+    el.appendChild(card);
+  });
+  sensorCandidates.filter(c=>c.excluded).forEach((c,j)=>{
+    const specHtml=Object.entries(c.specs).map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join("");
+    const card=document.createElement("div");card.className="card excluded";card.dataset.id=c.id;card.style.order=100+j;
+    card.innerHTML=`<div class="card-top"><div class="titleblock">
+        <div class="cname">${c.name}</div><div class="ctype">${c.type}</div>
+        <span class="exbadge">✗ Izločeno</span></div></div>
+      <div class="specs">${specHtml}</div><p class="cnote">${c.note}</p>`;
+    el.appendChild(card);
+  });
+  el.style.display="flex";el.style.flexDirection="column";
+})();
+</script>
+</body>
+</html>
