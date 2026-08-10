@@ -255,11 +255,104 @@
   .scen p{color:var(--muted);font-size:13.5px;margin:8px 0 0}
   .scen .pick{margin-top:11px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--ink);
     background:var(--surface-2);border:1px solid var(--hair);border-radius:8px;padding:9px 12px}
+  /* progressive decision flow */
+  .progress{position:sticky;top:10px;z-index:10;display:grid;grid-template-columns:repeat(4,1fr);
+    gap:6px;margin-top:20px;padding:7px;background:rgba(245,243,237,.94);border:1px solid var(--hair);
+    border-radius:12px;box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+  .progress a{display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px;border-radius:8px;
+    text-decoration:none;color:var(--muted);font-family:"IBM Plex Mono",monospace;font-size:11.5px}
+  .progress a[aria-disabled="true"]{pointer-events:none;opacity:.45}
+  .progress a.current{background:var(--accent-soft);color:var(--accent)}
+  .progress a.done{color:var(--good)}
+  .pnum{width:22px;height:22px;display:grid;place-items:center;flex:none;border:1px solid var(--hair-strong);
+    border-radius:6px;background:var(--surface);font-weight:600}
+  .progress a.done .pnum{background:var(--good);border-color:var(--good);color:#fff}
+  .step{position:relative;scroll-margin-top:86px}
+  .step.locked>.step-body{opacity:.42;filter:grayscale(.2);pointer-events:none;user-select:none}
+  .step-lock{display:none;margin:18px 0 0;padding:13px 16px;border:1px solid var(--hair-strong);
+    border-radius:10px;background:var(--surface-2);font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted)}
+  .step.locked>.step-lock{display:block}
+  .step-choice{display:none;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0;padding:12px 15px;
+    border:1px solid var(--good);border-radius:10px;background:var(--good-soft)}
+  .step-choice.show{display:flex}
+  .step-choice .choice-label{font-family:"IBM Plex Mono",monospace;font-size:11px;text-transform:uppercase;
+    letter-spacing:.05em;color:var(--good)}
+  .step-choice b{font-size:14px}
+  .step-choice small{color:var(--muted)}
+  .edit-choice{margin-left:auto;border:0;background:none;color:var(--accent);font-family:"IBM Plex Mono",monospace;
+    font-size:11.5px;text-decoration:underline;cursor:pointer}
+  .criteria{display:grid;gap:10px;margin-top:18px}
+  .criterion{display:grid;grid-template-columns:minmax(170px,1fr) auto;gap:12px;align-items:center;
+    padding:11px 12px;border:1px solid var(--hair);border-radius:10px;background:var(--surface-2)}
+  .criterion .ctitle{font-size:13.5px;font-weight:500}
+  .criterion .cdesc{display:block;color:var(--muted);font-size:11.5px;font-weight:400;margin-top:2px}
+  .tri{display:flex;border:1px solid var(--hair-strong);border-radius:8px;overflow:hidden;background:var(--surface)}
+  .tri label{position:relative;cursor:pointer}
+  .tri input{position:absolute;opacity:0;pointer-events:none}
+  .tri span{display:block;padding:7px 9px;border-left:1px solid var(--hair);font-family:"IBM Plex Mono",monospace;
+    font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .tri label:first-child span{border-left:0}
+  .tri input:focus-visible+span{outline:2px solid var(--accent);outline-offset:-2px}
+  .tri input:checked+span{background:var(--accent);color:#fff}
+  .decision-results{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:12px;margin-top:20px}
+  .decision-card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--hair);
+    border-radius:12px;padding:16px;min-width:0}
+  .decision-card.recommended{border-color:var(--accent);box-shadow:0 8px 24px rgba(28,74,69,.10)}
+  .decision-card.selected{outline:2px solid var(--good);outline-offset:2px}
+  .drole{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+  .dname{font-family:"Fraunces",Georgia,serif;font-size:19px;line-height:1.15;margin-top:5px}
+  .dmeta{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted);margin-top:8px}
+  .dreasons{font-size:12.5px;color:var(--muted);margin:11px 0;line-height:1.45}
+  .dprice{margin-top:auto;padding-top:10px;border-top:1px solid var(--hair);font-family:"IBM Plex Mono",monospace;font-size:13px}
+  .dprice b{color:var(--accent)}
+  .choose{width:100%;margin-top:11px;padding:8px 11px;border:1px solid var(--accent);border-radius:8px;
+    background:var(--surface);color:var(--accent);font-family:"IBM Plex Mono",monospace;font-size:11.5px;cursor:pointer}
+  .decision-card.selected .choose,.choose:hover{background:var(--accent);color:#fff}
+  .empty-state{grid-column:1/-1;padding:18px;border:1px solid var(--warn);border-radius:10px;background:var(--warn-soft);color:var(--warn)}
+  .empty-state b{display:block;margin-bottom:4px}
+  .incompat{margin-top:16px;border:1px solid var(--hair);border-radius:10px;background:var(--surface-2);padding:12px 14px}
+  .incompat summary{cursor:pointer;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--muted)}
+  .disabled-list{display:grid;gap:7px;margin-top:10px}
+  .disabled-item{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;padding:8px 10px;border-radius:7px;
+    background:var(--surface);font-size:12px;color:var(--muted)}
+  .disabled-item b{color:var(--ink)}
+  .topology{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+  .topology label{display:block;cursor:pointer;position:relative}
+  .topology input{position:absolute;opacity:0}
+  .topology span{display:block;height:100%;padding:12px 14px;border:1px solid var(--hair-strong);border-radius:10px;background:var(--surface-2);font-size:13px}
+  .topology small{display:block;color:var(--muted);margin-top:3px}
+  .topology input:checked+span{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+  .topology input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+  .compat-box{margin-bottom:18px;padding:14px 16px;border:1px solid var(--hair-strong);border-radius:10px;background:var(--surface-2)}
+  .compat-box h4{margin:0 0 9px;font-family:"Fraunces",Georgia,serif;font-size:17px;font-weight:500}
+  .compat-list{display:grid;gap:6px;font-size:12.5px}
+  .compat-item{display:flex;gap:8px;color:var(--muted)}
+  .compat-item.ok{color:var(--good)}.compat-item.bad{color:var(--warn)}
+  .allowances{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+  .allowance{padding:11px 12px;border:1px solid var(--hair);border-radius:9px;background:var(--surface-2)}
+  .allowance label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .allowance .money{display:flex;align-items:center;gap:6px}
+  .allowance input{width:100%;min-width:0;padding:8px 9px;border:1px solid var(--hair-strong);border-radius:7px;
+    background:var(--surface);font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--ink)}
+  .allowance.invalid{border-color:var(--warn)}
+  .totals-stack{display:grid;gap:10px}
+  .total-card{padding:15px 17px;border:1px solid rgba(255,255,255,.23);border-radius:9px;background:rgba(255,255,255,.08)}
+  .total-card.primary{background:#fff;color:var(--accent)}
+  .total-card .tlab{font-size:11.5px;opacity:.82}
+  .total-card .tbig{font-family:"IBM Plex Mono",monospace;font-size:25px;font-weight:600;line-height:1.1;margin-top:4px}
+  .total-card .tsub{font-size:11.5px;opacity:.78;margin-top:5px}
+  .pending-total{font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.5}
+  .sr-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  @media(max-width:820px){
+    .decision-results{grid-template-columns:1fr}.progress{position:static}.progress a{justify-content:center}.progress .ptxt{display:none}
+    .criterion{grid-template-columns:1fr}.tri{width:100%}.tri label{flex:1}.tri span{text-align:center}
+    .allowances{grid-template-columns:1fr}.disabled-item{grid-template-columns:1fr}
+  }
   @media(max-width:640px){
     .bar-row{grid-template-columns:110px 1fr 34px;gap:9px}
     .tco-grid,.calc{grid-template-columns:1fr}
     .rline{grid-template-columns:80px 1fr auto;gap:10px}
-    .scenarios{grid-template-columns:1fr}
+    .scenarios,.topology{grid-template-columns:1fr}
     .scoreblock{text-align:left}.card-top{align-items:center}}
   @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -268,9 +361,9 @@
 <div class="wrap">
 
   <header>
-    <p class="eyebrow">Analiza nabave &middot; rev. 3 &middot; julij 2026</p>
-    <h1>Izbira projektorja<br>za galerijo</h1>
-    <p class="lede">Vodnik po nabavi za projekcijo umetnin v zatemnjeni galeriji &mdash; omejen z namestitvijo. Ker je stropno pritrdišče največ 3,5 m od stene velikosti 6 &times; 3 m, geometrija projekcije odloča pred barvo: le kratkorazdaljna leča lahko s te razdalje zapolni steno. Ker so preostali kandidati v vsaki kategoriji podobni, odločajo <strong>konkretne razlike</strong> &mdash; primerjava funkcij in 5-letni strošek namesto nastavljivih uteži.</p>
+    <p class="eyebrow">Odločitveni vodnik &middot; rev. 4 &middot; avgust 2026</p>
+    <h1>Izbira interaktivne<br>galerijske postaje</h1>
+    <p class="lede">Najprej določite, katere lastnosti projektorja so za vas obvezne in katere le zaželene. Nato izberite računalnik ter pogoje za senzor. Vodnik sproti izloči nezdružljive kombinacije in na koncu izračuna celotno oceno za <strong>projektor, računalnik in globinski senzor</strong>.</p>
     <div class="context">
       <span class="chip">Namen &middot; projekcija umetnin</span>
       <span class="chip">Prostor &middot; temen / nadzorovan</span>
@@ -279,11 +372,11 @@
       <span class="chip">Stena &middot; 6 &times; 3 m</span>
     </div>
     <div class="spectrum-rule"></div>
-    <nav class="navlinks">
-      <a href="#sec-proj">Projektor</a>
-      <a href="#sec-pc">Ra&ccaron;unalnik</a>
-      <a href="#sec-sensor">Senzor</a>
-      <a href="#sec-total">Skupna cena</a>
+    <nav class="progress" aria-label="Napredek izbire">
+      <a href="#sec-proj" id="prog-proj" class="current"><span class="pnum">1</span><span class="ptxt">Projektor</span></a>
+      <a href="#sec-pc" id="prog-pc" aria-disabled="true"><span class="pnum">2</span><span class="ptxt">Računalnik</span></a>
+      <a href="#sec-sensor" id="prog-sensor" aria-disabled="true"><span class="pnum">3</span><span class="ptxt">Senzor</span></a>
+      <a href="#sec-total" id="prog-total" aria-disabled="true"><span class="pnum">4</span><span class="ptxt">Skupna cena</span></a>
     </nav>
     <nav class="navlinks" style="margin-top:8px">
       <a href="projektorji-capex.html">Vsi projektorji &rarr;</a>
@@ -310,53 +403,53 @@
     </div>
   </section>
 
-  <section id="sec-proj">
+  <section id="sec-proj" class="step">
     <div class="sec-head"><span class="sec-num">02</span><h2>Projektor — nujne funkcije in razredi</h2></div>
-    <p class="sec-sub">Vsi obravnavani modeli so kratkorazdaljni (~0,49:1) in zapolnijo steno v okviru geometrije iz razdelka 01. Označite <strong>nujno potrebne funkcije</strong> &mdash; modeli, ki jih nimajo, se izločijo &mdash; nato spodaj dobite <strong>najboljši preostali model v vsakem od treh proračunskih razredov</strong> (vstopni / srednji / premijski). Izhodišče za predstavitev; potrdite z demonstracijo na vaši steni. Izberite enoto za skupni obračun.</p>
-
-    <div class="panel selpanel" style="margin-top:22px">
-      <div class="sel-head">
-        <h4>Izbirnik lastnosti &mdash; nujne funkcije</h4>
-        <p>Odkljukajte lastnosti, ki so za vašo galerijo <b>obvezne</b>. Vsak model, ki katere od njih nima, izpade. Spodnja tabela sproti pokaže najboljši preostali model po proračunskih razredih.</p>
+    <p class="sec-sub">Vsi kandidati najprej prestanejo geometrijsko omejitev. Za vsako lastnost določite, ali ni pomembna, je zaželena ali obvezna. Obvezne lastnosti izločajo modele; zaželene določijo vrstni red preostalih.</p>
+    <div class="step-choice" id="projChoice"><span class="choice-label">Izbrano</span><b></b><small></small><button class="edit-choice" data-edit="projector">Spremeni izbiro</button></div>
+    <div class="step-body">
+      <div class="panel selpanel" style="margin-top:22px">
+        <div class="sel-head">
+          <h4>Pomembnost lastnosti projektorja</h4>
+          <p>Če obveznih zahtev ni mogoče združiti v enem modelu, se izbira ustavi, dokler ene od njih ne sprostite.</p>
+        </div>
+        <div class="criteria" id="projCriteria"></div>
+        <div class="decision-results" id="projResults" aria-live="polite"></div>
       </div>
-      <span class="sel-lbl">Nujno potrebne funkcije</span>
-      <div class="featgrid" id="pselFeats">
-        <label class="featbox"><input type="checkbox" data-dim="nolamp"> Brez žarnice (laser ali LED)</label>
-        <label class="featbox"><input type="checkbox" data-dim="fullhd"> Full HD ali več (ne WXGA)</label>
-        <label class="featbox"><input type="checkbox" data-dim="uhd"> 4K UHD ločljivost</label>
-        <label class="featbox"><input type="checkbox" data-dim="threelcd"> 3LCD (brez mavričnega učinka)</label>
-        <label class="featbox"><input type="checkbox" data-dim="bright"> Visoka svetlost (&ge; 4.000 lm)</label>
+      <p class="cmp-note" style="margin-top:14px"><a href="projektorji-capex.html">Vsi modeli, CAPEX in izločeni &rarr;</a></p>
+      <div class="callout">
+        <b>Želite celotno steno 6 m?</b>
+        <p>Ta izračun je namenoma omejen na <strong>eno enoto</strong> in sliko 5,33 &times; 3,0 m. Dva projektorja z zlitjem robov lahko pokrijeta 6 &times; 3 m, vendar zahtevata ločen načrt, programsko opremo in ponudbo za montažo; zato nista vključena v spodnjo ceno.</p>
       </div>
-      <div id="pselResult" style="margin-top:20px"></div>
-    </div>
-    <p class="cmp-note" style="margin-top:14px"><a href="projektorji-capex.html">Vsi modeli, CAPEX in izločeni &rarr;</a></p>
-    <div class="callout">
-      <b>Želite celotno steno 6 m?</b>
-      <p>En sam projektor 16:9 tu doseže največ 5,33 m širine. Dve kratkorazdaljni enoti drug ob drugem, z zlitjem robov, pokrijeta celotnih 6 &times; 3 m v pravem razmerju 2:1 &mdash; približno 2.800&ndash;3.400 &euro; za par Optom, kar je še vedno blizu proračuna na enoto. Potrebuje programsko opremo za zlivanje in natančno poravnavo, a je to standardna muzejska rešitev za projekcijo od stene do stene.</p>
     </div>
   </section>
 
-  <section id="sec-pc">
+  <section id="sec-pc" class="step locked">
     <div class="sec-head"><span class="sec-num">03</span><h2>Računalnik postaje</h2></div>
-    <p class="sec-sub">Mini računalnik poganja interaktivno instalacijo ves dan, brez upravljavca. Ključno je, da se enota po izpadu napajanja <strong>sama vključi</strong> in jo je mogoče dnevno prižgati s stikalno uro. Spodnja tabela primerja tri najbolj smiselne izbire po ključnih razlikah; izberite enoto za skupni obračun.</p>
-    <div class="cmp-wrap" id="pccmp" style="margin-top:22px"></div>
-    <p class="cmp-note" id="pccmp-note"></p>
-    <div id="pcSelRow" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px"></div>
-    <p class="sec-sub" style="margin-top:18px">Drugi (odpisani) modeli: <b>Geekom A6</b> &mdash; cenovno mikaven, a neodvisne ocene poročajo o okvarah napajanja v 6&ndash;9 mesecih, kar ga za stalno postavitev izloči; <b>Geekom IT12</b> &mdash; ista znamka in ista tveganja zanesljivosti; <b>industrijski N100 brez ventilatorja</b> &mdash; tih in vzdržljiv za 24/7, a prešibek za 3D / TouchDesigner. Podrobno na <a href="racunalniki.html">referenčni strani</a>.</p>
-    <p class="cmp-note" style="margin-top:10px"><a href="racunalniki.html">Vsi modeli in primerjalna tabela &rarr;</a></p>
+    <p class="sec-sub">Izberite računalnik šele po projektorju. Operacijski sistemi, ki jih računalnik podpira, bodo v naslednjem koraku samodejno omejili združljive poti za sledenje.</p>
+    <div class="step-lock">Najprej izberite projektor.</div>
+    <div class="step-choice" id="pcChoice"><span class="choice-label">Izbrano</span><b></b><small></small><button class="edit-choice" data-edit="pc">Spremeni izbiro</button></div>
+    <div class="step-body">
+      <div class="cmp-wrap" id="pccmp" style="margin-top:22px"></div>
+      <p class="cmp-note" id="pccmp-note"></p>
+      <div id="pcSelRow" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px"></div>
+      <p class="sec-sub" style="margin-top:18px">NUC 15 Pro je priporočena konfigurirana enota; NUC 14 Pro je cenejša pot z ločenim RAM/SSD; Mac mini je tiha alternativa, vendar omeji senzorje na pot OAK/DepthAI. Primerjava predpostavlja obstoječo aplikacijo po meri.</p>
+      <p class="cmp-note" style="margin-top:10px"><a href="racunalniki.html">Vsi modeli in primerjalna tabela &rarr;</a></p>
+    </div>
   </section>
 
-  <section id="sec-sensor">
+  <section id="sec-sensor" class="step locked">
     <div class="sec-head"><span class="sec-num">04</span><h2>Globinski senzor &amp; vmesna programska oprema</h2></div>
-    <p class="sec-sub">Senzor zazna obiskovalca in kretnje pred steno. Pri stoječi razdalji nad ~1,5 m potrebujete globinsko kamero s sledenjem okostja; strukturirana svetloba odpade. Ključno: cena senzorja ni le strojna oprema. Sledenje poze potrebuje <strong>programsko opremo</strong> &mdash; Nuitrack se prodaja <strong>samo še kot naročnina</strong> (perpetual od 2022 ni več v prodaji), Creative ≈ 183 €/leto <em>na senzor</em>. Senzorji z <strong>onboard AI</strong> (Luxonis OAK + DepthAI, 0 €) to izognejo. Zato spodaj primerjamo <strong>5-letni TCO = strojna + programska oprema</strong>, ne le nakupne cene.</p>
-
-    <div class="panel selpanel" style="margin-top:22px">
-      <div class="sel-head">
-        <h4>Izbirnik lastnosti — najprimernejši senzorji za vaše pogoje</h4>
-        <p>Nastavite <b>razdaljo interakcije</b> in <b>število obiskovalcev hkrati</b> ter označite želene lastnosti. Iz primerjalne tabele spodaj se sproti izračunajo <b>trije najprimernejši senzorji</b>. To je izhodišče za <b>praktični preizkus na mestu</b> — ne dokončna izbira; potrdite z demonstracijo pri vaši osvetlitvi in stoječi razdalji.</p>
-      </div>
-      <div class="sel-grid">
-        <div class="sel-controls">
+    <p class="sec-sub">Izbira je odvisna od razdalje, števila obiskovalcev, povezave do računalnika in podpore operacijskega sistema. Nezdružljivi senzorji ostanejo vidni, vendar jih ni mogoče dodati v postajo.</p>
+    <div class="step-lock">Najprej izberite računalnik.</div>
+    <div class="step-choice" id="sensorChoice"><span class="choice-label">Izbrano</span><b></b><small></small><button class="edit-choice" data-edit="sensor">Spremeni izbiro</button></div>
+    <div class="step-body">
+      <div class="panel selpanel" style="margin-top:22px">
+        <div class="sel-head">
+          <h4>Pogoji in pomembnost lastnosti senzorja</h4>
+          <p>Razdalja, pokritost obiskovalcev, povezava in operacijski sistem so trde omejitve. Ostalim lastnostim določite pomembnost.</p>
+        </div>
+        <div class="sel-controls" style="margin-top:20px">
           <div class="wrow">
             <div class="wlabel">Razdalja interakcije</div>
             <div class="wval" id="selDistVal">3,0 m</div>
@@ -367,59 +460,51 @@
             <div class="wval" id="selPplVal">2</div>
             <input type="range" id="selPpl" min="1" max="6" step="1" value="2">
           </div>
-          <span class="sel-lbl">Priključek / postavitev računalnika</span>
-          <div class="presets" id="selConn">
-            <button class="preset active" data-conn="any">Vseeno</button>
-            <button class="preset" data-conn="usb">USB — PC ob senzorju</button>
-            <button class="preset" data-conn="poe">PoE — PC v strežniku</button>
-          </div>
-          <span class="sel-lbl">Zahtevane / želene lastnosti</span>
-          <div class="featgrid" id="selFeats">
-            <label class="featbox"><input type="checkbox" data-dim="ai"> Brez letne naročnine (onboard AI)</label>
-            <label class="featbox"><input type="checkbox" data-dim="fov"> Širok zajem (razpršeni obiskovalci)</label>
-            <label class="featbox"><input type="checkbox" data-dim="lowlight"> Robustnost v šibki / mešani svetlobi</label>
-            <label class="featbox"><input type="checkbox" data-dim="range"> Dolg doseg</label>
-            <label class="featbox"><input type="checkbox" data-dim="longevity"> Dolgoživost (stalna postavitev, dobava)</label>
-            <label class="featbox"><input type="checkbox" data-dim="value"> Nižja cena / najboljša vrednost</label>
-          </div>
+          <fieldset style="border:0;padding:0;margin:18px 0 0">
+            <legend class="sel-lbl" style="margin-top:0">Obvezna postavitev računalnika</legend>
+            <div class="topology" id="selConn">
+              <label><input type="radio" name="topology" value="usb"><span><b>USB</b> — računalnik ob senzorju<small>Kratek USB kabel; najnižji strošek.</small></span></label>
+              <label><input type="radio" name="topology" value="poe"><span><b>PoE</b> — računalnik v strežniški omari<small>Ethernet za podatke in napajanje.</small></span></label>
+            </div>
+          </fieldset>
+          <span class="sel-lbl">Pomembnost dodatnih lastnosti</span>
+          <div class="criteria" id="sensorCriteria"></div>
+          <div class="decision-results" id="sensorResults" aria-live="polite"></div>
+          <details class="incompat" id="sensorIncompat">
+            <summary>Prikaži nezdružljive senzorje in razloge</summary>
+            <div class="disabled-list" id="sensorDisabled"></div>
+          </details>
         </div>
-        <div class="sel-result" id="selResult"></div>
       </div>
+      <div class="scenarios">
+        <div class="scen"><div class="tag">USB</div><h4>Računalnik ob senzorju</h4><p>Najpreprostejša postavitev s kratkim USB kablom.</p><div class="pick">Privzeta smer: OAK-D Pro USB</div></div>
+        <div class="scen"><div class="tag">PoE</div><h4>Računalnik v strežniški omari</h4><p>Omrežni kabel nosi podatke in napajanje; po potrebi se dodata injektor in namenski kabel.</p><div class="pick">Privzeta smer: OAK-D Pro PoE</div></div>
+      </div>
+      <p class="cmp-note" style="margin-top:22px"><a href="senzorji.html">Vsi modeli, 5-letni TCO in izločeni &rarr;</a></p>
     </div>
-
-    <div class="scenarios">
-      <div class="scen">
-        <div class="tag">Scenarij A</div>
-        <h4>Računalnik na steni ob senzorju</h4>
-        <p>PC pritrjen na steno tik ob senzorju in projektorju: senzor prek kratkega <strong>USB</strong> kabla, PC do projektorja prek <strong>4 m HDMI</strong>. Najenostavneje; USB senzorji so mogoči.</p>
-        <div class="pick">Priporočeno: USB OAK-D Pro (onboard AI, najnižji TCO)</div>
-      </div>
-      <div class="scen">
-        <div class="tag">Scenarij B</div>
-        <h4>Računalnik v strežniški omari</h4>
-        <p>PC oddaljen v strežniku, do senzorja speljan <strong>ethernet</strong> kabel. USB (≈5 m meja) tu odpade; potrebujete <strong>PoE</strong> senzor — en mrežni kabel nosi podatke in napajanje.</p>
-        <div class="pick">Potreben: OAK-D Pro PoE (fiksni IP67)</div>
-      </div>
-    </div>
-    <p class="cmp-note" style="margin-top:22px"><a href="senzorji.html">Vsi modeli, 5-letni TCO in izločeni &rarr;</a></p>
   </section>
 
-  <section id="sec-total">
+  <section id="sec-total" class="step locked">
     <div class="sec-head"><span class="sec-num">05</span><h2>Skupna cena postaje</h2></div>
-    <p class="sec-sub">Enkratna strojna oprema (kapitalski strošek) — projektor, računalnik in senzor — z morebitnimi PoE dodatki. Vsaka postavka ima <b>osnovno (neto) ceno</b>, <b>22 % DDV</b> in <b>povezavo do trgovine</b>. Licenca Nuitrack je <b>letna naročnina</b> in je prikazana ločeno. Cene so zbrane okoli julija 2026 in so volatilne — preverite prek povezav pred nabavo.</p>
-    <div class="panel" style="margin-top:22px">
-      <div class="tco-grid">
-        <div>
-          <div class="rollup" id="rollup"></div>
-          <label class="poerow"><input type="checkbox" id="poeSwitch"> PoE stikalo že obstaja (odštej PoE dodatke)</label>
-          <label class="poerow"><input type="checkbox" id="spareSwitch"> Vključi rezervni komplet (PC + senzor) — priporočeno za stalno postavitev</label>
-          <div class="opexrow" id="opexrow"></div>
-          <p class="tco-note" id="totalNote"></p>
-        </div>
-        <div class="tco-out">
-          <div class="big" id="totalNet">—</div>
-          <div class="lbl">vsota strojne opreme (neto osnova za nove; rabljene enote so končna cena)</div>
-          <div class="verdict" id="totalGross"></div>
+    <p class="sec-sub">Končni izračun se odpre šele, ko so vse tri enote izbrane in združljive. Zneski z DDV so primarni; neto osnove ostanejo vidne pri posameznih postavkah.</p>
+    <div class="step-lock">Izberite združljiv projektor, računalnik in senzor.</div>
+    <div class="step-body">
+      <div class="panel" style="margin-top:22px">
+        <div class="compat-box"><h4>Preverjanje združljivosti postaje</h4><div class="compat-list" id="compatList"></div></div>
+        <div class="tco-grid">
+          <div>
+            <div class="rollup" id="rollup"></div>
+            <label class="poerow" id="poeSwitchRow"><input type="checkbox" id="poeSwitch"> PoE stikalo že obstaja (odštej PoE injektor in namenski kabel)</label>
+            <label class="poerow"><input type="checkbox" id="spareSwitch"> Vključi rezervni komplet (PC + senzor)</label>
+            <div class="allowances" id="allowances">
+              <div class="allowance"><label for="costCabling">Kabli (bruto)</label><div class="money"><input type="number" id="costCabling" min="0" step="1" placeholder="Vnesite tudi 0"><span>€</span></div></div>
+              <div class="allowance"><label for="costDelivery">Dostava (bruto)</label><div class="money"><input type="number" id="costDelivery" min="0" step="1" placeholder="Vnesite tudi 0"><span>€</span></div></div>
+              <div class="allowance"><label for="costInstall">Montaža in kalibracija (bruto)</label><div class="money"><input type="number" id="costInstall" min="0" step="1" placeholder="Vnesite tudi 0"><span>€</span></div></div>
+            </div>
+            <div class="opexrow" id="opexrow"></div>
+            <p class="tco-note" id="totalNote"></p>
+          </div>
+          <div class="tco-out"><div class="totals-stack" id="totalsStack"></div></div>
         </div>
       </div>
     </div>
@@ -636,283 +721,320 @@ const sensorCandidates=[
    note:"Izločeno: strukturirana svetloba se poslabša v mešani ali svetli svetlobi in ob IR motnjah med več enotami."}
 ];
 
-function middlewareFor(s){
-  if(!s) return null;
-  if(s.id.indexOf("oak_")===0)
-    return {label:"DepthAI (geaxgx)",perYear:0,recurring:false,
-      sub:"odprtokodno / DIY — 0 €",url:"https://github.com/geaxgx/depthai_blazepose"};
-  return {label:"Nuitrack (naročnina)",perYear:NUITRACK_CREATIVE,recurring:true,
-    sub:`naročnina: AI ≈ ${NUITRACK_AI} €/leto ali Creative (Unity/Unreal/TouchDesigner) ≈ ${NUITRACK_CREATIVE} €/leto, na senzor`,
-    url:"https://nuitrack.com/"};
-}
+/* ===== Progressive decision engine (rev. 4) ===== */
+const FLOW_YEARS=5;
+selection.topology=null;
+selection.allowances={cabling:null,delivery:null,install:null};
 
-const byId={};
-[...projPool,...computeCandidates,...sensorCandidates].forEach(c=>byId[c.id]=c);
-
-function setSelected(mx,id,cardsEl){
-  selection[mx]=id;
-  if(cardsEl) cardsEl.querySelectorAll(".card").forEach(n=>n.classList.toggle("selected",n.dataset.id===id));
-  renderTotal();
-  if(mx==="sensor"&&document.getElementById("selResult"))renderSensorSelector();
-  if(mx==="projector"&&document.getElementById("pselResult"))renderProjSelector();
-}
-
-/* SW in TCO za senzor (5-letni horizont) */
-function sensorById(id){return sensorCandidates.find(x=>x.id===id);}
-function sensorSW(s){const mw=middlewareFor(s);return (mw&&mw.recurring)?SW_YEARS*mw.perYear:0;}
-function sensorTCO(s){return s.net + sensorSW(s) + (s.connection==="poe"?POE_ACC:0);}
-
-/* ===== Razdelek 05 — izbirnik lastnosti: top-3 senzorjev iz primerjalne tabele ===== */
-function parseRangeM(s){
-  const nums=(s.specs.Doseg||"").replace(/,/g,".").match(/[0-9]*\.?[0-9]+/g);
-  if(!nums||!nums.length) return [0.3,8];
-  if(nums.length===1) return [0,parseFloat(nums[0])];
-  return [parseFloat(nums[0]),parseFloat(nums[nums.length-1])];
-}
-function parseFovDeg(s){
-  const f=(s.specs.FOV||"").match(/[0-9]+/g);
-  if(!f) return 80;
-  const a=f.map(Number);return a.reduce((x,y)=>x+y,0)/a.length; // sredina za razpon (npr. 120–150)
-}
-function fmtM(v){return (Math.round(v*10)/10).toString().replace(".",",")+" m";}
-const selCfg={dist:3,people:2,conn:"any",dims:[]};
-
-function selMatch(s,minT,maxT){
-  const [rmin,rmax]=parseRangeM(s), fov=parseFovDeg(s);
-  let sc=32; const pros=[],cons=[];
-  // ujemanje razdalje (trda omejitev)
-  if(selCfg.dist>=rmin && selCfg.dist<=rmax){sc+=26;pros.push("v dosegu ("+fmtM(rmin)+"–"+fmtM(rmax).replace(" m","")+" m)");}
-  else if(selCfg.dist<rmin){sc-=34*Math.min(1,(rmin-selCfg.dist)/Math.max(rmin,0.3));cons.push("bliže od min. dosega "+fmtM(rmin));}
-  else{sc-=42*Math.min(1,(selCfg.dist-rmax)/rmax);cons.push("dlje od maks. dosega "+fmtM(rmax));}
-  // pokritost glede na število obiskovalcev (širina zajema pri razdalji)
-  const need=0.6+(selCfg.people-1)*0.75;
-  const cover=2*selCfg.dist*Math.tan(fov*Math.PI/360);
-  const ratio=cover/need;
-  if(ratio>=1){
-    sc+=12;
-    // večja rezerva širine šteje bolj, ko je pričakovanih več obiskovalcev
-    sc+=Math.min(1,ratio-1)*(selCfg.people-1)*4;
-    if(selCfg.people>1)pros.push("pokrije "+selCfg.people+" os. (~"+fmtM(cover)+" širine)");
-  }else{sc-=38*(1-ratio);cons.push("preozek zajem za "+selCfg.people+" os. (~"+fmtM(cover)+" < "+fmtM(need)+")");}
-  // priključek / postavitev PC-ja
-  if(selCfg.conn!=="any"){
-    if(s.connection===selCfg.conn){sc+=12;pros.push(selCfg.conn.toUpperCase());}
-    else{sc-=24;cons.push(s.connection.toUpperCase()+" (želite "+selCfg.conn.toUpperCase()+")");}
-  }
-  // želene lastnosti
-  const dimLab={ai:"onboard AI",fov:"širok FOV",lowlight:"šibka svetloba",range:"doseg",longevity:"dolgoživost",value:"vrednost"};
-  selCfg.dims.forEach(d=>{
-    const v=s.scores[d]||0; sc+=(v-52)*0.30;
-    if(v>=82)pros.push(dimLab[d]); else if(v<50)cons.push("šibko: "+dimLab[d]);
-  });
-  // blag odklon k nižjemu 5-letnemu TCO (v skladu s tezo razdelka)
-  if(maxT>minT) sc+=(1-(sensorTCO(s)-minT)/(maxT-minT))*9;
-  return {sc:Math.max(0,Math.min(100,Math.round(sc))),pros,cons};
-}
-
-function readSelCfg(){
-  selCfg.dist=parseFloat(document.getElementById("selDist").value);
-  selCfg.people=parseInt(document.getElementById("selPpl").value,10);
-  selCfg.conn=document.querySelector("#selConn .preset.active").dataset.conn;
-  selCfg.dims=[...document.querySelectorAll("#selFeats input:checked")].map(i=>i.dataset.dim);
-  document.getElementById("selDistVal").textContent=fmtM(selCfg.dist);
-  document.getElementById("selPplVal").textContent=selCfg.people;
-  document.querySelectorAll("#selFeats .featbox").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked));
-}
-
-function renderSensorSelector(){
-  readSelCfg();
-  const tcos=sensorRank.map(id=>sensorTCO(sensorById(id)));
-  const minT=Math.min(...tcos),maxT=Math.max(...tcos);
-  const ranked=sensorRank.map(id=>{const s=sensorById(id);return {s,...selMatch(s,minT,maxT)};})
-    .sort((a,b)=>b.sc-a.sc || sensorTCO(a.s)-sensorTCO(b.s));
-  const top=ranked.slice(0,3);
-  const html=top.map((r,i)=>{
-    const s=r.s,tco=sensorTCO(s);
-    const bits=[...r.pros.map(p=>`<span class="pro">✓ ${p}</span>`),...r.cons.map(c=>`<span class="con">△ ${c}</span>`)].join(" · ");
-    const isSel=selection.sensor===s.id;
-    return `<div class="topcard t${i+1}">
-      <div class="th"><span class="trank">${i+1}</span><span class="tname">${s.name}</span><span class="tpct">${r.sc}%</span></div>
-      <div class="tmeter"><i style="width:${r.sc}%"></i></div>
-      <div class="treason">${s.specs.Tehn} · ${s.specs.FOV} · ${s.specs.Priključek} — ${bits}
-        <div class="sel-tco">5-letni TCO ≈ ${intf(tco)} €</div></div>
-      <button class="tsel${isSel?' is-sel':''}" data-id="${s.id}">${isSel?'✓ Izbrano za postajo':'Izberi za postajo'}</button>
-    </div>`;
-  }).join("");
-  document.getElementById("selResult").innerHTML=`<h5>Trije najprimernejši (${fmtM(selCfg.dist)}, ${selCfg.people} os.)</h5>${html}`;
-}
-
-function initSensorSelector(){
-  document.getElementById("selDist").addEventListener("input",renderSensorSelector);
-  document.getElementById("selPpl").addEventListener("input",renderSensorSelector);
-  document.getElementById("selFeats").addEventListener("change",renderSensorSelector);
-  document.getElementById("selConn").addEventListener("click",e=>{
-    const b=e.target.closest(".preset");if(!b)return;
-    document.querySelectorAll("#selConn .preset").forEach(p=>p.classList.toggle("active",p===b));
-    renderSensorSelector();
-  });
-  document.getElementById("selResult").addEventListener("click",e=>{
-    const b=e.target.closest(".tsel");if(!b||b.classList.contains("is-sel"))return;
-    setSelected("sensor",b.dataset.id,null);
-    renderSensorSelector();
-  });
-  renderSensorSelector();
-}
-
-/* Razdelek 03 — primerjalna tabela treh najbolj smiselnih računalnikov + izbira za postajo */
-const pcCmpRank=["asus_nuc15pro","asus_nuc14pro","mac_mini"];
-const pcCmp=[
-  {lab:"Procesor", v:{asus_nuc15pro:"Core Ultra 5 210H (8C/12T)", asus_nuc14pro:"Core Ultra 5 125H (14C/18T)", mac_mini:"Apple M4 (10-core)"}},
-  {lab:"Grafika (TouchDesigner ≥4 GB VRAM)", v:{asus_nuc15pro:"Intel Arc (integr.)", asus_nuc14pro:"Intel Arc (integr.)", mac_mini:"10-core GPU, unificiran pomnilnik"}, win:["mac_mini"]},
-  {lab:"RAM", v:{asus_nuc15pro:"16 GB DDR5 vključen (do 96 GB)", asus_nuc14pro:"ni vključen — dokup DDR5", mac_mini:"16 GB, ni nadgradljiv"}, win:["asus_nuc15pro"], warn:["asus_nuc14pro","mac_mini"]},
-  {lab:"Shramba", v:{asus_nuc15pro:"500 GB NVMe + 2. M.2 reža", asus_nuc14pro:"ni vključen — dokup NVMe", mac_mini:"256 GB (prispajkan)"}, win:["asus_nuc15pro"], warn:["asus_nuc14pro","mac_mini"]},
-  {lab:"Nadgradljivost", v:{asus_nuc15pro:"RAM + SSD (2× M.2)", asus_nuc14pro:"RAM + SSD", mac_mini:"brez (vse prispajkano)"}, win:["asus_nuc15pro","asus_nuc14pro"], warn:["mac_mini"]},
-  {lab:"Zanesljivost 24/7", v:{asus_nuc15pro:"poslovni razred", asus_nuc14pro:"poslovni razred", mac_mini:"zanesljiv (uporabniška poročila)"}, win:["asus_nuc15pro","asus_nuc14pro"]},
-  {lab:"Samodejni vklop po izpadu", v:{asus_nuc15pro:"BIOS „Power On“ + RTC urnik", asus_nuc14pro:"BIOS „Power On“ + RTC urnik", mac_mini:"Energija + pmset"}},
-  {lab:"OS / vmesna programska oprema", v:{asus_nuc15pro:"Linux + Nuitrack (poljuben senzor)", asus_nuc14pro:"Linux + Nuitrack (poljuben senzor)", mac_mini:"samo macOS → OAK/DepthAI"}, win:["asus_nuc15pro","asus_nuc14pro"], warn:["mac_mini"]},
-  {lab:"Cena (neto)", v:{asus_nuc15pro:"714 € (komplet 16/500)", asus_nuc14pro:"419 € + ~142 € dokup ≈ 561 €", mac_mini:"849 € (končna, §25a)"}, win:["asus_nuc14pro"]}
-];
-function renderPcCmp(){
-  const heads={};
-  pcCmpRank.forEach(id=>{const c=computeCandidates.find(x=>x.id===id);heads[id]=`${c.name}<small>${c.specs.CPU||""}</small>`;});
-  document.getElementById("pccmp").innerHTML=cmpTable(pcCmpRank,pcCmp,heads,"asus_nuc15pro");
-  document.getElementById("pccmp-note").innerHTML='Interaktivne vsebine (TouchDesigner) zahtevajo GPU z <b>≥4 GB VRAM</b> in <b>≥16 GB RAM</b>, za nenadzorovano postavitev pa je nujen <b>samodejni vklop po izpadu</b>. ✓ = najboljša vrednost v vrstici. Cena NUC 14 Pro se po dokupu DDR5/SSD skoraj izenači z NUC 15 Pro; Mac mini je končna cena (§25a). Nuitrack ne teče na macOS.';
-}
-function renderPcSelRow(){
-  const el=document.getElementById("pcSelRow");
-  el.innerHTML=pcCmpRank.map(id=>{const c=computeCandidates.find(x=>x.id===id);const on=selection.pc===id;
-    return `<button class="selectbtn" data-id="${id}">${on?'✓ '+c.name:'Izberi: '+c.name}</button>`;}).join("");
-}
-
-
-function pcTotalNet(pc){ return pc.net + (pc.barebone ? RAM_NET+SSD_NET : 0); } // vključi RAM/SSD če barebone
-
-function renderTotal(){
-  const proj=byId[selection.projector], pc=byId[selection.pc], sen=byId[selection.sensor];
-  const rows=[];let net=0,gross=0;
-  const push=(kind,name,price,opts={})=>{rows.push({kind,name,price,sub:opts.sub,flat:opts.flat});
-    if(typeof price==="number"){net+=price;gross+=(opts.gross!=null)?opts.gross:(opts.flat?price:netVat(price));}};
-  const link=c=>`<a href="${c.url}" target="_blank" rel="noopener">${c.store} ↗</a>`;
-  if(proj)push("Projektor",proj.name,proj.net,{sub:proj.orig+" · "+link(proj)});
-  if(pc){
-    push("Računalnik",pc.name,pc.net,{sub:pc.orig+" · "+link(pc),flat:pc.flat});
-    if(pc.barebone)push("RAM + SSD","16 GB DDR5 SO-DIMM + 256 GB NVMe",RAM_NET+SSD_NET,{sub:"barebone enota — dokup pomnilnika in diska (DDR5 cene 2026 poskočile)"});
-    push("Nosilci","Stropno držalo projektorja + VESA nosilec za PC",MOUNT_PROJ_NET+MOUNT_PC_NET,{sub:"univerzalno stropno držalo (nagib/vrtenje) + nosilec/ohišje za pritrditev računalnika na projektor ali steno"});
-  }
-  if(sen)push("Senzor",sen.name,sen.net,{sub:sen.orig+" · priključek "+(sen.specs.Priključek||"—")+" · "+link(sen)});
-  const poeSwitch=document.getElementById("poeSwitch").checked;
-  if(sen&&sen.connection==="poe"&&!poeSwitch)
-    push("PoE dodatki","M12→RJ45 kabel + PoE injektor",POE_ACC,{sub:"potrebno pri PoE senzorju brez PoE stikala"});
-  const spare=document.getElementById("spareSwitch").checked;
-  if(spare&&(pc||sen)){
-    let sp=0, sg=0, parts=[];
-    if(pc){const t=pcTotalNet(pc);sp+=t;sg+=pc.flat?t:netVat(t);parts.push("PC");}
-    if(sen){sp+=sen.net;sg+=netVat(sen.net);parts.push("senzor");}
-    push("Rezerva","Rezervni komplet ("+parts.join(" + ")+")",sp,{sub:"priporočeno za stalno postavitev (dolgoživost)",gross:sg});
-  }
-  document.getElementById("rollup").innerHTML=rows.map(r=>`<div class="rline">
-      <span class="rk">${r.kind}</span>
-      <span class="rn">${r.name}${r.sub?`<small>${r.sub}</small>`:""}</span>
-      <span class="rp">${r.price?"≈ "+intf(r.price)+" €":"—"}</span>
-    </div>`).join("");
-  document.getElementById("totalNet").innerHTML=intf(net)+" €";
-  document.getElementById("totalGross").innerHTML="z DDV ≈ "+intf(gross)+" €";
-  // programska oprema + 5-letni skupni strošek (da onboard-AI senzor pošteno konkurira)
-  const mw=middlewareFor(sen);
-  const sw5=(mw&&mw.recurring)?SW_YEARS*mw.perYear:0;
-  const combined5=gross+sw5;
-  let opex = mw ? `<div class="opexline">
-      <span class="rk">Letno</span>
-      <span class="rn"><a href="${mw.url}" target="_blank" rel="noopener">${mw.label}</a><small>${mw.sub}</small></span>
-      <span class="rp">${mw.recurring?"≈ "+intf(mw.perYear)+" €/leto":"0 €"}</span>
-    </div>` : "";
-  opex += `<div class="opexline">
-      <span class="rk">SW 5 let</span>
-      <span class="rn">Programska oprema (${SW_YEARS} let)<small>${sw5?("Nuitrack Creative × "+SW_YEARS+" let, na senzor"):"OAK / DepthAI onboard — brez naročnine"}</small></span>
-      <span class="rp">${sw5?"≈ "+intf(sw5)+" €":"0 €"}</span>
-    </div>
-    <div class="opexline" style="border-top:1px solid var(--hair-strong)">
-      <span class="rk">Skupaj 5 let</span>
-      <span class="rn"><b>Strojna oprema (z DDV) + programska oprema</b><small>merodajno za primerjavo senzorjev — onboard AI prihrani naročnino</small></span>
-      <span class="rp"><b>≈ ${intf(combined5)} €</b></span>
-    </div>`;
-  document.getElementById("opexrow").innerHTML=opex;
-  document.getElementById("totalNote").innerHTML=
-    "Vse povezave vodijo do <b>trgovin s skladiščem v EU</b> (DE/BE/PL). Prikazane so <b>osnovne (neto) cene</b>; trgovine običajno navajajo ceno z DDV svoje države (npr. DE 19 %), zato je neto osnova preračunana in nanjo obračunan <b>slovenski DDV 22 %</b>. "+
-    "<b>Skupaj 5 let</b> združuje strojno opremo z DDV in petletni strošek programske opreme — po tem merilu senzorji z onboard AI (OAK / DepthAI, 0 €) prehitijo cenejšo USB strojno opremo, ki potrebuje Nuitrack naročnino. "+
-    "<b>Ni vključeno:</b> PoE stikalo, kabli (4 m HDMI / ethernet), dostava in namestitev. "+
-    "Za EU čezmejni B2B nakup velja obrnjena davčna obveznost (reverse-charge). <b>Rabljene enote</b> (npr. refurb Mac mini) se prodajajo po <b>diferencialni obdavčitvi (§25a)</b> — prikazana cena je končna, DDV se ne izkaže in ni odbiten, zato se na njej ne obračuna dodatnih 22 %. Cene jul. 2026 in volatilne (DRAM/NAND) — potrdite prek povezav in z uradno ponudbo.";
-}
-
-/* ===== Razdelek 02 — izbirnik nujnih lastnosti → najboljši model po 3 proračunskih razredih ===== */
-const projCfg={feats:[]};
-function readProjCfg(){
-  projCfg.feats=[...document.querySelectorAll("#pselFeats input:checked")].map(i=>i.dataset.dim);
-  document.querySelectorAll("#pselFeats .featbox").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked));
-}
-function projPasses(m){return projFeatDefs.filter(f=>projCfg.feats.includes(f.dim)).every(f=>f.test(m));}
-function renderProjSelector(){
-  readProjCfg();
-  const tiers=[1,2,3].map(t=>{
-    const s=projPool.filter(m=>m.tier===t&&projPasses(m)).sort((a,b)=>projScore(b)-projScore(a));
-    return {t,top:s[0]||null,count:s.length};
-  });
-  let recT=null,recS=-1;
-  tiers.forEach(x=>{if(x.top&&projScore(x.top)>recS){recS=projScore(x.top);recT=x.t;}});
-  const rc=t=>t===recT?' class="rec"':'';
-  const th=tiers.map(x=>`<th${rc(x.t)}>${TIER_META[x.t].name}<small>${TIER_META[x.t].rng}</small></th>`).join("");
-  const rowDefs=[
-    ["Model", m=>`<b>${m.name}</b>`],
-    ["Vir", m=>SRC_LABEL[m.src]],
-    ["Ločljivost", m=>m.res],
-    ["Tehnologija", m=>m.tech],
-    ["Razmerje", m=>m.thr+":1"],
-    ["Svetilnost", m=>intf(m.lm)+" lm"],
-    ["Cena z DDV", m=>intf(m.vat)+" €"]
-  ];
-  const em='<span style="color:var(--faint)">—</span>';
-  const rows=rowDefs.map(([lab,fn])=>{
-    const cells=tiers.map(x=>`<td${rc(x.t)}>${x.top?fn(x.top):em}</td>`).join("");
-    return `<tr><th class="rowlab">${lab}</th>${cells}</tr>`;
-  }).join("");
-  const cntRow=`<tr><th class="rowlab">Ustreznih modelov</th>${tiers.map(x=>`<td${rc(x.t)}>${x.count}</td>`).join("")}</tr>`;
-  const selRow=`<tr><th class="rowlab">Za postajo</th>${tiers.map(x=>`<td${rc(x.t)}>${x.top?`<button class="selectbtn" data-id="${x.top.id}">${selection.projector===x.top.id?'✓ Izbrano':'Izberi'}</button>`:em}</td>`).join("")}</tr>`;
-  const note=projCfg.feats.length
-    ? `Filter: <b>${projCfg.feats.length}</b> obveznih funkcij — modeli brez njih so izločeni. `
-    : "Brez filtra — prikazan je najboljši model v vsakem razredu. ";
-  document.getElementById("pselResult").innerHTML=
-    `<div class="cmp-wrap"><table class="cmp" style="min-width:560px"><thead><tr><th class="rowlab"></th>${th}</tr></thead><tbody>${rows}${cntRow}${selRow}</tbody></table></div>`+
-    `<p class="cmp-note" style="margin-top:10px">${note}Obarvan stolpec = najboljši model glede na izbrane lastnosti. Cene z DDV (tržne, DE); v skupnem obračunu se preračuna neto + SI DDV.</p>`;
-}
-function initProjSelector(){
-  document.getElementById("pselFeats").addEventListener("change",renderProjSelector);
-  document.getElementById("pselResult").addEventListener("click",e=>{
-    const b=e.target.closest(".selectbtn");if(!b)return;
-    setSelected("projector",b.dataset.id,null);
-    renderProjSelector();
-  });
-  renderProjSelector();
-}
-
-/* projektor: privzeta izbira = najcenejši 4K kratkorazdaljni laser (srednji razred) */
-setSelected("projector","optoma_uhz36ste",null);
-initProjSelector();
-
-/* računalnik: primerjalna tabela + izbira za postajo */
-renderPcCmp();
-setSelected("pc","asus_nuc15pro",null);
-renderPcSelRow();
-document.getElementById("pcSelRow").addEventListener("click",e=>{
-  const b=e.target.closest(".selectbtn");if(!b)return;
-  setSelected("pc",b.dataset.id,null);renderPcSelRow();
+computeCandidates.forEach(c=>{
+  c.osSupport=c.id==="mac_mini"?["macos"]:["windows","linux"];
+});
+sensorCandidates.filter(s=>!s.excluded).forEach(s=>{
+  const oak=s.id.startsWith("oak_");
+  s.middleware=oak?"depthai":"nuitrack";
+  s.osSupport=oak?["windows","linux","macos"]:["windows","linux"];
+  s.annualSoftwareNet=oak?0:NUITRACK_CREATIVE;
+  s.onboardCompute=oak||s.id==="femto_mega";
 });
 
-setSelected("sensor","oak_d_pro_usb",null);
-initSensorSelector();
+const flowById={};
+[...projPool,...computeCandidates,...sensorCandidates].forEach(c=>flowById[c.id]=c);
+const flowProjectorDefs=[
+  {id:"nolamp",label:"Brez žarnice",desc:"Laser ali LED namesto potrošnega svetlobnega vira",test:m=>m.src!=="lamp"},
+  {id:"fullhd",label:"Full HD ali več",desc:"Izloči modele WXGA",test:m=>m.res!=="WXGA"},
+  {id:"uhd",label:"4K UHD",desc:"Nativna oziroma prikazana ločljivost 4K UHD",test:m=>m.res==="4K UHD"},
+  {id:"threelcd",label:"3LCD",desc:"Brez mavričnega učinka tehnologije DLP",test:m=>m.tech==="3LCD"},
+  {id:"bright",label:"Vsaj 4.000 lm",desc:"Več rezerve za mešano osvetlitev",test:m=>m.lm>=4000}
+];
+const flowSensorDefs=[
+  {id:"ai",label:"Brez letne naročnine",desc:"Pot OAK/DepthAI z 0 € letne vmesne programske opreme",test:s=>s.annualSoftwareNet===0},
+  {id:"fov",label:"Širok zajem",desc:"FOV najmanj približno 90°",test:s=>flowFov(s)>=90},
+  {id:"lowlight",label:"Šibka ali mešana svetloba",desc:"Robustnost najmanj 80/100 v obstoječih podatkih",test:s=>(s.scores.lowlight||0)>=80},
+  {id:"range",label:"Dolg doseg",desc:"Ocena dosega najmanj 80/100",test:s=>(s.scores.range||0)>=80},
+  {id:"longevity",label:"Dolga razpoložljivost",desc:"Ocena dolgoživosti najmanj 80/100",test:s=>(s.scores.longevity||0)>=80},
+  {id:"value",label:"Nižji 5-letni strošek",desc:"Uporablja se le za razvrščanje",test:()=>true,preferenceOnly:true}
+];
+const flowCriteria={projector:{},sensor:{}};
+flowProjectorDefs.forEach(d=>flowCriteria.projector[d.id]="none");
+flowSensorDefs.forEach(d=>flowCriteria.sensor[d.id]="none");
 
-document.getElementById("poeSwitch").addEventListener("change",renderTotal);
-document.getElementById("spareSwitch").addEventListener("change",renderTotal);
-renderTotal();
+const flowInt=n=>Math.round(n).toLocaleString("sl-SI");
+const flowGross=c=>c.flat?c.net:netVat(c.net);
+const flowPcNet=c=>c.net+(c.barebone?RAM_NET+SSD_NET:0);
+const flowPcGross=c=>c.flat?c.net:netVat(flowPcNet(c));
+const flowAnnualGross=s=>s?netVat(s.annualSoftwareNet||0):0;
+const flowSensorFiveGross=s=>flowGross(s)+flowAnnualGross(s)*FLOW_YEARS+(s.connection==="poe"?netVat(POE_ACC):0);
+const flowOsLabel=os=>({windows:"Windows",linux:"Linux",macos:"macOS"}[os]||os);
+const flowStatus=document.createElement("div");
+flowStatus.className="sr-status";flowStatus.setAttribute("aria-live","polite");
+document.body.appendChild(flowStatus);
+function flowAnnounce(msg){flowStatus.textContent="";requestAnimationFrame(()=>flowStatus.textContent=msg);}
+
+function flowRange(s){
+  const nums=(s.specs.Doseg||"").replace(/,/g,".").match(/[0-9]*\.?[0-9]+/g);
+  if(!nums||!nums.length)return [0.3,8];
+  if(nums.length===1)return [0,parseFloat(nums[0])];
+  return [parseFloat(nums[0]),parseFloat(nums[nums.length-1])];
+}
+function flowFov(s){
+  const nums=(s.specs.FOV||"").match(/[0-9]+/g);
+  if(!nums)return 80;
+  const values=nums.map(Number);return values.reduce((a,b)=>a+b,0)/values.length;
+}
+function flowTriHtml(group,def){
+  const states=def.preferenceOnly?
+    [["none","Ni pomembno"],["preferred","Zaželeno"]]:
+    [["none","Ni pomembno"],["preferred","Zaželeno"],["required","Obvezno"]];
+  return `<div class="criterion"><div class="ctitle">${def.label}<span class="cdesc">${def.desc}</span></div><div class="tri" role="radiogroup" aria-label="${def.label}">${states.map(([value,label])=>`<label><input type="radio" name="${group}-${def.id}" value="${value}" ${flowCriteria[group][def.id]===value?'checked':''}><span>${label}</span></label>`).join("")}</div></div>`;
+}
+function flowRenderCriteria(){
+  document.getElementById("projCriteria").innerHTML=flowProjectorDefs.map(d=>flowTriHtml("projector",d)).join("");
+  document.getElementById("sensorCriteria").innerHTML=flowSensorDefs.map(d=>flowTriHtml("sensor",d)).join("");
+}
+function flowReadCriteria(group){
+  const defs=group==="projector"?flowProjectorDefs:flowSensorDefs;
+  defs.forEach(d=>{
+    const checked=document.querySelector(`input[name="${group}-${d.id}"]:checked`);
+    flowCriteria[group][d.id]=checked?checked.value:"none";
+  });
+}
+
+function flowProjectorEligible(m){
+  const throwMin=parseFloat((m.thr.match(/[0-9]+,[0-9]+/)||["9,9"])[0].replace(",","."));
+  if(throwMin>MAX_DIST/TARGET_W)return false;
+  return flowProjectorDefs.every(d=>flowCriteria.projector[d.id]!=="required"||d.test(m));
+}
+function flowProjectorRank(m){
+  const preferred=flowProjectorDefs.filter(d=>flowCriteria.projector[d.id]==="preferred");
+  const matches=preferred.filter(d=>d.test(m)).length;
+  return {score:projScore(m)+matches*25,matches,total:preferred.length};
+}
+function flowProjectorReasons(m){
+  const required=flowProjectorDefs.filter(d=>flowCriteria.projector[d.id]==="required");
+  const preferred=flowProjectorDefs.filter(d=>flowCriteria.projector[d.id]==="preferred");
+  const matched=preferred.filter(d=>d.test(m)).map(d=>d.label);
+  const base=`Izpolnjuje ${required.length} od ${required.length} obveznih zahtev.`;
+  return matched.length?`${base} Zaželeno: ${matched.join(", ")}.`:`${base} ${preferred.length?"Brez dodatnih ujemanj zaželjenih lastnosti.":"Razvrščeno po kakovosti slike, viru in svetilnosti."}`;
+}
+function flowPickDisplay(ranked,costFn){
+  if(!ranked.length)return [];
+  const chosen=[{item:ranked[0],role:"Priporočeno"}];
+  const cheapest=[...ranked].sort((a,b)=>costFn(a)-costFn(b))[0];
+  if(cheapest.id!==ranked[0].id)chosen.push({item:cheapest,role:"Najnižji strošek"});
+  const next=ranked.find(x=>!chosen.some(c=>c.item.id===x.id));
+  if(next)chosen.push({item:next,role:chosen.length===1?"Druga izbira":"Naslednja izbira"});
+  const third=ranked.find(x=>!chosen.some(c=>c.item.id===x.id));
+  if(third&&chosen.length<3)chosen.push({item:third,role:"Dodatna alternativa"});
+  return chosen.slice(0,3);
+}
+function flowCard(item,role,kind,reasons,meta,priceLine){
+  const selected=selection[kind]===item.id;
+  return `<article class="decision-card ${role==="Priporočeno"?'recommended':''} ${selected?'selected':''}"><div class="drole">${role}</div><div class="dname">${item.name}</div><div class="dmeta">${meta}</div><div class="dreasons">${reasons}</div><div class="dprice">${priceLine}</div><button class="choose" data-kind="${kind}" data-id="${item.id}">${selected?'✓ Izbrano':'Izberi za postajo'}</button></article>`;
+}
+function flowRenderProjectors(){
+  flowReadCriteria("projector");
+  const eligible=projPool.filter(flowProjectorEligible).sort((a,b)=>flowProjectorRank(b).score-flowProjectorRank(a).score||a.vat-b.vat);
+  if(selection.projector&&!eligible.some(m=>m.id===selection.projector)){
+    selection.projector=null;selection.pc=null;selection.sensor=null;selection.topology=null;
+    flowAnnounce("Prejšnja izbira projektorja ne izpolnjuje novih obveznih zahtev. Poznejše izbire so ponastavljene.");
+  }
+  const result=document.getElementById("projResults");
+  if(!eligible.length){
+    const req=flowProjectorDefs.filter(d=>flowCriteria.projector[d.id]==="required").map(d=>d.label);
+    result.innerHTML=`<div class="empty-state"><b>Noben model ne izpolnjuje vseh zahtev.</b>Sprostite vsaj eno obvezno lastnost: ${req.join(", ")||"trenutna kombinacija"}.</div>`;
+  }else{
+    result.innerHTML=flowPickDisplay(eligible,m=>m.vat).map(({item,role})=>flowCard(item,role,"projector",flowProjectorReasons(item),`${item.res} · ${SRC_LABEL[item.src]} · ${item.lm.toLocaleString("sl-SI")} lm · ${item.thr}:1`,`Z DDV <b>≈ ${flowInt(flowGross(item))} €</b> <small>· neto ${flowInt(item.net)} €</small>`)).join("");
+  }
+  flowRenderState();
+}
+
+const flowPcRows=[
+  {lab:"Vloga",v:{asus_nuc15pro:"Priporočena konfigurirana enota",asus_nuc14pro:"Nižji strošek / DIY",mac_mini:"Tiha macOS alternativa"}},
+  {lab:"Procesor",v:{asus_nuc15pro:"Core Ultra 5 210H",asus_nuc14pro:"Core Ultra 5 125H",mac_mini:"Apple M4"}},
+  {lab:"RAM / disk",v:{asus_nuc15pro:"16 GB / 500 GB vključeno",asus_nuc14pro:"dokup 16 GB / 256 GB",mac_mini:"16 GB / 256 GB, ni nadgradljivo"}},
+  {lab:"Podprti OS",v:{asus_nuc15pro:"Windows ali Linux",asus_nuc14pro:"Windows ali Linux",mac_mini:"macOS"}},
+  {lab:"Obnovitev po izpadu",v:{asus_nuc15pro:"BIOS Power On + RTC",asus_nuc14pro:"BIOS Power On + RTC",mac_mini:"Energy + pmset"}},
+  {lab:"Cena z DDV",v:{asus_nuc15pro:`≈ ${flowInt(flowPcGross(computeCandidates[0]))} €`,asus_nuc14pro:`≈ ${flowInt(flowPcGross(computeCandidates[1]))} € z RAM/SSD`,mac_mini:`${flowInt(flowPcGross(computeCandidates[2]))} € končna`}}
+];
+function flowCmpTable(){
+  const order=["asus_nuc15pro","asus_nuc14pro","mac_mini"];
+  const heads={asus_nuc15pro:"ASUS NUC 15 Pro<small>Priporočeno</small>",asus_nuc14pro:"ASUS NUC 14 Pro<small>Nižji strošek</small>",mac_mini:"Apple Mac mini M4<small>macOS / tih</small>"};
+  return cmpTable(order,flowPcRows,heads,"asus_nuc15pro");
+}
+function flowRenderPc(){
+  document.getElementById("pccmp").innerHTML=flowCmpTable();
+  document.getElementById("pccmp-note").innerHTML="NUC se šteje kot združljiv, če obstaja podprta pot v Windows ali Linuxu. Mac mini zahteva senzor in vmesno programsko opremo s podporo za macOS.";
+  document.getElementById("pcSelRow").innerHTML=computeCandidates.map(c=>`<button class="selectbtn" data-id="${c.id}">${selection.pc===c.id?'✓ ':''}${c.name}</button>`).join("");
+}
+function flowOsCompatible(pc,s){return pc.osSupport.some(os=>s.osSupport.includes(os));}
+
+function flowSensorPhysical(s){
+  const dist=parseFloat(document.getElementById("selDist").value);
+  const people=parseInt(document.getElementById("selPpl").value,10);
+  const [min,max]=flowRange(s);const cover=2*dist*Math.tan(flowFov(s)*Math.PI/360);const need=.6+(people-1)*.75;
+  return {dist,people,min,max,cover,need,inRange:dist>=min&&dist<=max,enough:cover>=need};
+}
+function flowSensorEligibility(s){
+  const issues=[];const pc=flowById[selection.pc];const physical=flowSensorPhysical(s);
+  if(!physical.inRange)issues.push(`razdalja ${String(physical.dist).replace(".",",")} m ni v dosegu ${s.specs.Doseg}`);
+  if(!physical.enough)issues.push(`zajem je preozek za ${physical.people} obiskovalcev`);
+  flowSensorDefs.forEach(d=>{if(flowCriteria.sensor[d.id]==="required"&&!d.test(s))issues.push(`manjka obvezno: ${d.label}`);});
+  if(!selection.topology)issues.push("izberite USB ali PoE postavitev");
+  else if(s.connection!==selection.topology)issues.push(`zahtevana je povezava ${selection.topology.toUpperCase()}, senzor pa uporablja ${s.connection.toUpperCase()}`);
+  if(pc&&!flowOsCompatible(pc,s))issues.push("Nuitrack ne podpira macOS; izberite senzor OAK/DepthAI ali drug računalnik");
+  return {ok:issues.length===0,issues,physical};
+}
+function flowSensorRank(s){
+  const preferred=flowSensorDefs.filter(d=>flowCriteria.sensor[d.id]==="preferred");
+  if(!preferred.length)return -flowSensorFiveGross(s);
+  return preferred.reduce((sum,d)=>sum+(d.id==="value"?Math.max(0,1400-flowSensorFiveGross(s))/14:(s.scores[d.id]||0)),0)/preferred.length;
+}
+function flowSensorReasons(s){
+  const req=flowSensorDefs.filter(d=>flowCriteria.sensor[d.id]==="required");
+  const preferred=flowSensorDefs.filter(d=>flowCriteria.sensor[d.id]==="preferred");
+  const matched=preferred.filter(d=>d.id==="value"||d.test(s)).map(d=>d.label);
+  const middleware=s.middleware==="depthai"?"DepthAI, brez naročnine":`Nuitrack, ${flowInt(flowAnnualGross(s))} € z DDV/leto`;
+  return `Izpolnjuje ${req.length} od ${req.length} obveznih zahtev. ${middleware}.${matched.length?` Zaželeno: ${matched.join(", ")}.`:""}`;
+}
+function flowRenderSensors(){
+  flowReadCriteria("sensor");
+  document.getElementById("selDistVal").textContent=document.getElementById("selDist").value.replace(".",",")+" m";
+  document.getElementById("selPplVal").textContent=document.getElementById("selPpl").value;
+  const active=sensorCandidates.filter(s=>!s.excluded);
+  const evaluated=active.map(s=>({s,e:flowSensorEligibility(s)}));
+  const eligible=evaluated.filter(x=>x.e.ok).map(x=>x.s).sort((a,b)=>flowSensorRank(b)-flowSensorRank(a)||flowSensorFiveGross(a)-flowSensorFiveGross(b));
+  if(selection.sensor&&!eligible.some(s=>s.id===selection.sensor)){
+    selection.sensor=null;flowAnnounce("Prejšnji senzor ni več združljiv in je bil odstranjen iz postaje.");
+  }
+  const result=document.getElementById("sensorResults");
+  if(!selection.topology){
+    result.innerHTML='<div class="empty-state"><b>Izberite postavitev računalnika.</b>USB ali PoE je obvezna fizična omejitev pred priporočilom senzorja.</div>';
+  }else if(!eligible.length){
+    result.innerHTML='<div class="empty-state"><b>Noben senzor ne izpolnjuje vseh pogojev.</b>Preverite povezavo, razdaljo, število obiskovalcev ali sprostite obvezno lastnost.</div>';
+  }else{
+    result.innerHTML=flowPickDisplay(eligible,flowSensorFiveGross).map(({item,role})=>flowCard(item,role,"sensor",flowSensorReasons(item),`${item.specs.Tehn} · ${item.specs.FOV} · ${item.connection.toUpperCase()} · ${item.middleware===`depthai`?`DepthAI`:`Nuitrack`}`,`Strojna oprema <b>≈ ${flowInt(flowGross(item))} €</b><small> · 5 let s programsko opremo ≈ ${flowInt(flowSensorFiveGross(item))} €</small>`)).join("");
+  }
+  const disabled=evaluated.filter(x=>!x.e.ok);
+  document.getElementById("sensorDisabled").innerHTML=disabled.length?disabled.map(({s,e})=>`<div class="disabled-item"><b>${s.name}</b><span>${e.issues.join("; ")}</span></div>`).join(""):'<div class="disabled-item"><span>Vsi razpoložljivi senzorji so združljivi.</span></div>';
+  document.getElementById("sensorIncompat").style.display=disabled.length?"block":"none";
+  flowRenderState();
+}
+
+function flowUpdateChoice(id,item,meta){
+  const el=document.getElementById(id);el.classList.toggle("show",!!item);
+  if(item){el.querySelector("b").textContent=item.name;el.querySelector("small").textContent=meta;}
+}
+function flowSetLocked(id,locked){
+  const section=document.getElementById(id),body=section.querySelector(":scope > .step-body");
+  section.classList.toggle("locked",locked);
+  if(body){body.inert=locked;body.setAttribute("aria-disabled",locked?"true":"false");}
+}
+function flowProgress(id,enabled,done,current){
+  const el=document.getElementById(id);el.setAttribute("aria-disabled",enabled?"false":"true");
+  el.classList.toggle("done",done);el.classList.toggle("current",current);
+}
+function flowSelectionsCompatible(){
+  const p=flowById[selection.projector],pc=flowById[selection.pc],s=flowById[selection.sensor];
+  return !!(p&&pc&&s&&flowProjectorEligible(p)&&flowSensorEligibility(s).ok);
+}
+function flowAllowances(){
+  const ids={cabling:"costCabling",delivery:"costDelivery",install:"costInstall"};let complete=true,total=0;
+  Object.entries(ids).forEach(([key,id])=>{
+    const input=document.getElementById(id);const value=input.value.trim()===""?null:Number(input.value);
+    const valid=value!==null&&Number.isFinite(value)&&value>=0;
+    input.closest(".allowance").classList.toggle("invalid",!valid);
+    selection.allowances[key]=valid?value:null;if(valid)total+=value;else complete=false;
+  });
+  return {complete,total};
+}
+function flowRenderState(){
+  const p=flowById[selection.projector],pc=flowById[selection.pc],s=flowById[selection.sensor];
+  const compatible=flowSelectionsCompatible();
+  flowSetLocked("sec-pc",!p);flowSetLocked("sec-sensor",!pc);flowSetLocked("sec-total",!compatible);
+  flowUpdateChoice("projChoice",p,p?`${p.res} · z DDV ≈ ${flowInt(flowGross(p))} €`:"");
+  flowUpdateChoice("pcChoice",pc,pc?`${pc.osSupport.map(flowOsLabel).join(" / ")} · z DDV ≈ ${flowInt(flowPcGross(pc))} €`:"");
+  flowUpdateChoice("sensorChoice",s,s?`${s.connection.toUpperCase()} · ${s.middleware} · z DDV ≈ ${flowInt(flowGross(s))} €`:"");
+  const first=!p?"proj":!pc?"pc":!s?"sensor":"total";
+  flowProgress("prog-proj",true,!!p,first==="proj");flowProgress("prog-pc",!!p,!!pc,first==="pc");
+  flowProgress("prog-sensor",!!pc,!!s,first==="sensor");flowProgress("prog-total",compatible,false,first==="total");
+  if(compatible)flowRenderTotal();
+}
+
+function flowSelect(kind,id){
+  if(kind==="projector"){
+    selection.projector=id;
+  }else if(kind==="pc"){
+    const previousSensor=flowById[selection.sensor];selection.pc=id;
+    if(previousSensor&&!flowSensorEligibility(previousSensor).ok)selection.sensor=null;
+  }else if(kind==="sensor")selection.sensor=id;
+  flowAnnounce(`${flowById[id].name} je izbran za postajo.`);
+  flowRenderProjectors();flowRenderPc();if(selection.pc)flowRenderSensors();else flowRenderState();
+}
+
+function flowRenderCompatibility(){
+  const p=flowById[selection.projector],pc=flowById[selection.pc],s=flowById[selection.sensor];
+  const os=pc.osSupport.filter(x=>s.osSupport.includes(x)).map(flowOsLabel).join(" / ");
+  const items=[
+    [flowProjectorEligible(p),`Geometrija: ${p.name} doseže 5,33 × 3,0 m znotraj 3,5 m.`],
+    [flowOsCompatible(pc,s),`OS in vmesna oprema: ${pc.name} ↔ ${s.middleware==="depthai"?"DepthAI":"Nuitrack"} (${os}).`],
+    [s.connection===selection.topology,`Povezava: izbrana postavitev ${selection.topology.toUpperCase()} se ujema s senzorjem.`],
+    [flowSensorEligibility(s).ok,"Doseg, pokritost obiskovalcev in obvezne lastnosti so potrjeni."]
+  ];
+  document.getElementById("compatList").innerHTML=items.map(([ok,text])=>`<div class="compat-item ${ok?'ok':'bad'}"><span>${ok?'✓':'!'}</span><span>${text}</span></div>`).join("");
+}
+function flowRenderTotal(){
+  if(!flowSelectionsCompatible())return;
+  const p=flowById[selection.projector],pc=flowById[selection.pc],s=flowById[selection.sensor];
+  const rows=[];let equipmentGross=0,equipmentBase=0;
+  const add=(kind,name,net,gross,sub,mode="net")=>{rows.push({kind,name,net,gross,sub,mode});equipmentBase+=net||0;equipmentGross+=gross||0;};
+  add("Projektor",p.name,p.net,flowGross(p),p.orig);
+  add("Računalnik",pc.name,pc.net,flowGross(pc),pc.orig,pc.flat?"final":"net");
+  if(pc.barebone)add("RAM + SSD","16 GB DDR5 + 256 GB NVMe",RAM_NET+SSD_NET,netVat(RAM_NET+SSD_NET),"obvezen dokup za barebone");
+  add("Nosilci","Stropno držalo + VESA nosilec",MOUNT_PROJ_NET+MOUNT_PC_NET,netVat(MOUNT_PROJ_NET+MOUNT_PC_NET),"obvezna montažna oprema");
+  add("Senzor",s.name,s.net,flowGross(s),s.orig);
+  const existingPoe=document.getElementById("poeSwitch").checked;
+  document.getElementById("poeSwitchRow").style.display=s.connection==="poe"?"flex":"none";
+  if(s.connection==="poe"&&!existingPoe)add("PoE dodatki","Injektor + namenski kabel",POE_ACC,netVat(POE_ACC),"potrebno brez obstoječega PoE stikala");
+  if(document.getElementById("spareSwitch").checked){
+    const spareNet=flowPcNet(pc)+s.net;const spareGross=flowPcGross(pc)+flowGross(s);
+    add("Rezerva","Rezervni računalnik + senzor",spareNet,spareGross,"brez dodatnih nosilcev in PoE opreme");
+  }
+  document.getElementById("rollup").innerHTML=rows.map(r=>`<div class="rline"><span class="rk">${r.kind}</span><span class="rn">${r.name}<small>${r.sub||""} · ${r.mode==="final"?`končna cena §25a ${flowInt(r.net)} €`:`neto ${flowInt(r.net)} €`}</small></span><span class="rp">≈ ${flowInt(r.gross)} €</span></div>`).join("");
+  const annualGross=flowAnnualGross(s);const allowance=flowAllowances();
+  const purchase=equipmentGross+annualGross+allowance.total;
+  const five=equipmentGross+annualGross*FLOW_YEARS+allowance.total;
+  document.getElementById("opexrow").innerHTML=`<div class="opexline"><span class="rk">1. leto</span><span class="rn">${s.middleware==="depthai"?"DepthAI / aplikacija po meri":"Nuitrack"}<small>${annualGross?"obvezna letna naročnina":"brez licenčnine za vmesno programsko opremo"}</small></span><span class="rp">${flowInt(annualGross)} €</span></div><div class="opexline"><span class="rk">5 let</span><span class="rn">Vmesna programska oprema<small>${s.middleware==="depthai"?"0 €":"pet let letne naročnine"}</small></span><span class="rp">${flowInt(annualGross*FLOW_YEARS)} €</span></div>`;
+  let totals=`<div class="total-card"><div class="tlab">Oprema in obvezni dodatki · z DDV</div><div class="tbig">≈ ${flowInt(equipmentGross)} €</div><div class="tsub">Osnovne cene pred DDV oziroma končne cene §25a ≈ ${flowInt(equipmentBase)} €</div></div>`;
+  if(allowance.complete){
+    totals+=`<div class="total-card primary"><div class="tlab">Celotna ocena nakupa · 1. leto</div><div class="tbig">≈ ${flowInt(purchase)} €</div><div class="tsub">Oprema + vmesna programska oprema + potrjeni dodatni stroški</div></div><div class="total-card"><div class="tlab">Ocena za 5 let</div><div class="tbig">≈ ${flowInt(five)} €</div><div class="tsub">Brez elektrike, vzdrževanja in prihodnjih zamenjav</div></div>`;
+    document.getElementById("prog-total").classList.add("done");
+  }else{
+    const missing=Object.values(selection.allowances).filter(v=>v===null).length;
+    totals+=`<div class="total-card primary"><div class="pending-total">Za celotno oceno vnesite še ${missing} ${missing===1?'strošek':'stroške'} — tudi 0 €, če stroška ni.</div></div>`;
+    document.getElementById("prog-total").classList.remove("done");
+  }
+  document.getElementById("totalsStack").innerHTML=totals;
+  document.getElementById("totalNote").innerHTML="Primarni zneski vključujejo slovenski 22 % DDV; rabljeni Mac mini ostane po prikazani končni ceni (§25a). <b>Ni vključeno:</b> razvoj ali licenca aplikacije po meri, elektrika, vzdrževanje in prihodnje zamenjave. Cene so ocene iz julija 2026, ne ponudba dobavitelja.";
+  flowRenderCompatibility();
+}
+
+function flowInit(){
+  flowRenderCriteria();flowRenderProjectors();flowRenderPc();flowRenderState();
+  document.getElementById("projCriteria").addEventListener("change",flowRenderProjectors);
+  document.getElementById("sensorCriteria").addEventListener("change",flowRenderSensors);
+  document.getElementById("projResults").addEventListener("click",e=>{const b=e.target.closest(".choose");if(b)flowSelect("projector",b.dataset.id);});
+  document.getElementById("pcSelRow").addEventListener("click",e=>{const b=e.target.closest(".selectbtn");if(b)flowSelect("pc",b.dataset.id);});
+  document.getElementById("sensorResults").addEventListener("click",e=>{const b=e.target.closest(".choose");if(b)flowSelect("sensor",b.dataset.id);});
+  document.getElementById("selDist").addEventListener("input",flowRenderSensors);
+  document.getElementById("selPpl").addEventListener("input",flowRenderSensors);
+  document.getElementById("selConn").addEventListener("change",e=>{selection.topology=e.target.value;flowRenderSensors();});
+  document.querySelectorAll(".edit-choice").forEach(b=>b.addEventListener("click",()=>document.getElementById(b.dataset.edit==="projector"?"projCriteria":b.dataset.edit==="pc"?"pccmp":"selConn").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"})));
+  ["costCabling","costDelivery","costInstall"].forEach(id=>document.getElementById(id).addEventListener("input",flowRenderTotal));
+  document.getElementById("poeSwitch").addEventListener("change",flowRenderTotal);
+  document.getElementById("spareSwitch").addEventListener("change",flowRenderTotal);
+}
+flowInit();
+
 </script>
 </body>
 </html>
