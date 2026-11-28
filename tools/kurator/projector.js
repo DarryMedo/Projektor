@@ -122,7 +122,7 @@ function deriveProjector(s){
     if(tw.min>0&&tw.max-tw.min<0.05)D.warn.push({s:"sD",t:"Interval razmerja je zelo ozek — skoraj nujen je zoom ali prilagodljiva namestitev."});
     const trEx=Math.min(Math.max(0.49,tw.min),tw.max);D.trEx=trEx;
     D.hard.push(`Throw ratio: at an image width of ${ef(img.w,2)} m the lens must be able to reach a throw ratio ${tw.min>0?`between ${ef(tw.min,2)}:1 and ${ef(tw.max,2)}:1`:`of ${ef(tw.max,2)}:1 or less`} (lens-to-screen distance ${tw.min>0?ef(s.dMin,2)+"–":"≤ "}${ef(s.dMax,2)} m). For zoom lenses, any part of the throw range overlapping this window qualifies. Verify with the manufacturer's throw calculator at exactly this width.`);
-    if(s.mount==="ust")D.hard.push("Ultra-short-throw design (note: UST throw distance is usually quoted from the screen to the back or front of the chassis — state which).");
+    if(s.mount==="ust")D.hard.push("Throw ratio: ultra-short-throw design (note: UST throw distance is usually quoted from the screen to the back or front of the chassis — state which).");
   }
   // brightness
   const gain=s.surface==="custom"?s.customGain:SURF[s.surface].gain;D.gain=gain;
@@ -248,16 +248,11 @@ const CONTENT_EN={video:"video and film",text:"presentations and text",art:"art 
 const MOUNT_EN={ceiling:"ceiling-mounted",table:"table/shelf-mounted",floor:"floor-standing, projecting upward",rear:"rear-projection",ust:"ultra-short-throw placed close to the wall"};
 function buildProjectorPrompt(s,D){
   const L=[];const P=t=>L.push(t);
-  const C=D.country;const mon=monthLabel(s.purchase,"en");const ahead=monthsAhead(s.purchase);const today=now().toISOString().slice(0,10);
+  const C=D.country;const mon=monthLabel(s.purchase,"en");
   P(`# Projector research brief${mon?` — ${mon}`:""}, ${C.en}`);P("");
   P("## 1. Role and task");
   P(`You are an independent projector market analyst with installer-level knowledge of projection optics. Find the **5 projector models most suitable** for the requirements below that are **purchasable in ${C.en}${mon?` on or around ${mon}`:""}**. Work from live sources, not memory.`);P("");
-  P("## 2. Timing");
-  P(`- Brief generated: ${today}.`);
-  if(mon)P(`- Target purchase: ${s.purchase}${ahead>0?` (about ${ahead} month${ahead>1?"s":""} after this brief)`:ahead<0?" (in the past — treat as now)":" (now)"}.`);
-  P("- Prefer models released or still sold at the purchase date. Check for announced successors, discontinuations and end-of-life notices.");
-  if(ahead>0)P("- Because the purchase is in the future, also weigh announced and pre-order models and likely price movements; clearly label anything not yet shipping (status `announced` or `preorder`).");
-  P("- Do not rely on training-data memory for prices, availability or specifications — verify every figure online on the day you run this research.");P("");
+  L.push(...pTiming(s));
   P("## 3. Use case");
   const uc=[];
   if(D.img)uc.push(`A ${MOUNT_EN[s.mount]} projector must produce a ${ef(D.img.w,2)} × ${ef(D.img.h,2)} m (${ef(D.diagIn)}″, ${s.aspect==="custom"?ef(D.ar,2)+":1":s.aspect}) image on a ${SURF[s.surface].en}${s.surface==="custom"&&D.gain?` (gain ${ef(D.gain,2)})`:""}.`);
@@ -267,7 +262,7 @@ function buildProjectorPrompt(s,D){
   if(s.budMax>0)uc.push(`Budget: ${s.budMin>0?ef(s.budMin)+"–":"up to "}${ef(s.budMax)} ${s.currency} including VAT${s.accIncl?", accessories included":" for the projector alone"}.`);
   P(uc.join(" "));P("");
   P("## 4. Hard requirements — exclude any model that fails one");
-  [...D.hard,`Availability: purchasable new${s.refurb?" or manufacturer-refurbished":""} from a retailer${s.b2b?" or B2B AV distributor":""} serving ${C.en}${mon?` by ${mon}`:""}.`]
+  [...D.hard,pAvailability(s,C.en)]
     .forEach((h,i)=>P(`${i+1}. ${h}`));
   P("");
   P("## 5. Soft preferences and scoring");
@@ -301,27 +296,14 @@ function buildProjectorPrompt(s,D){
   P("4. Check current price and stock at regional retailers; record the date checked.");
   P("5. Score with the weights in section 5 and pick the top 5, spanning sensible price points where possible.");
   P("");P("Specification rules: use manufacturer ANSI / ISO 21118 lumens, never \"LED lumens\" or marketing lumens; distinguish native 4K from pixel-shift 4K; quote native (not dynamic) contrast when available; mark any value you could not verify.");P("");
-  P("## 8. Output format");
-  P("Return both:");
-  P("1. **A short report** — ranking with 2–3 sentences per model, key trade-offs, a \"why not\" list of at least 5 notable rejected models, and risks/assumptions.");
-  P("2. **One fenced JSON block** that matches this schema exactly (it is imported and machine-checked):");P("");
-  P("```json");P(JSON.stringify(projResultSchema(s),null,2));P("```");P("");
-  P("## 9. Quality bar");
-  P("- Every number has a source URL. Do not invent models, prices or specifications.");
-  P("- If fewer than 5 models meet all hard requirements, say so, return the ones that do, and name the single requirement whose relaxation would unlock the most suitable additional models (and which models it unlocks).");
-  P("- Do not ask clarifying questions; state assumptions instead.");P("");
-  if((s.notes||"").trim()){P("## Additional notes from the buyer");P(s.notes.trim());P("");}
-  P("## 10. Output language");
-  P(s.promptLang==="sl"?"Write the report in Slovenian. Keep the JSON keys and enum values in English.":"Write the report in English.");
+  L.push(...pOutput(s,projResultSchema(s)),...pTail(s));
   return L.join("\n");
 }
-function projResultSchema(s){return {generated_at:"YYYY-MM-DD",purchase_target:s.purchase||"YYYY-MM",region:s.country,currency:s.currency,
-  models:[{rank:1,brand:"",model:"",model_code:"",release_date:"YYYY-MM",status:"shipping | preorder | announced | discontinued",
+function projResultSchema(s){return resultEnvelope(s,{rank:1,brand:"",model:"",model_code:"",release_date:"YYYY-MM",status:"shipping | preorder | announced | discontinued",
     light_source:"laser | led | lamp | hybrid",imaging:"3LCD | DLP | LCoS",native_resolution:"1920x1080",pixel_shift_4k:false,ansi_lumens:0,
     contrast_native:"",throw_ratio_min:0.0,throw_ratio_max:0.0,throw_distance_at_target_width_m:0.0,lens_shift_v_pct:"",lens_shift_h_pct:"",
     optical_zoom:1.0,noise_db_eco:0,light_source_life_h:0,inputs_control:[],warranty:"",price_incl_vat:0,price_source_url:"",
-    price_checked_on:"YYYY-MM-DD",spec_source_url:"",score:0,score_breakdown:{},meets_all_hard_requirements:true,notes:""}],
-  rejected:[{model:"",reason:""}],assumptions:[],open_questions:[]};}
+    price_checked_on:"YYYY-MM-DD",spec_source_url:"",score:0,score_breakdown:{},meets_all_hard_requirements:true,notes:""});}
 
 /* ================= Import checks ================= */
 

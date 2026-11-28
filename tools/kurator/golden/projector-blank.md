@@ -14,7 +14,7 @@ The room is a dim room with low lighting and the content is mainly video and fil
 
 ## 4. Hard requirements — exclude any model that fails one
 1. Operation: ceiling mounting supported (image flip).
-2. Availability: purchasable new from a retailer serving Slovenia by November 2026.
+2. Availability: purchasable new from a retailer serving Slovenia by November 2026; not discontinued.
 
 ## 5. Soft preferences and scoring
 
@@ -57,6 +57,8 @@ Return both:
 
 ```json
 {
+  "schema_version": 2,
+  "category": "projector",
   "generated_at": "YYYY-MM-DD",
   "purchase_target": "2026-11",
   "region": "SI",

@@ -1,4 +1,4 @@
-<!-- Ustvarjeno z kurator-senzorji.html, profil »Galerija«, 2026-11-28. -->
+<!-- Ustvarjeno z kurator-senzorji.html, profil »Galerija«, 2026-11-28 (enako kot tools/kurator/golden/sensor-gallery.md). -->
 
 # Depth sensor research brief — November 2026, Slovenia
 
@@ -15,19 +15,19 @@ You are an independent analyst for depth cameras and people-tracking systems use
 Visitors interact in a zone 4.30 m wide, typically 3.00 m from the sensor (from 1.50 to 4.50 m). The sensor is mounted above the projection, tilted down toward visitors at 3.00 m height. It must detect hand gestures, full-body skeleton, presence / position for up to 3 people at a time. Lighting is dark / controlled lighting (projection space). Data goes to TouchDesigner on an x86 mini PC without a dedicated GPU running Linux (x86-64), 2.0 m of cable away. Budget: 300–800 EUR per sensor incl. VAT, plus at most 200 EUR/year for tracking software.
 
 ## 4. Hard requirements — exclude any model that fails one
-1. Horizontal depth field of view ≥ 72° per sensor (zone 4.30 m wide at 3.00 m). Use the depth FOV, not the RGB FOV.
-2. Vertical depth field of view ≥ 36° (a 1.9 m tall person must fit at 3.00 m).
-3. Usable tracking range: minimum ≤ 1.50 m and maximum ≥ 4.50 m for the tracking type below (not the raw depth maximum).
+1. Field of view: horizontal depth FOV ≥ 72° per sensor (zone 4.30 m wide at 3.00 m). Use the depth FOV, not the RGB FOV.
+2. Field of view: vertical depth FOV ≥ 36° (a 1.9 m tall person must fit at 3.00 m).
+3. Range: usable tracking minimum ≤ 1.50 m and maximum ≥ 4.50 m for the tracking type below (not the raw depth maximum).
 4. Depth resolution: ≥ 470 horizontal depth pixels, so detail for hand gestures is resolvable at 4.50 m (≤ 1.2 cm per pixel).
-5. Tracking capability: hand gestures, full-body skeleton, presence / position, delivered by an available SDK or middleware (name it).
-6. Simultaneous tracking of at least 3 people.
+5. Tracking: hand gestures, full-body skeleton, presence / position, delivered by an available SDK or middleware (name it).
+6. People: track at least 3 people simultaneously.
 7. Technology: not structured light (degrades beyond ~1.5 m, in ambient light and with several IR units).
 8. Frame rate: ≥ 30 fps for the depth stream and the tracking output.
 9. Latency: end-to-end tracking latency ≤ 100 ms (sensor + tracking).
 10. Host OS: the SDK and the tracking middleware must support Linux (x86-64).
 11. Host compute: body tracking must run without an NVIDIA/CUDA GPU (host is an x86 mini PC without a dedicated GPU); SDKs that require CUDA (e.g. Azure Kinect / Orbbec Body Tracking) do not qualify unless tracking runs on the sensor.
 12. Integration: data reachable from TouchDesigner (native plugin/operator, or a documented bridge such as OSC/WebSocket/NDI).
-13. Hardware price: ≤ 800 EUR per sensor including VAT.
+13. Price: ≤ 800 EUR per sensor including VAT.
 14. Software cost: ≤ 200 EUR per sensor per year.
 15. Feature: long-term availability (not end-of-life; supply commitment ≥ 3–5 years).
 16. Availability: purchasable new from a retailer serving Slovenia by November 2026; not discontinued.
@@ -86,11 +86,13 @@ Specification rules: quote the depth FOV (not RGB); quote usable tracking range 
 
 ## 8. Output format
 Return both:
-1. **A short report** — ranking with 2–3 sentences per sensor, key trade-offs, a "why not" list of at least 5 notable rejected sensors, and risks/assumptions.
+1. **A short report** — ranking with 2–3 sentences per model, key trade-offs, a "why not" list of at least 5 notable rejected models, and risks/assumptions.
 2. **One fenced JSON block** that matches this schema exactly (it is imported and machine-checked):
 
 ```json
 {
+  "schema_version": 2,
+  "category": "sensor",
   "generated_at": "YYYY-MM-DD",
   "purchase_target": "2026-11",
   "region": "SI",

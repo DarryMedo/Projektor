@@ -17,7 +17,7 @@ The PC runs TouchDesigner with light 2D interactive graphics, driving 1 output a
 2. CPU: ≥ 4 threads, current generation (2023 or newer).
 3. Storage: ≥ 128 GB NVMe SSD.
 4. Outputs: ≥ 1 simultaneous display output at 1920×1080 @ 60 Hz.
-5. Availability: purchasable new from a retailer serving Slovenia by November 2026.
+5. Availability: purchasable new from a retailer serving Slovenia by November 2026; not discontinued.
 
 ## 5. Soft preferences and scoring
 Preferences, most important first:
@@ -59,11 +59,13 @@ Specification rules: give the exact SKU/configuration; distinguish integrated fr
 
 ## 8. Output format
 Return both:
-1. **A short report** — ranking with 2–3 sentences per computer, key trade-offs, a "why not" list of at least 5 notable rejected computers, and risks/assumptions.
+1. **A short report** — ranking with 2–3 sentences per model, key trade-offs, a "why not" list of at least 5 notable rejected models, and risks/assumptions.
 2. **One fenced JSON block** that matches this schema exactly (it is imported and machine-checked):
 
 ```json
 {
+  "schema_version": 2,
+  "category": "pc",
   "generated_at": "YYYY-MM-DD",
   "purchase_target": "2026-11",
   "region": "SI",

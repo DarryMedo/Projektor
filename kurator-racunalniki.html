@@ -446,14 +446,20 @@ function pTiming(s){const L=[],mon=monthLabel(s.purchase,"en"),ahead=monthsAhead
   L.push("- Do not rely on training-data memory for prices, availability or specifications — verify every figure online on the day you run this research.","");return L;}
 function pList(title,items){return [title,...items.map((h,i)=>`${i+1}. ${h}`),""];}
 function pWeights(D){return ["Score each surviving model 0–100 using these weights:","","| Criterion | Weight |","|---|---|",...Object.entries(D.weights).map(([k,v])=>`| ${PAGE.wlab[k][1]} | ${v} |`),""];}
-function pOutput(s,schema,noun){return ["## 8. Output format","Return both:",
-  `1. **A short report** — ranking with 2–3 sentences per ${noun}, key trade-offs, a "why not" list of at least 5 notable rejected ${noun}s, and risks/assumptions.`,
+function pOutput(s,schema){return ["## 8. Output format","Return both:",
+  `1. **A short report** — ranking with 2–3 sentences per model, key trade-offs, a "why not" list of at least 5 notable rejected models, and risks/assumptions.`,
   "2. **One fenced JSON block** that matches this schema exactly (it is imported and machine-checked):","","```json",JSON.stringify(schema,null,2),"```",""];}
 function pTail(s){const L=["## 9. Quality bar","- Every number has a source URL. Do not invent models, prices or specifications.",
   "- If fewer than 5 models meet all hard requirements, say so, return the ones that do, and name the single requirement whose relaxation would unlock the most suitable additional models (and which models it unlocks).",
   "- Do not ask clarifying questions; state assumptions instead.",""];
   if((s.notes||"").trim())L.push("## Additional notes from the buyer",s.notes.trim(),"");
   L.push("## 10. Output language",s.promptLang==="sl"?"Write the report in Slovenian. Keep the JSON keys and enum values in English.":"Write the report in English.");return L;}
+/* Same availability line for every category (section 4, last item). */
+function pAvailability(s,countryEn){const mon=monthLabel(s.purchase,"en");
+  return `Availability: purchasable new${s.refurb?" or refurbished (with warranty)":""} from a retailer${s.b2b?" or B2B distributor":""} serving ${countryEn}${mon?` by ${mon}`:""}; not discontinued.`;}
+/* Shared JSON envelope for all result schemas; `model` is the per-category model template. */
+function resultEnvelope(s,model){return {schema_version:2,category:PAGE.category,generated_at:"YYYY-MM-DD",purchase_target:s.purchase||"YYYY-MM",region:s.country,currency:s.currency,
+  models:[model],rejected:[{model:"",reason:""}],assumptions:[],open_questions:[]};}
 function normWeights(W){const sum=Object.values(W).reduce((a,b)=>a+b,0),keys=Object.keys(W),out={};let acc=0;
   keys.forEach((k,i)=>{if(i<keys.length-1){out[k]=Math.round(W[k]/sum*100);acc+=out[k];}});out[keys[keys.length-1]]=100-acc;return out;}
 function prioPush(s,D){PAGE.prio.forEach(p=>{const v=s.prio[p.k];if(!v)return;const t=typeof p.en==="function"?p.en(s):p.en;if(!t)return;
@@ -598,6 +604,9 @@ function runSelftests(){
   T("Uvoz: slab model odkrit",PAGE.check(Object.assign({},PAGE.sampleModel,PAGE.badPatch),g,Dg).some(x=>x.ok===false));
   const p=PAGE.buildPrompt(g,Dg);
   T("Poziv vsebuje 10 razdelkov in shemo",["## 1.","## 2.","## 3.","## 4.","## 5.","## 6.","## 7.","## 8.","## 9.","## 10.","\"models\""].every(x=>p.includes(x)));
+  T("Poziv: vsaka trda zahteva ima oznako »Kategorija: «",(()=>{const all={};PAGE.prio.forEach(x=>all[x.k]=2);const s2=Object.assign(PAGE.blank(),g,{refurb:true,b2b:true,prio:all});
+    const bad=[Dg,PAGE.derive(PAGE.blank()),PAGE.derive(s2)].flatMap(D=>D.hard).filter(h=>!/^[A-Z][A-Za-z0-9 /()-]*: /.test(h));return bad.length?bad[0]:true;})()===true);
+  T("Poziv: skupna ovojnica JSON s kategorijo",(()=>{const r=PAGE.resultSchema(g);return r.schema_version===2&&r.category===PAGE.category&&Array.isArray(r.models)&&"open_questions" in r;})());
   T("Povzetek in vrstica delujeta s praznim obrazcem",(()=>{const b=PAGE.blank(),Db=PAGE.derive(b);return Array.isArray(PAGE.rail(Db,b))&&Array.isArray(PAGE.mbar(Db,b));})());
   T("Prevzem nikoli ne spremeni opomb ali trgovcev",(()=>{const s=Object.assign(PAGE.blank(),{notes:"moje",retailers:"moji"});const a=applyPatch(s,{notes:"tuje",retailers:"tuji",prio:{}});return a.notes==="moje"&&a.retailers==="moji";})());
   T("Shranjeno stanje: stari ključ se preseli, stari ostane",(()=>{if(!(PAGE.legacyKeys||[]).length)return true;
@@ -792,8 +801,8 @@ const PAGE={
     if(usb>0){D.hard.push(`USB: ≥ ${usb} USB 3 (5 Gbps or faster) Type-A/C ports${s.usbSensors>0?`; depth sensors need full USB 3 bandwidth, ideally ${s.usbSensors>1?"on separate controllers":"a rear port"}`:""}.`);
       D.rows.push({k:"USB 3",v:`≥ ${usb}`,type:"hard",how:`${s.usbSensors||0} senzorjev + ${s.extraUsb||0} drugih naprav.`,why:"Globinski senzorji potrebujejo polno pasovno širino USB 3."});}
     let lan=s.dualLan?2:1;if(s.poeSensors>0&&!s.dualLan)D.soft.push({w:2,t:"Network: PoE sensors connect through a PoE switch/injector — prefer 2 Ethernet ports so sensors sit on their own network."});D.lan=lan;
-    if(s.dualLan||s.poeSensors>0)D.hard.push(`Ethernet: ≥ ${lan} wired port${lan>1?"s":""}.`);
-    if(s.wifi)D.hard.push("Wi-Fi 6 or newer.");
+    if(s.dualLan||s.poeSensors>0)D.hard.push(`Network: ≥ ${lan} wired Ethernet port${lan>1?"s":""}.`);
+    if(s.wifi)D.hard.push("Network: Wi-Fi 6 or newer.");
     // OS & tracking
     if(s.osPref!=="any")D.hard.push(`OS: officially supports ${OSP[s.osPref]}${s.osPref==="linux"?" (all devices working with mainline drivers)":""}.`);
     if(s.osPref==="macos"&&(s.tracking==="cpu"||s.tracking==="cuda"))D.warn.push({s:"s1",t:"Na macOS ne tečeta Nuitrack niti sledenje s CUDA — izberite sledenje na senzorju ali drug OS."});
@@ -804,7 +813,7 @@ const PAGE={
     if(s.autoPower)D.hard.push("Unattended: firmware option to power on automatically after AC power loss (macOS: “Start up automatically after a power failure”).");
     if(s.rtcWake)D.hard.push("Unattended: scheduled power-on (RTC wake / macOS pmset schedule).");
     if(s.remote)D.hard.push("Remote management: out-of-band control (Intel vPro/AMT, AMD DASH or equivalent) or a documented alternative.");
-    if(s.h247)D.hard.push("Rated or proven for 24/7 operation.");
+    if(s.h247)D.hard.push("Operation: rated or proven for 24/7 operation.");
     if(s.fanless){D.hard.push("Cooling: fanless (passive) design.");if(g.tier>=3)D.warn.push({s:"s3",t:"Pasivno hlajenje z namensko grafiko je redko in drago — sprostite eno od zahtev."});}
     else if(s.dusty)D.soft.push({w:2,t:"Dusty/warm environment: prefer fanless or dust-filtered designs and a wide operating temperature range."});
     if(s.noiseMax>0)D.hard.push(`Noise: ≤ ${ef(s.noiseMax)} dB(A) under the stated workload.`);
@@ -840,7 +849,7 @@ const PAGE={
     if(D.hours)uc.push(`It runs ${ef(s.hpd,1)} h/day, ${ef(s.dpy)} days/year for ${ef(s.life)} years (≈ ${ef(D.hours)} h)${s.operator==="unattended"?", unattended on a schedule":", switched on and off by staff"}.`);
     if(s.budMax>0)uc.push(`Budget: ${s.budMin>0?ef(s.budMin)+"–":"up to "}${ef(s.budMax)} ${s.currency} including VAT.`);
     P("## 3. Use case",uc.join(" "),"");
-    P(...pList("## 4. Hard requirements — exclude any model that fails one",[...D.hard,`Availability: purchasable new${s.refurb?" or refurbished (with warranty)":""} from a retailer${s.b2b?" or B2B reseller":""} serving ${C.en}${mon?` by ${mon}`:""}.`]));
+    P(...pList("## 4. Hard requirements — exclude any model that fails one",[...D.hard,pAvailability(s,C.en)]));
     P("## 5. Soft preferences and scoring");if(D.soft.length){P("Preferences, most important first:",...D.soft.map(x=>`- ${x.t}`));}P("",...pWeights(D));
     const rd=[`Graphics class: ${T.en} (pixel rate ${ef(D.g.pr)} Mpx/s; 4K60 ≈ 498).`,`Minimums: ${D.ram} GB RAM, ${D.thr} CPU threads, ${D.storage} GB NVMe.`];
     if(s.contentGB>0)rd.push(`Content size: ${ef(s.contentGB)} GB${s.codec!=="none"?`, video in ${CODEC[s.codec]}`:""}.`);
@@ -857,16 +866,14 @@ const PAGE={
       "3. Verify BIOS/firmware auto power-on and scheduled wake from manuals, not marketing pages.",`4. Check price and stock at regional retailers for the exact configuration (RAM/SSD included${s.configured?"":" or added"}).`,
       `5. Compute ${ef(s.life||5)}-year TCO including electricity, then score with the weights in section 5 and pick the top 5.`,
       "","Specification rules: give the exact SKU/configuration; distinguish integrated from dedicated GPU and give VRAM; state whether RAM/SSD are included and upgradeable; quote typical (not peak) power; mark any value you could not verify.","");
-    P(...pOutput(s,PAGE.resultSchema(s),"computer"),...pTail(s));
+    P(...pOutput(s,PAGE.resultSchema(s)),...pTail(s));
     return L.join("\n");
   },
-  resultSchema(s){return {generated_at:"YYYY-MM-DD",purchase_target:s.purchase||"YYYY-MM",region:s.country,currency:s.currency,
-    models:[{rank:1,brand:"",model:"",sku:"",status:"shipping | preorder | announced | discontinued",form_factor:"mini_pc | sff | industrial_fanless | mac",
+  resultSchema(s){return resultEnvelope(s,{rank:1,brand:"",model:"",sku:"",status:"shipping | preorder | announced | discontinued",form_factor:"mini_pc | sff | industrial_fanless | mac",
       cpu:"",cpu_threads:0,gpu:"",gpu_dedicated:false,gpu_vram_gb:0,ram_gb:0,ram_upgradable_max_gb:0,storage_gb:0,storage_slots:0,display_outputs:[],max_displays:0,
       usb3_ports:0,ethernet_ports:0,ethernet_speed_gbps:0,wifi:"",os_supported:["windows","linux","macos"],auto_power_on:true,rtc_wake:true,remote_management:"",
       fanless:false,noise_db_load:0,power_w_typical:0,vesa_mount:false,warranty_years:0,configured:true,price_incl_vat:0,tco_total:0,
-      price_source_url:"",price_checked_on:"YYYY-MM-DD",spec_source_url:"",score:0,score_breakdown:{},meets_all_hard_requirements:true,notes:""}],
-    rejected:[{model:"",reason:""}],assumptions:[],open_questions:[]};},
+      price_source_url:"",price_checked_on:"YYYY-MM-DD",spec_source_url:"",score:0,score_breakdown:{},meets_all_hard_requirements:true,notes:""});},
   briefDerived(D){return {gpu_tier:D.g.tier,gpu_class:TIER[D.g.tier].en,nvidia_required:D.g.nvidia,pixel_rate_mpx_s:Math.round(D.g.pr),ram_gb_min:D.ram,cpu_threads_min:D.thr,
     storage_gb_min:D.storage,usb3_min:D.usb,ethernet_min:D.lan,operating_hours:D.hours||null};},
   reqNum:["ram_gb","storage_gb","price_incl_vat"],

@@ -1,4 +1,4 @@
-<!-- Ustvarjeno z kurator-racunalniki.html, profil »Galerija«, 2026-11-28. -->
+<!-- Ustvarjeno z kurator-racunalniki.html, profil »Galerija«, 2026-11-28 (enako kot tools/kurator/golden/pc-gallery.md). -->
 
 # Installation PC research brief — November 2026, Slovenia
 
@@ -30,7 +30,7 @@ The PC runs TouchDesigner with light real-time 3D, driving 1 output at 1920×108
 13. Feature: business/commercial product line (long availability, stable firmware).
 14. Feature: proven long-term reliability (no pattern of failures in user reports).
 15. Feature: good Linux driver support (GPU, Wi-Fi, Ethernet).
-16. Availability: purchasable new from a retailer serving Slovenia by November 2026.
+16. Availability: purchasable new from a retailer serving Slovenia by November 2026; not discontinued.
 
 ## 5. Soft preferences and scoring
 Preferences, most important first:
@@ -80,11 +80,13 @@ Specification rules: give the exact SKU/configuration; distinguish integrated fr
 
 ## 8. Output format
 Return both:
-1. **A short report** — ranking with 2–3 sentences per computer, key trade-offs, a "why not" list of at least 5 notable rejected computers, and risks/assumptions.
+1. **A short report** — ranking with 2–3 sentences per model, key trade-offs, a "why not" list of at least 5 notable rejected models, and risks/assumptions.
 2. **One fenced JSON block** that matches this schema exactly (it is imported and machine-checked):
 
 ```json
 {
+  "schema_version": 2,
+  "category": "pc",
   "generated_at": "YYYY-MM-DD",
   "purchase_target": "2026-11",
   "region": "SI",

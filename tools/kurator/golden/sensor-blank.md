@@ -13,7 +13,7 @@ You are an independent analyst for depth cameras and people-tracking systems use
 It must detect presence / position for up to 1 person at a time. Lighting is mixed artificial lighting. Data goes to TouchDesigner on a host PC not yet chosen.
 
 ## 4. Hard requirements — exclude any model that fails one
-1. Tracking capability: presence / position.
+1. Tracking: presence / position.
 2. Technology: not structured light (degrades beyond ~1.5 m, in ambient light and with several IR units).
 3. Frame rate: ≥ 30 fps for the depth stream and the tracking output.
 4. Integration: data reachable from TouchDesigner (native plugin/operator, or a documented bridge such as OSC/WebSocket/NDI).
@@ -58,11 +58,13 @@ Specification rules: quote the depth FOV (not RGB); quote usable tracking range 
 
 ## 8. Output format
 Return both:
-1. **A short report** — ranking with 2–3 sentences per sensor, key trade-offs, a "why not" list of at least 5 notable rejected sensors, and risks/assumptions.
+1. **A short report** — ranking with 2–3 sentences per model, key trade-offs, a "why not" list of at least 5 notable rejected models, and risks/assumptions.
 2. **One fenced JSON block** that matches this schema exactly (it is imported and machine-checked):
 
 ```json
 {
+  "schema_version": 2,
+  "category": "sensor",
   "generated_at": "YYYY-MM-DD",
   "purchase_target": "2026-11",
   "region": "SI",

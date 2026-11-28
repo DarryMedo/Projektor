@@ -22,7 +22,7 @@ A ceiling-mounted projector must produce a 5.33 × 3.00 m (241″, 16:9) image o
 7. Operation: at least 1 HDMI input.
 8. Operation: ceiling mounting supported (image flip).
 9. Feature: laser or LED light source (no lamp).
-10. Availability: purchasable new from a retailer serving Slovenia by November 2026.
+10. Availability: purchasable new from a retailer serving Slovenia by November 2026; not discontinued.
 
 ## 5. Soft preferences and scoring
 Preferences, most important first:
@@ -84,6 +84,8 @@ Return both:
 
 ```json
 {
+  "schema_version": 2,
+  "category": "projector",
   "generated_at": "YYYY-MM-DD",
   "purchase_target": "2026-11",
   "region": "SI",

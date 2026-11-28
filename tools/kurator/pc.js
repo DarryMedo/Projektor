@@ -132,8 +132,8 @@ const PAGE={
     if(usb>0){D.hard.push(`USB: ≥ ${usb} USB 3 (5 Gbps or faster) Type-A/C ports${s.usbSensors>0?`; depth sensors need full USB 3 bandwidth, ideally ${s.usbSensors>1?"on separate controllers":"a rear port"}`:""}.`);
       D.rows.push({k:"USB 3",v:`≥ ${usb}`,type:"hard",how:`${s.usbSensors||0} senzorjev + ${s.extraUsb||0} drugih naprav.`,why:"Globinski senzorji potrebujejo polno pasovno širino USB 3."});}
     let lan=s.dualLan?2:1;if(s.poeSensors>0&&!s.dualLan)D.soft.push({w:2,t:"Network: PoE sensors connect through a PoE switch/injector — prefer 2 Ethernet ports so sensors sit on their own network."});D.lan=lan;
-    if(s.dualLan||s.poeSensors>0)D.hard.push(`Ethernet: ≥ ${lan} wired port${lan>1?"s":""}.`);
-    if(s.wifi)D.hard.push("Wi-Fi 6 or newer.");
+    if(s.dualLan||s.poeSensors>0)D.hard.push(`Network: ≥ ${lan} wired Ethernet port${lan>1?"s":""}.`);
+    if(s.wifi)D.hard.push("Network: Wi-Fi 6 or newer.");
     // OS & tracking
     if(s.osPref!=="any")D.hard.push(`OS: officially supports ${OSP[s.osPref]}${s.osPref==="linux"?" (all devices working with mainline drivers)":""}.`);
     if(s.osPref==="macos"&&(s.tracking==="cpu"||s.tracking==="cuda"))D.warn.push({s:"s1",t:"Na macOS ne tečeta Nuitrack niti sledenje s CUDA — izberite sledenje na senzorju ali drug OS."});
@@ -144,7 +144,7 @@ const PAGE={
     if(s.autoPower)D.hard.push("Unattended: firmware option to power on automatically after AC power loss (macOS: “Start up automatically after a power failure”).");
     if(s.rtcWake)D.hard.push("Unattended: scheduled power-on (RTC wake / macOS pmset schedule).");
     if(s.remote)D.hard.push("Remote management: out-of-band control (Intel vPro/AMT, AMD DASH or equivalent) or a documented alternative.");
-    if(s.h247)D.hard.push("Rated or proven for 24/7 operation.");
+    if(s.h247)D.hard.push("Operation: rated or proven for 24/7 operation.");
     if(s.fanless){D.hard.push("Cooling: fanless (passive) design.");if(g.tier>=3)D.warn.push({s:"s3",t:"Pasivno hlajenje z namensko grafiko je redko in drago — sprostite eno od zahtev."});}
     else if(s.dusty)D.soft.push({w:2,t:"Dusty/warm environment: prefer fanless or dust-filtered designs and a wide operating temperature range."});
     if(s.noiseMax>0)D.hard.push(`Noise: ≤ ${ef(s.noiseMax)} dB(A) under the stated workload.`);
@@ -180,7 +180,7 @@ const PAGE={
     if(D.hours)uc.push(`It runs ${ef(s.hpd,1)} h/day, ${ef(s.dpy)} days/year for ${ef(s.life)} years (≈ ${ef(D.hours)} h)${s.operator==="unattended"?", unattended on a schedule":", switched on and off by staff"}.`);
     if(s.budMax>0)uc.push(`Budget: ${s.budMin>0?ef(s.budMin)+"–":"up to "}${ef(s.budMax)} ${s.currency} including VAT.`);
     P("## 3. Use case",uc.join(" "),"");
-    P(...pList("## 4. Hard requirements — exclude any model that fails one",[...D.hard,`Availability: purchasable new${s.refurb?" or refurbished (with warranty)":""} from a retailer${s.b2b?" or B2B reseller":""} serving ${C.en}${mon?` by ${mon}`:""}.`]));
+    P(...pList("## 4. Hard requirements — exclude any model that fails one",[...D.hard,pAvailability(s,C.en)]));
     P("## 5. Soft preferences and scoring");if(D.soft.length){P("Preferences, most important first:",...D.soft.map(x=>`- ${x.t}`));}P("",...pWeights(D));
     const rd=[`Graphics class: ${T.en} (pixel rate ${ef(D.g.pr)} Mpx/s; 4K60 ≈ 498).`,`Minimums: ${D.ram} GB RAM, ${D.thr} CPU threads, ${D.storage} GB NVMe.`];
     if(s.contentGB>0)rd.push(`Content size: ${ef(s.contentGB)} GB${s.codec!=="none"?`, video in ${CODEC[s.codec]}`:""}.`);
@@ -197,16 +197,14 @@ const PAGE={
       "3. Verify BIOS/firmware auto power-on and scheduled wake from manuals, not marketing pages.",`4. Check price and stock at regional retailers for the exact configuration (RAM/SSD included${s.configured?"":" or added"}).`,
       `5. Compute ${ef(s.life||5)}-year TCO including electricity, then score with the weights in section 5 and pick the top 5.`,
       "","Specification rules: give the exact SKU/configuration; distinguish integrated from dedicated GPU and give VRAM; state whether RAM/SSD are included and upgradeable; quote typical (not peak) power; mark any value you could not verify.","");
-    P(...pOutput(s,PAGE.resultSchema(s),"computer"),...pTail(s));
+    P(...pOutput(s,PAGE.resultSchema(s)),...pTail(s));
     return L.join("\n");
   },
-  resultSchema(s){return {generated_at:"YYYY-MM-DD",purchase_target:s.purchase||"YYYY-MM",region:s.country,currency:s.currency,
-    models:[{rank:1,brand:"",model:"",sku:"",status:"shipping | preorder | announced | discontinued",form_factor:"mini_pc | sff | industrial_fanless | mac",
+  resultSchema(s){return resultEnvelope(s,{rank:1,brand:"",model:"",sku:"",status:"shipping | preorder | announced | discontinued",form_factor:"mini_pc | sff | industrial_fanless | mac",
       cpu:"",cpu_threads:0,gpu:"",gpu_dedicated:false,gpu_vram_gb:0,ram_gb:0,ram_upgradable_max_gb:0,storage_gb:0,storage_slots:0,display_outputs:[],max_displays:0,
       usb3_ports:0,ethernet_ports:0,ethernet_speed_gbps:0,wifi:"",os_supported:["windows","linux","macos"],auto_power_on:true,rtc_wake:true,remote_management:"",
       fanless:false,noise_db_load:0,power_w_typical:0,vesa_mount:false,warranty_years:0,configured:true,price_incl_vat:0,tco_total:0,
-      price_source_url:"",price_checked_on:"YYYY-MM-DD",spec_source_url:"",score:0,score_breakdown:{},meets_all_hard_requirements:true,notes:""}],
-    rejected:[{model:"",reason:""}],assumptions:[],open_questions:[]};},
+      price_source_url:"",price_checked_on:"YYYY-MM-DD",spec_source_url:"",score:0,score_breakdown:{},meets_all_hard_requirements:true,notes:""});},
   briefDerived(D){return {gpu_tier:D.g.tier,gpu_class:TIER[D.g.tier].en,nvidia_required:D.g.nvidia,pixel_rate_mpx_s:Math.round(D.g.pr),ram_gb_min:D.ram,cpu_threads_min:D.thr,
     storage_gb_min:D.storage,usb3_min:D.usb,ethernet_min:D.lan,operating_hours:D.hours||null};},
   reqNum:["ram_gb","storage_gb","price_incl_vat"],

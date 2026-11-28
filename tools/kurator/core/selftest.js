@@ -18,6 +18,9 @@ function runSelftests(){
   T("Uvoz: slab model odkrit",PAGE.check(Object.assign({},PAGE.sampleModel,PAGE.badPatch),g,Dg).some(x=>x.ok===false));
   const p=PAGE.buildPrompt(g,Dg);
   T("Poziv vsebuje 10 razdelkov in shemo",["## 1.","## 2.","## 3.","## 4.","## 5.","## 6.","## 7.","## 8.","## 9.","## 10.","\"models\""].every(x=>p.includes(x)));
+  T("Poziv: vsaka trda zahteva ima oznako »Kategorija: «",(()=>{const all={};PAGE.prio.forEach(x=>all[x.k]=2);const s2=Object.assign(PAGE.blank(),g,{refurb:true,b2b:true,prio:all});
+    const bad=[Dg,PAGE.derive(PAGE.blank()),PAGE.derive(s2)].flatMap(D=>D.hard).filter(h=>!/^[A-Z][A-Za-z0-9 /()-]*: /.test(h));return bad.length?bad[0]:true;})()===true);
+  T("Poziv: skupna ovojnica JSON s kategorijo",(()=>{const r=PAGE.resultSchema(g);return r.schema_version===2&&r.category===PAGE.category&&Array.isArray(r.models)&&"open_questions" in r;})());
   T("Povzetek in vrstica delujeta s praznim obrazcem",(()=>{const b=PAGE.blank(),Db=PAGE.derive(b);return Array.isArray(PAGE.rail(Db,b))&&Array.isArray(PAGE.mbar(Db,b));})());
   T("Prevzem nikoli ne spremeni opomb ali trgovcev",(()=>{const s=Object.assign(PAGE.blank(),{notes:"moje",retailers:"moji"});const a=applyPatch(s,{notes:"tuje",retailers:"tuji",prio:{}});return a.notes==="moje"&&a.retailers==="moji";})());
   T("Shranjeno stanje: stari ključ se preseli, stari ostane",(()=>{if(!(PAGE.legacyKeys||[]).length)return true;

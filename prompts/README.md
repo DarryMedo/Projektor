@@ -21,5 +21,12 @@
 
 Enak postopek velja za [`kurator-senzorji.html`](../kurator-senzorji.html) (globinski senzor + programska oprema za sledenje) in [`kurator-racunalniki.html`](../kurator-racunalniki.html) (računalnik za nenadzorovano instalacijo). Primera pozivov: [`example-sensor-prompt.md`](example-sensor-prompt.md), [`example-pc-prompt.md`](example-pc-prompt.md).
 
-Obe strani se ustvarita iz skupnega jedra v [`tools/kurator/`](../tools/kurator/) — po urejanju virov poženite `python3 tools/kurator/build.py`.
+Vse tri strani (tudi `index.html`) se ustvarijo iz skupnega jedra v [`tools/kurator/`](../tools/kurator/): `core/*.js` (jedro), `projector.js` / `sensor.js` / `pc.js` (vsebina posamezne strani), `template.html`, `common.css`.
+
+- `python3 tools/kurator/build.py` — ustvari strani in osveži meni na vseh straneh; `--check` javi zastarele strani.
+- `node tools/kurator/test.mjs` — samotesti, primerjava pozivov z `tools/kurator/golden/` in preverjanje prenosa podatkov med kuratorji; `--update` zavestno posodobi zlate datoteke.
+
+## Podatki iz drugih kuratorjev
+
+Vsak kurator v brskalniku shrani kratek tehnični povzetek (`projektor-station-v1`). Kurator senzorjev ponudi širino slike in interaktivno vsebino iz kuratorja projektorjev ter OS in vrsto računalnika iz kuratorja računalnikov; kurator računalnikov ponudi ločljivost in obratovalni čas iz kuratorja projektorjev ter OS, mesto sledenja in število senzorjev iz kuratorja senzorjev. Nič se ne prevzame brez klika »Prevzemi«; opombe in seznam trgovcev se nikoli ne prepišejo.
 - [`curators-refactor-master-prompt.md`](curators-refactor-master-prompt.md) je glavni poziv za refaktorizacijo vseh treh kuratorjev na skupno jedro.

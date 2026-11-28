@@ -106,7 +106,7 @@ const PAGE={
       D.rows.push({k:"Vodoravni vidni kot",v:`≥ ${nf(h,0)}°`,type:"hard",
         how:`<code>FOV = 2 × atan((${nf(perW,2)} m ÷ 2) ÷ ${nf(e.typ,2)} m) = ${nf(h,1)}°</code>${qty>1?` (širina ${nf(s.zoneW,2)} m ÷ ${qty} senzorje × 1,1 za prekrivanje)`:""}. Uporabite FOV globine, ne barvne kamere.`,
         why:"Senzor mora pri tipični razdalji videti celotno širino območja."});
-      D.hard.push(`Horizontal depth field of view ≥ ${ef(Math.ceil(h))}° per sensor (zone ${ef(perW,2)} m wide at ${ef(e.typ,2)} m${qty>1?`; ${qty} sensors with ~10 % overlap`:""}). Use the depth FOV, not the RGB FOV.`);
+      D.hard.push(`Field of view: horizontal depth FOV ≥ ${ef(Math.ceil(h))}° per sensor (zone ${ef(perW,2)} m wide at ${ef(e.typ,2)} m${qty>1?`; ${qty} sensors with ~10 % overlap`:""}). Use the depth FOV, not the RGB FOV.`);
       D.soft.push({w:2,t:`Field of view margin: prefer ≥ ${ef(Math.ceil(D.hfovSoft))}° so visitors at the zone edge are fully inside the frame; avoid much wider lenses than needed, as they reduce angular resolution.`});
       if(h>120)D.warn.push({s:"s1",t:`Potreben FOV ${nf(h,0)}° presega ~120° — razmislite o več senzorjih ali večji razdalji.`});
       if(e.near>0){const cn=coverageAt(h,e.near);D.covNear=cn;
@@ -115,13 +115,13 @@ const PAGE={
         if(cn<perW*0.6)D.warn.push({s:"s1",info:true,t:`Pri ${nf(e.near,1)} m senzor vidi le ${nf(cn,1)} m širine — robovi območja tam ne bodo pokriti.`});}
       if(s.tr_skeleton){const vh=deg(2*Math.atan(0.95/e.typ));D.vfov=vh;
         D.rows.push({k:"Navpični vidni kot",v:`≥ ${nf(vh,0)}°`,type:"hard",how:`Celo telo 1,9 m pri ${nf(e.typ,2)} m: <code>2 × atan(0,95 ÷ ${nf(e.typ,2)}) = ${nf(vh,1)}°</code>.`,why:"Za okostje mora biti v kadru celo telo."});
-        D.hard.push(`Vertical depth field of view ≥ ${ef(Math.ceil(vh))}° (a 1.9 m tall person must fit at ${ef(e.typ,2)} m).`);}
+        D.hard.push(`Field of view: vertical depth FOV ≥ ${ef(Math.ceil(vh))}° (a 1.9 m tall person must fit at ${ef(e.typ,2)} m).`);}
     }
     // range
     if(e.far>0){
       D.rows.push({k:"Doseg globine",v:`${e.near>0?nf(e.near,1)+"–":"do "}${nf(e.far,1)} m`,type:"hard",
         how:`Najmanjši doseg senzorja ≤ ${nf(e.near||0,2)} m, največji uporabni doseg ≥ ${nf(e.far,2)} m (priporočeno ≥ ${nf(e.far*1.2,1)} m).`,why:"Zunaj dosega senzor obiskovalca ne zazna ali ga zazna nezanesljivo."});
-      D.hard.push(`Usable tracking range: minimum ≤ ${ef(e.near||0,2)} m and maximum ≥ ${ef(e.far,2)} m for the tracking type below (not the raw depth maximum).`);
+      D.hard.push(`Range: usable tracking minimum ≤ ${ef(e.near||0,2)} m and maximum ≥ ${ef(e.far,2)} m for the tracking type below (not the raw depth maximum).`);
       D.soft.push({w:2,t:`Range headroom: prefer a usable tracking maximum ≥ ${ef(e.far*1.2,1)} m so accuracy at the far edge is still good.`});
     }
     // resolution
@@ -136,9 +136,9 @@ const PAGE={
       const acc=s.tr_touch?"≤ 1 cm":s.tr_hands?"≤ 1 % of distance":"≤ 2 % of distance";
       D.soft.push({w:3,t:`Depth accuracy at ${ef(e.far,2)} m: ${acc} (stereo error grows with the square of distance — check measured values, not only datasheet claims).`});
     }
-    if(modes.length){const en=modes.map(m=>FOOT[m].en).join(", ");D.hard.push(`Tracking capability: ${en}${s.tr_skeleton||s.tr_hands?", delivered by an available SDK or middleware (name it)":""}.`);}
+    if(modes.length){const en=modes.map(m=>FOOT[m].en).join(", ");D.hard.push(`Tracking: ${en}${s.tr_skeleton||s.tr_hands?", delivered by an available SDK or middleware (name it)":""}.`);}
     const ppl=PEOPLE[s.people]||1;D.ppl=ppl;
-    if(ppl>1&&(s.tr_skeleton||s.tr_hands||s.tr_presence)){D.hard.push(`Simultaneous tracking of at least ${ppl} people.`);
+    if(ppl>1&&(s.tr_skeleton||s.tr_hands||s.tr_presence)){D.hard.push(`People: track at least ${ppl} people simultaneously.`);
       D.rows.push({k:"Hkrati sledene osebe",v:`≥ ${ppl}`,type:"hard",how:"Izbrano v koraku 01.",why:"Sledilni SDK mora podpirati več oseb hkrati."});}
     // technology & environment
     if(e.far>1.5||s.light!=="dark"||s.multiSensor){D.hard.push("Technology: not structured light (degrades beyond ~1.5 m, in ambient light and with several IR units).");
@@ -168,7 +168,7 @@ const PAGE={
     if(s.license==="free"){D.hard.push("Software cost: body/hand tracking available with no recurring licence (bundled or open-source SDK).");}
     else if(s.license==="sub")D.soft.push({w:1,t:"Licensing: subscription middleware (e.g. Nuitrack) is acceptable but must be included in TCO."});
     if(s.hwMax>0){const eff=s.accIncl?s.hwMax*0.9:s.hwMax;D.hwEff=eff;
-      D.hard.push(`Hardware price: ≤ ${ef(eff)} ${s.currency} per sensor including VAT${s.accIncl?" (cables and mount reserved ~10 %)":""}.`);
+      D.hard.push(`Price: ≤ ${ef(eff)} ${s.currency} per sensor including VAT${s.accIncl?" (cables and mount reserved ~10 %)":""}.`);
       D.rows.push({k:"Cena senzorja",v:`≤ ${nf(eff,0)} ${s.currency}`,type:"hard",how:s.accIncl?`<code>${nf(s.hwMax,0)} × 0,9</code>`:"Zgornja meja z DDV.",why:"Izločitveni filter."});
       if(s.hwMin>s.hwMax)D.warn.push({s:"s5",t:"Spodnja meja proračuna je višja od zgornje."});}
     if(s.swMax!=null&&s.swMax>=0&&s.license!=="free")D.hard.push(`Software cost: ≤ ${ef(s.swMax)} ${s.currency} per sensor per year.`);
@@ -199,7 +199,7 @@ const PAGE={
     uc.push(`Lighting is ${LIGHT[s.light].en}${s.outdoor?", outdoors":""}. Data goes to ${SW_EN[s.software]} on ${HOST_EN[s.host]}${s.hostOS!=="any"?` running ${OS_EN[s.hostOS]}`:""}${s.cableLen>0?`, ${ef(s.cableLen,1)} m of cable away`:""}.`);
     if(s.hwMax>0)uc.push(`Budget: ${s.hwMin>0?ef(s.hwMin)+"–":"up to "}${ef(s.hwMax)} ${s.currency} per sensor incl. VAT${s.license==="free"?", with no recurring software cost":s.swMax>0?`, plus at most ${ef(s.swMax)} ${s.currency}/year for tracking software`:""}${D.qty>1?`; ${D.qty} sensors`:""}.`);
     P("## 3. Use case",uc.join(" "),"");
-    P(...pList("## 4. Hard requirements — exclude any model that fails one",[...D.hard,`Availability: purchasable new${s.refurb?" or refurbished":""} from a retailer${s.b2b?" or B2B distributor":""} serving ${C.en}${mon?` by ${mon}`:""}; not discontinued.`]));
+    P(...pList("## 4. Hard requirements — exclude any model that fails one",[...D.hard,pAvailability(s,C.en)]));
     P("## 5. Soft preferences and scoring");if(D.soft.length){P("Preferences, most important first:",...D.soft.map(x=>`- ${x.t}`));}P("",...pWeights(D));
     const rd=[];
     if(s.zoneW>0)rd.push(`Zone width: ${ef(s.zoneW,2)} m${D.qty>1?`, split across ${D.qty} sensors`:""}.`);
@@ -222,16 +222,14 @@ const PAGE={
       "4. Confirm the SDK/middleware runs on the stated host and OS (and ARM, if relevant), and find its licence cost.",
       `5. Check price and stock at regional retailers; compute ${ef(s.years||5)}-year TCO (hardware + software + accessories).`,"6. Score with the weights in section 5 and pick the top 5.",
       "","Specification rules: quote the depth FOV (not RGB); quote usable tracking range for the stated tracking type, not the raw depth maximum; state the licence model and yearly cost; flag EOL or last-time-buy notices; mark any value you could not verify.","");
-    P(...pOutput(s,PAGE.resultSchema(s),"sensor"),...pTail(s));
+    P(...pOutput(s,PAGE.resultSchema(s)),...pTail(s));
     return L.join("\n");
   },
-  resultSchema(s){return {generated_at:"YYYY-MM-DD",purchase_target:s.purchase||"YYYY-MM",region:s.country,currency:s.currency,
-    models:[{rank:1,brand:"",model:"",sku:"",status:"shipping | preorder | announced | eol",technology:"tof | active_stereo | passive_stereo | structured_light | lidar",
+  resultSchema(s){return resultEnvelope(s,{rank:1,brand:"",model:"",sku:"",status:"shipping | preorder | announced | eol",technology:"tof | active_stereo | passive_stereo | structured_light | lidar",
       depth_resolution:"1280x800",hfov_deg:0,vfov_deg:0,range_min_m:0.0,range_max_m:0.0,tracking_range_max_m:0.0,depth_accuracy:"",fps:0,
       interface:"usb | poe | ethernet",ip_rating:"",onboard_compute:false,tracking_software:"",max_people:0,sdk_license:"free | subscription | perpetual",
       sdk_cost_per_year:0,os_supported:["windows","linux","macos","linux_arm64"],target_software_integration:"",rgb:false,multi_device_sync:false,
-      price_incl_vat:0,tco_total:0,price_source_url:"",price_checked_on:"YYYY-MM-DD",spec_source_url:"",score:0,score_breakdown:{},meets_all_hard_requirements:true,notes:""}],
-    rejected:[{model:"",reason:""}],assumptions:[],open_questions:[]};},
+      price_incl_vat:0,tco_total:0,price_source_url:"",price_checked_on:"YYYY-MM-DD",spec_source_url:"",score:0,score_breakdown:{},meets_all_hard_requirements:true,notes:""});},
   briefDerived(D){return {hfov_min_deg:D.hfov?+D.hfov.toFixed(1):null,vfov_min_deg:D.vfov?+D.vfov.toFixed(1):null,range_m:D.e.far>0?{min:D.e.near||0,max:D.e.far}:null,
     depth_px_min:D.px||null,people:D.ppl,needs_network:!!D.needNet,tco_ceiling:D.tco||null};},
   reqNum:["hfov_deg","range_max_m","price_incl_vat"],
