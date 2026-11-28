@@ -73,11 +73,12 @@
     padding:10px 12px;border:1px solid var(--hair);border-radius:10px;background:var(--surface-2)}
   .criterion .ctitle{font-size:13.5px;font-weight:500}
   .criterion .cdesc{display:block;color:var(--muted);font-size:11.5px;font-weight:400;margin-top:2px}
+  fieldset.tri{margin:0;padding:0;min-width:0}
   .tri{display:flex;border:1px solid var(--hair-strong);border-radius:8px;overflow:hidden;background:var(--surface)}
   .tri label{position:relative;cursor:pointer}
   .tri input{position:absolute;opacity:0;pointer-events:none}
   .tri span{display:block;padding:7px 9px;border-left:1px solid var(--hair);font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap}
-  .tri label:first-child span{border-left:0}
+  .tri label:first-of-type span{border-left:0}
   .tri input:focus-visible+span{outline:2px solid var(--accent);outline-offset:-2px}
   .tri input:checked+span{background:var(--accent);color:#fff}
 
@@ -164,6 +165,26 @@
   footer{margin-top:52px;padding-top:22px;border-top:1px solid var(--hair);color:var(--faint);font-size:12.5px;line-height:1.6}
   .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
+  /* fieldsets keep the previous look */
+  fieldset.optset{border:0;margin:0;padding:0;min-width:0}
+  fieldset.optset>legend.grouplab{padding:0;margin-top:20px}
+  .panel>fieldset.optset:first-child>legend.grouplab{margin-top:0}
+  /* station context panel */
+  #stationPanel{margin-top:16px}
+  #stationPanel:empty{display:none}
+  .st-empty{font-size:12.5px;color:var(--faint);margin:0}
+  .stpanel{background:var(--surface);border:1px solid var(--hair);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+  .stpanel .st-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .stpanel h3{margin:0;font-size:16px}
+  .stpanel summary{cursor:pointer;list-style:none}
+  .stpanel summary::-webkit-details-marker{display:none}
+  .stpanel summary h3::before{content:"\25B8 ";color:var(--accent);font-size:12px}
+  .stpanel[open] summary h3::before{content:"\25BE "}
+  .st-count{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-left:auto}
+  .st-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+  .st-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;border:1px solid var(--hair);border-radius:9px;background:var(--surface-2);font-size:13px}
+  .st-list small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  .st-ok{font-family:var(--mono);font-size:11.5px;color:var(--good);white-space:nowrap}
   @media(max-width:1000px){
     .layout{grid-template-columns:1fr}
     .rail{display:none}

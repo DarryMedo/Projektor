@@ -8,10 +8,6 @@ const MOUNT_EN={above:"mounted above the projection, tilted down toward visitors
 const FOOT={touch:{m:0.01,sl:"dotik stene",en:"wall touch"},hands:{m:0.012,sl:"dlani",en:"hand gestures"},skeleton:{m:0.03,sl:"okostje",en:"full-body skeleton"},
   floor:{m:0.05,sl:"tla",en:"floor interaction"},presence:{m:0.10,sl:"prisotnost",en:"presence / position"}};
 const PEOPLE={"1":1,"3":3,"6":6,"10":10};
-const SHOPS={SI:["ceneje.si","Luxonis shop","Orbbec store","MyBotShop.de","Reichelt","Botland","RobotShop EU","Mouser","DigiKey"],
-  HR:["Luxonis shop","Orbbec store","MyBotShop.de","Reichelt","Botland","Mouser","DigiKey"],AT:["geizhals.at","MyBotShop.de","Reichelt","Luxonis shop","Orbbec store","Mouser"],
-  DE:["MyBotShop.de","Reichelt","Generation Robots","idealo.de","Luxonis shop","Orbbec store","Mouser"],IT:["RobotShop EU","Generation Robots","Luxonis shop","Orbbec store","Mouser"],
-  UK:["The Pi Hut","RobotShop","Luxonis shop","Orbbec store","Mouser UK"],US:["Luxonis shop","Orbbec store","RobotShop","Mouser","DigiKey","B&H Photo"]};
 
 function hfovFor(width,dist){return deg(2*Math.atan(width/2/dist));}
 function coverageAt(hfovDeg,dist){return 2*dist*Math.tan(rad(hfovDeg)/2);}
@@ -23,7 +19,7 @@ function effDistances(s){
 function trackModes(s){return ["touch","hands","skeleton","floor","presence"].filter(k=>s["tr_"+k]);}
 
 const PAGE={
-  lsKey:"projektor-kurator-senzorji-v1",filePrefix:"senzor",briefSchema:"projektor-sensor-brief/1",
+  category:"sensor",lsKey:"projektor-sensor-v2",legacyKeys:["projektor-kurator-senzorji-v1"],filePrefix:"senzor",briefSchema:"projektor-sensor-brief/1",
   steps:[
     {id:"s1",title:"Območje interakcije",sub:"Kje stojijo obiskovalci in kako daleč so od senzorja. Iz tega sledita potrebni vidni kot (FOV) in doseg.",groups:[
       {kind:"grid",f:[
@@ -187,11 +183,11 @@ const PAGE={
     D.weights=normWeights(W);D.soft.sort((a,b)=>b.w-a.w);
     return D;
   },
-  rail(D){const s=S;return [["Območje",s.zoneW>0?`${nf(s.zoneW,1)} m`:null],["Vodoravni FOV",D.hfov?`≥ ${nf(D.hfov,0)}°`:null],["Navpični FOV",D.vfov?`≥ ${nf(D.vfov,0)}°`:"—"],
+  rail(D,s){return [["Območje",s.zoneW>0?`${nf(s.zoneW,1)} m`:null],["Vodoravni FOV",D.hfov?`≥ ${nf(D.hfov,0)}°`:null],["Navpični FOV",D.vfov?`≥ ${nf(D.vfov,0)}°`:"—"],
     ["Doseg",D.e.far>0?`${D.e.near>0?nf(D.e.near,1)+"–":""}${nf(D.e.far,1)} m`:null],["Ločljivost",D.px?`≥ ${nf(D.px,0)} px`:"—"],["Osebe",String(D.ppl)],
     ["Kabel",s.cableLen>0?`${nf(s.cableLen,1)} m${D.needNet?" · PoE":""}`:"—"],["Senzor do",s.hwMax>0?`${nf(s.hwMax,0)} ${s.currency}`:null],["TCO",D.tco?`≤ ${nf(D.tco,0)} ${s.currency}`:"—"],
     ["Nakup",monthLabel(s.purchase,"sl")],["Trde zahteve",String(D.hard.length+1)]];},
-  mbar(D){return [["FOV",D.hfov?"≥"+nf(D.hfov,0)+"°":null],["doseg",D.e.far>0?nf(D.e.far,1)+" m":null],["kabel",S.cableLen>0?nf(S.cableLen,1)+" m":null,"hide-s"]];},
+  mbar(D,s){return [["FOV",D.hfov?"≥"+nf(D.hfov,0)+"°":null],["doseg",D.e.far>0?nf(D.e.far,1)+" m":null],["kabel",s.cableLen>0?nf(s.cableLen,1)+" m":null,"hide-s"]];},
   buildPrompt(s,D){
     const L=[],P=(...x)=>L.push(...x),mon=monthLabel(s.purchase,"en"),C=COUNTRIES[s.country]||COUNTRIES.SI,e=D.e;
     P(`# Depth sensor research brief${mon?` — ${mon}`:""}, ${C.en}`,"","## 1. Role and task",
@@ -220,7 +216,7 @@ const PAGE={
       "- **Manufacturer datasheets and docs:** Orbbec, Luxonis (OAK / DepthAI), Intel RealSense, Stereolabs (ZED), Vzense, Analog Devices ToF, LIPS, Lucid/Basler industrial ToF; legacy Microsoft Azure Kinect only as a reference.",
       "- **Tracking middleware:** Nuitrack (3DiVi), DepthAI pose models, Orbbec Body Tracking SDK, ZED SDK body tracking, Google MediaPipe — check licence model, price, OS/ARM/GPU requirements and number of tracked people.",
       `- **Integration:** ${SW_EN[s.software]} documentation, plugins and forums; GitHub repositories and issue trackers for SDK health, OS support and end-of-life notices.`,
-      `- **Prices and availability in ${C.en}:** ${shops.length?shops.join(", ")+"; also ":""}${(SHOPS[s.country]||SHOPS.SI).join(", ")}${s.b2b?", plus B2B distributors":""}.`,
+      `- **Prices and availability in ${C.en}:** ${shops.length?shops.join(", ")+"; also ":""}${retailersFor("sensor",s.country).join(", ")}${s.b2b?", plus B2B distributors":""}.`,
       "","Method:","1. Build a long-list of at least 15 sensor + tracking-software combinations.","2. Apply every hard requirement; drop failures and record why.",
       `3. For each survivor compute horizontal coverage at ${e.typ>0?ef(e.typ,2)+" m":"the typical distance"} from the datasheet depth FOV, and confirm usable tracking range and accuracy at ${e.far>0?ef(e.far,2)+" m":"the far edge"}.`,
       "4. Confirm the SDK/middleware runs on the stated host and OS (and ARM, if relevant), and find its licence cost.",
@@ -263,6 +259,16 @@ const PAGE={
   sampleModel:{rank:1,brand:"Test",model:"Depth-1",technology:"active_stereo",hfov_deg:75,vfov_deg:55,range_min_m:0.5,range_max_m:8,tracking_range_max_m:6,fps:30,interface:"usb",
     sdk_license:"free",sdk_cost_per_year:0,os_supported:["windows","linux"],max_people:4,price_incl_vat:480,status:"shipping"},
   badPatch:{hfov_deg:50},
+  /* Station context. Export: what other curators may adopt. Import mappings:
+     projector image width → zone width; projector content "interactive" → presence + skeleton;
+     PC OS → host OS; PC GPU class → host type (macOS → Apple, NVIDIA dGPU → nvidia, otherwise x86 without GPU). */
+  stationExport(s,D){const qty=D.qty;return {zoneW:s.zoneW,modes:trackModes(s),hostOS:s.hostOS,host:s.host,
+    usb:D.needNet?0:qty,poe:D.needNet?qty:0,trackingLoc:s.prio.onboard===2?"onboard":(s.tr_skeleton||s.tr_hands)?"cpu":"none"};},
+  stationImport:[
+    {id:"zone",from:"projector",label:"Širina slike → širina območja",map:v=>isNum(v.imgW)&&v.imgW>0?{zoneW:Math.round(v.imgW*100)/100}:null,describe:v=>`slika ${nf(v.imgW,2)} m`},
+    {id:"modes",from:"projector",label:"Interaktivna vsebina → prisotnost in okostje",map:v=>v.content==="interactive"?{tr_presence:true,tr_skeleton:true}:null,describe:()=>"vsebina: interaktivno"},
+    {id:"host",from:"pc",label:"Operacijski sistem in vrsta računalnika",map:v=>typeof v.os==="string"?{hostOS:v.os,host:v.os==="macos"?"apple":(v.gpuTier>=3&&v.gpuNvidia)?"nvidia":"cpu"}:null,
+      describe:v=>`OS ${v.os==="any"?"vseeno":v.os}, grafika razreda ${v.gpuTier}${v.gpuNvidia?" (NVIDIA)":""}`}],
   tests(T,near){
     const g=PAGE.presets[0].state(),Dg=PAGE.derive(g);
     T("Galerija: FOV 4,3 m pri 3 m ≈ 71,3°",near(Dg.hfov,71.26,0.01),Dg.hfov);
@@ -276,5 +282,13 @@ const PAGE={
     T("Strukturirana svetloba izločena nad 1,5 m",Dg.hard.some(h=>h.includes("not structured light")));
     T("Brez GPU: zahteva sledenje brez CUDA",Dg.hard.some(h=>h.includes("without an NVIDIA/CUDA GPU")));
     T("TCO: 1 × (800 + 200 × 5) = 1800",Dg.tco===1800,Dg.tco);
+    const st={version:1,projector:{at:"2026-11-28T10:00:00Z",values:{imgW:5.3333,content:"interactive"}},pc:{at:"2026-11-28T10:00:00Z",values:{os:"linux",gpuTier:2,gpuNvidia:false}}};
+    const b=Object.assign(PAGE.blank(),{notes:"moje"}),gr=stationGroups(st,b),by=id=>gr.find(x=>x.id===id)||{patch:{}};
+    T("Postaja: širina slike → širina območja",by("zone").patch.zoneW===5.33);
+    T("Postaja: interaktivno → prisotnost + okostje",by("modes").patch.tr_skeleton===true&&by("modes").patch.tr_presence===true);
+    T("Postaja: OS in vrsta računalnika iz kuratorja računalnikov",by("host").patch.hostOS==="linux"&&by("host").patch.host==="cpu");
+    T("Postaja: macOS → Apple, NVIDIA dGPU → nvidia",stationGroups({version:1,pc:{values:{os:"macos",gpuTier:2}}},b)[0].patch.host==="apple"&&stationGroups({version:1,pc:{values:{os:"windows",gpuTier:3,gpuNvidia:true}}},b)[0].patch.host==="nvidia");
+    T("Postaja: prevzem vseh ohrani opombe in zaključi prevzem",(()=>{let s=b;gr.forEach(x=>{s=applyPatch(s,x.patch);});return s.notes==="moje"&&s.zoneW===5.33&&stationGroups(st,s).every(x=>!x.pending);})());
+    T("Postaja: izvoz za kurator računalnikov",(()=>{const e=PAGE.stationExport(g,Dg);return e.hostOS==="linux"&&e.usb===1&&e.poe===0&&e.trackingLoc==="cpu";})());
   }
 };

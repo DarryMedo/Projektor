@@ -1,0 +1,37 @@
+[
+ {
+  "k": "Razred grafike",
+  "v": "osnovna iGPU",
+  "type": "soft",
+  "how": "vsebina »lahka 2D interakcija« → 1. <code>slikovne točke = 1 × 1920 × 1080 × 60 Hz = 124 Mpx/s</code> (4K60 ≈ 498).",
+  "why": "Integrirana grafika zadošča; dGPU bi dodal hrup, porabo in ceno."
+ },
+ {
+  "k": "Pomnilnik (RAM)",
+  "v": "≥ 16 GB",
+  "type": "hard",
+  "how": "Vsebina »lahka 2D interakcija« → 16 GB. Integrirana grafika si deli RAM.",
+  "why": "Premalo pomnilnika povzroča zatikanja pri dolgem delovanju."
+ },
+ {
+  "k": "Procesor",
+  "v": "≥ 4 niti",
+  "type": "hard",
+  "how": "Osnovna zahteva.",
+  "why": "Sledenje okostja in realnočasovna grafika tečeta vzporedno."
+ },
+ {
+  "k": "Shramba",
+  "v": "≥ 128 GB NVMe",
+  "type": "hard",
+  "how": "<code>(0 GB × 1,5 + 64 GB sistem) × 1,2 = 77 GB</code> → naslednja standardna velikost.",
+  "why": "Prostor za vsebino, posodobitve in rezervo."
+ },
+ {
+  "k": "Izhodi",
+  "v": "1 × 1920×1080 @ 60 Hz",
+  "type": "hard",
+  "how": "Vneseno v koraku 02.",
+  "why": "Vsak projektor potrebuje svoj izhod."
+ }
+]

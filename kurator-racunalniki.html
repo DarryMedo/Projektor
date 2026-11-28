@@ -84,11 +84,12 @@
     padding:10px 12px;border:1px solid var(--hair);border-radius:10px;background:var(--surface-2)}
   .criterion .ctitle{font-size:13.5px;font-weight:500}
   .criterion .cdesc{display:block;color:var(--muted);font-size:11.5px;font-weight:400;margin-top:2px}
+  fieldset.tri{margin:0;padding:0;min-width:0}
   .tri{display:flex;border:1px solid var(--hair-strong);border-radius:8px;overflow:hidden;background:var(--surface)}
   .tri label{position:relative;cursor:pointer}
   .tri input{position:absolute;opacity:0;pointer-events:none}
   .tri span{display:block;padding:7px 9px;border-left:1px solid var(--hair);font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap}
-  .tri label:first-child span{border-left:0}
+  .tri label:first-of-type span{border-left:0}
   .tri input:focus-visible+span{outline:2px solid var(--accent);outline-offset:-2px}
   .tri input:checked+span{background:var(--accent);color:#fff}
 
@@ -175,6 +176,26 @@
   footer{margin-top:52px;padding-top:22px;border-top:1px solid var(--hair);color:var(--faint);font-size:12.5px;line-height:1.6}
   .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
+  /* fieldsets keep the previous look */
+  fieldset.optset{border:0;margin:0;padding:0;min-width:0}
+  fieldset.optset>legend.grouplab{padding:0;margin-top:20px}
+  .panel>fieldset.optset:first-child>legend.grouplab{margin-top:0}
+  /* station context panel */
+  #stationPanel{margin-top:16px}
+  #stationPanel:empty{display:none}
+  .st-empty{font-size:12.5px;color:var(--faint);margin:0}
+  .stpanel{background:var(--surface);border:1px solid var(--hair);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow)}
+  .stpanel .st-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .stpanel h3{margin:0;font-size:16px}
+  .stpanel summary{cursor:pointer;list-style:none}
+  .stpanel summary::-webkit-details-marker{display:none}
+  .stpanel summary h3::before{content:"\25B8 ";color:var(--accent);font-size:12px}
+  .stpanel[open] summary h3::before{content:"\25BE "}
+  .st-count{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-left:auto}
+  .st-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+  .st-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 11px;border:1px solid var(--hair);border-radius:9px;background:var(--surface-2);font-size:13px}
+  .st-list small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  .st-ok{font-family:var(--mono);font-size:11.5px;color:var(--good);white-space:nowrap}
   @media(max-width:1000px){
     .layout{grid-template-columns:1fr}
     .rail{display:none}
@@ -197,7 +218,7 @@
 <div class="wrap">
 <!-- sitenav:start -->
 <style>
-  .sitenav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 28px;padding:8px 10px;background:#F5F3ED;
+  .sitenav{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:0 0 28px;padding:8px 10px;background:#F5F3ED;
     border:1px solid #CFC9BB;border-radius:12px;box-shadow:0 1px 2px rgba(32,30,26,.06);font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.3}
   .sitenav .sn-brand{font-family:"Fraunces",Georgia,serif;font-size:16px;font-weight:500;color:#201E1A;text-decoration:none;padding:2px 4px}
   .sitenav .sn-group{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
@@ -206,16 +227,20 @@
   .sitenav a.sn-link:hover{background:#dce6e3;border-color:#1C4A45}
   .sitenav a.sn-link[aria-current=page]{background:#1C4A45;border-color:#1C4A45;color:#fff}
   .sitenav a:focus-visible{outline:2px solid #1C4A45;outline-offset:2px}
-  @media(max-width:640px){.sitenav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.sitenav .sn-group{flex-wrap:nowrap}}
+  @media(max-width:640px){
+    .sitenav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.sitenav .sn-group{flex-wrap:nowrap}
+    .sitenav.has-more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 32px),transparent)}
+  }
 </style>
-<nav class="sitenav" aria-label="Strani"><a class="sn-brand" href="index.html">Projektor</a><div class="sn-group"><span class="sn-lab">Kuratorji</span><a class="sn-link" href="index.html">Projektorji</a><a class="sn-link" href="kurator-senzorji.html">Senzorji</a><a class="sn-link" href="kurator-racunalniki.html" aria-current="page">Računalniki</a></div><div class="sn-group"><span class="sn-lab">Reference</span><a class="sn-link" href="projektorji-capex.html">Projektorji CAPEX</a><a class="sn-link" href="senzorji.html">Senzorji</a><a class="sn-link" href="racunalniki.html">Računalniki</a><a class="sn-link" href="postaja.html">Arhiv postaje</a></div></nav>
+<nav class="sitenav" aria-label="Strani"><a class="sn-brand" href="index.html">Projektor</a><div class="sn-group"><span class="sn-lab">Kuratorji</span><a class="sn-link" href="index.html">Projektorji</a><a class="sn-link" href="kurator-senzorji.html">Senzorji</a><a class="sn-link" href="kurator-racunalniki.html" aria-current="page">Računalniki</a></div><div class="sn-group"><span class="sn-lab">Reference</span><a class="sn-link" href="projektorji-capex.html">Projektorji CAPEX</a><a class="sn-link" href="senzorji.html">Senzorji</a><a class="sn-link" href="racunalniki.html">Računalniki</a><a class="sn-link" href="postaja.html">Arhiv postaje</a></div></nav><script>(function(){var n=document.currentScript.previousElementSibling;if(!n)return;var c=n.querySelector('[aria-current]');if(c&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,c.offsetLeft-24);function f(){n.classList.toggle('has-more',n.scrollLeft+n.clientWidth<n.scrollWidth-4);}n.addEventListener('scroll',f,{passive:true});window.addEventListener('resize',f);f();})();</script>
 <!-- sitenav:end -->
 
   <header>
-    <p class="eyebrow">Kurator računalnikov &middot; rev. 1 &middot; november 2026</p>
+    <p class="eyebrow">Kurator računalnikov &middot; rev. 2 &middot; november 2026</p>
     <h1>Od vsebine in izhodov<br>do petih pravih računalnikov</h1>
     <p class="lede">Opišite program, vsebino, izhode, senzorje in način delovanja. Vodnik izračuna razred grafike, pomnilnik, procesor, shrambo in priključke ter sestavi <strong>poziv za AI agenta za poglobljeno raziskavo</strong>, ki poišče <strong>5 najprimernejših računalnikov za nenadzorovano instalacijo</strong>, ki bodo na voljo ob nakupu.</p>
     <div class="presets" id="presets"><span class="lbl">Profil</span></div>
+    <div id="stationPanel" aria-live="polite"></div>
     <div class="spectrum-rule"></div>
     <div id="selftest" role="status"></div>
   </header>
@@ -226,6 +251,7 @@
 
   <section id="sD">
     <div class="sec-head"><span class="sec-num" id="numD"></span><h2>Izračunane zahteve</h2></div>
+    <p class="sr" id="reqStatus" aria-live="polite"></p>
     <p class="sec-sub"><b>Trdo</b> = izločitveni filter v pozivu. <b>Mehko</b> = preferenca za razvrščanje. Pri vsaki vrstici je izračun in razlog.</p>
     <div class="cmp-wrap"><table class="cmp"><thead><tr><th scope="col">Zahteva</th><th scope="col">Vrednost</th><th scope="col">Vrsta</th><th scope="col">Kako je izračunano in zakaj</th></tr></thead><tbody id="reqBody"></tbody></table></div>
     <div class="warns" id="warn_sD" aria-live="polite"></div>
@@ -299,65 +325,55 @@
 
 <script>
 "use strict";
-/* ================= Shared curator engine (kurator-*.html) =================
-   A page defines `const PAGE = {...}` (steps, prio, blank(), presets, derive(), buildPrompt(), check(), ...).
-   This file renders the form from PAGE.steps, keeps state (localStorage + URL hash), renders derived
-   requirements, the research prompt and the result import. */
+/* ================= Shared curator engine — data =================
+   Countries, currencies and retailer lists per category (projector | sensor | pc). */
+const COUNTRIES={SI:{sl:"Slovenija",en:"Slovenia"},HR:{sl:"Hrvaška",en:"Croatia"},AT:{sl:"Avstrija",en:"Austria"},DE:{sl:"Nemčija",en:"Germany"},
+  IT:{sl:"Italija",en:"Italy"},UK:{sl:"Združeno kraljestvo",en:"United Kingdom"},US:{sl:"ZDA",en:"United States"}};
+const COUNTRY_OPTS=Object.entries(COUNTRIES).map(([k,v])=>[k,v.sl]);
+const CURRENCY_OPTS=[["EUR","EUR"],["USD","USD"],["GBP","GBP"],["CHF","CHF"]];
+const RETAILERS={
+  projector:{SI:["ceneje.si","Big Bang (bigbang.si)","Mimovrste (mimovrste.com)","Amazon.de","idealo.de","geizhals.eu"],
+    HR:["jeftinije.hr","Links (links.hr)","Instar (instar-informatika.hr)","Amazon.de","idealo.de","geizhals.eu"],
+    AT:["geizhals.at","MediaMarkt.at","Amazon.de","idealo.at"],DE:["idealo.de","geizhals.de","Amazon.de","MediaMarkt.de","Projektoren-Datenbank / Beamer-Discount"],
+    IT:["trovaprezzi.it","idealo.it","Amazon.it","MediaWorld.it"],UK:["pricespy.co.uk","Projector Point (projectorpoint.co.uk)","Amazon.co.uk","Currys"],
+    US:["B&H Photo","Adorama","Amazon.com","Best Buy","ProjectorScreen.com"]},
+  sensor:{SI:["ceneje.si","Luxonis shop","Orbbec store","MyBotShop.de","Reichelt","Botland","RobotShop EU","Mouser","DigiKey"],
+    HR:["Luxonis shop","Orbbec store","MyBotShop.de","Reichelt","Botland","Mouser","DigiKey"],AT:["geizhals.at","MyBotShop.de","Reichelt","Luxonis shop","Orbbec store","Mouser"],
+    DE:["MyBotShop.de","Reichelt","Generation Robots","idealo.de","Luxonis shop","Orbbec store","Mouser"],IT:["RobotShop EU","Generation Robots","Luxonis shop","Orbbec store","Mouser"],
+    UK:["The Pi Hut","RobotShop","Luxonis shop","Orbbec store","Mouser UK"],US:["Luxonis shop","Orbbec store","RobotShop","Mouser","DigiKey","B&H Photo"]},
+  pc:{SI:["ceneje.si","Big Bang","Mimovrste","Amazon.de","geizhals.eu","idealo.de"],HR:["jeftinije.hr","Links","Instar","Amazon.de","geizhals.eu"],
+    AT:["geizhals.at","MediaMarkt.at","Amazon.de"],DE:["geizhals.de","idealo.de","Amazon.de","Alternate","Cyberport"],IT:["trovaprezzi.it","Amazon.it","idealo.it"],
+    UK:["pricespy.co.uk","Scan","Overclockers UK","Amazon.co.uk"],US:["B&H Photo","Newegg","Amazon.com","CDW"]}};
+function retailersFor(cat,country){const t=RETAILERS[cat]||{};return t[country]||t.SI||[];}
+function countryOf(code){return COUNTRIES[code]||COUNTRIES.SI;}
+/* ================= Shared curator engine — formatting & helpers ================= */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const nf=(x,d=0)=>x==null||!isFinite(x)?"—":Number(x).toLocaleString("sl-SI",{minimumFractionDigits:d,maximumFractionDigits:d});
 const ef=(x,d=0)=>Number(x).toLocaleString("en-GB",{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const MONTHS_EN=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const MONTHS_SL=["januar","februar","marec","april","maj","junij","julij","avgust","september","oktober","november","december"];
+/* `CURATOR_NOW` (ISO string) pins the clock for headless tests; the browser never sets it. */
+function now(){return (typeof CURATOR_NOW!=="undefined"&&CURATOR_NOW)?new Date(CURATOR_NOW):new Date();}
 function monthLabel(ym,lang){const m=/^(\d{4})-(\d{2})$/.exec(ym||"");if(!m)return null;return (lang==="sl"?MONTHS_SL:MONTHS_EN)[+m[2]-1]+" "+m[1];}
-function monthsAhead(ym){const m=/^(\d{4})-(\d{2})$/.exec(ym||"");if(!m)return 0;const d=new Date();return (+m[1]-d.getFullYear())*12+(+m[2]-1-d.getMonth());}
-function thisMonth(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
-const PLAB=["ni pomembno","zaželeno","obvezno"];
-const COUNTRIES={SI:{sl:"Slovenija",en:"Slovenia"},HR:{sl:"Hrvaška",en:"Croatia"},AT:{sl:"Avstrija",en:"Austria"},DE:{sl:"Nemčija",en:"Germany"},
-  IT:{sl:"Italija",en:"Italy"},UK:{sl:"Združeno kraljestvo",en:"United Kingdom"},US:{sl:"ZDA",en:"United States"}};
-const COUNTRY_OPTS=Object.entries(COUNTRIES).map(([k,v])=>[k,v.sl]);
-const CURRENCY_OPTS=[["EUR","EUR"],["USD","USD"],["GBP","GBP"],["CHF","CHF"]];
+function monthsAhead(ym){const m=/^(\d{4})-(\d{2})$/.exec(ym||"");if(!m)return 0;const d=now();return (+m[1]-d.getFullYear())*12+(+m[2]-1-d.getMonth());}
+function thisMonth(){const d=now();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");}
 function ceilTo(x,step){return Math.ceil(x/step)*step;}
 function deg(r){return r*180/Math.PI;}
 function rad(d){return d*Math.PI/180;}
-
-/* ---------- form rendering ---------- */
-function fieldHtml(f){
-  const id="f_"+f.k,lab=`<label for="${id}">${f.l}${f.u?` <span class="unit">${f.u}</span>`:""}</label>`,hint=f.h?`<small>${f.h}</small>`:"";
-  let ctl;
-  if(f.t==="num")ctl=`<input id="${id}" data-k="${f.k}" type="number"${f.min!=null?` min="${f.min}"`:""}${f.max!=null?` max="${f.max}"`:""} step="${f.step||"any"}" inputmode="decimal">`;
-  else if(f.t==="select")ctl=`<select id="${id}" data-k="${f.k}">${f.o.map(([v,l])=>`<option value="${esc(v)}">${l}</option>`).join("")}</select>`;
-  else if(f.t==="month")ctl=`<input id="${id}" data-k="${f.k}" type="month">`;
-  else if(f.t==="area")ctl=`<textarea id="${id}" data-k="${f.k}"></textarea>`;
-  else ctl=`<input id="${id}" data-k="${f.k}" type="text" autocomplete="off">`;
-  return `<div class="field${f.wide?" wide":""}" id="w_${f.k}">${lab}${ctl}${hint}</div>`;
-}
-function groupHtml(g){
-  const lab=g.label?`<span class="grouplab">${g.label}</span>`:"";
-  if(g.kind==="opts")return lab+`<div class="opts" role="radiogroup" aria-label="${esc((g.label||g.k).replace(/<[^>]+>/g,""))}" id="w_${g.k}">${g.o.map(([v,l,sm])=>`<label><input type="radio" name="${g.k}" value="${esc(v)}" data-k="${g.k}"><span>${l}${sm?`<small>${sm}</small>`:""}</span></label>`).join("")}</div>`;
-  if(g.kind==="checks")return lab+`<div class="checks">${g.f.map(f=>`<label class="featbox" id="w_${f.k}"><input type="checkbox" data-k="${f.k}"><span>${f.l}${f.s?`<small>${f.s}</small>`:""}</span></label>`).join("")}</div>`;
-  if(g.kind==="prio")return lab+'<div class="criteria" id="prioList"></div>';
-  if(g.kind==="html")return g.html;
-  return lab+`<div class="fgrid"${g.style?` style="${g.style}"`:""}>${g.f.map(fieldHtml).join("")}</div>`;
-}
-function renderForm(){
-  $("#formSteps").innerHTML=PAGE.steps.map((st,i)=>`<section id="${st.id}"><div class="sec-head"><span class="sec-num">${String(i+1).padStart(2,"0")}</span><h2>${st.title}</h2></div>
-    <p class="sec-sub">${st.sub}</p><div class="panel">${st.groups.map(groupHtml).join("")}<div class="warns" id="warn_${st.id}" aria-live="polite"></div></div></section>`).join("");
-  const n=PAGE.steps.length;[["numD",n+1],["numP",n+2],["numI",n+3]].forEach(([id,v])=>$("#"+id).textContent=String(v).padStart(2,"0"));
-  $("#railNav").innerHTML=[...PAGE.steps.map(s=>s.id),"sD","sP","sI"].map((id,i)=>`<a href="#${id}">${String(i+1).padStart(2,"0")}</a>`).join("");
-  if($("#prioList"))$("#prioList").innerHTML=PAGE.prio.map(p=>`<div class="criterion"><div class="ctitle">${p.t}<span class="cdesc">${p.d}</span></div>
-    <div class="tri" role="radiogroup" aria-label="${esc(p.t)}">${PLAB.map((l,i)=>`<label><input type="radio" name="p_${p.k}" value="${i}" data-p="${p.k}"><span>${l}</span></label>`).join("")}</div></div>`).join("");
-  $("#presets").insertAdjacentHTML("beforeend",PAGE.presets.map((p,i)=>`<button class="btn" type="button" data-preset="${i}">${p.label}</button>`).join("")+'<button class="btn" type="button" data-preset="blank">Prazen obrazec</button>');
-}
-function allFields(){const out=[];PAGE.steps.forEach(st=>st.groups.forEach(g=>{
-  if(g.kind==="opts")out.push({k:g.k,t:"opts",o:g.o,show:g.show});else if(g.f)g.f.forEach(f=>out.push(Object.assign({t:g.kind==="checks"?"check":f.t},f)));}));return out;}
-
-/* ---------- state ---------- */
+const isNum=x=>typeof x==="number"&&isFinite(x);
+const v2=x=>isNum(x)?x:"—";
+const safeUrl=u=>typeof u==="string"&&/^https?:\/\//i.test(u)?u:null;
+const PLAB=["ni pomembno","zaželeno","obvezno"];
+/* ================= Shared curator engine — state, URL hash, storage =================
+   A page defines `const PAGE = {...}`. State lives in `S`; only technical inputs go into the URL hash. */
 const PRIVATE_KEYS=["retailers","notes"];
-let S,FIELDS,ENUM;
+let S,FIELDS=[],ENUM={promptLang:["en","sl"]};
+function initEngine(){FIELDS=allFields();ENUM={promptLang:["en","sl"]};FIELDS.forEach(f=>{if(f.o)ENUM[f.k]=f.o.map(o=>o[0]);});}
 function hashKeys(){return Object.keys(PAGE.blank()).filter(k=>!PRIVATE_KEYS.includes(k));}
 function encodeHash(s){const o={};hashKeys().forEach(k=>o[k]=s[k]);return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/,"");}
 function decodeHash(h){try{return JSON.parse(decodeURIComponent(escape(atob(h))));}catch(e){return null;}}
+/* Type- and enum-safe merge of untrusted input (hash, storage, station patches) onto a base state. */
 function merge(base,src){
   if(!src||typeof src!=="object")return base;const out=Object.assign({},base);
   Object.keys(base).forEach(k=>{
@@ -370,23 +386,60 @@ function merge(base,src){
   if(out.purchase&&!/^\d{4}-\d{2}$/.test(out.purchase))out.purchase=base.purchase;
   return out;
 }
-function loadState(){
-  const m=location.hash.match(/^#s=([A-Za-z0-9+/]+)$/);let saved=null;
-  try{saved=JSON.parse(localStorage.getItem(PAGE.lsKey)||"null");}catch(e){}
-  if(m){const h=decodeHash(m[1]);if(h){const b=merge(PAGE.blank(),h);if(saved){b.retailers=typeof saved.retailers==="string"?saved.retailers:"";b.notes=typeof saved.notes==="string"?saved.notes:"";}return b;}}
-  if(saved)return merge(PAGE.blank(),saved);
-  return PAGE.presets[0].state();
+const STORE={getItem(k){try{return localStorage.getItem(k);}catch(e){return null;}},setItem(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
+/* Saved form: current key first; otherwise migrate the first legacy key found (legacy entry is left untouched). */
+function readSaved(store){
+  const parse=k=>{try{const o=JSON.parse(store.getItem(k)||"null");return o&&typeof o==="object"&&!Array.isArray(o)?o:null;}catch(e){return null;}};
+  const cur=parse(PAGE.lsKey);if(cur)return merge(PAGE.blank(),cur);
+  for(const k of PAGE.legacyKeys||[]){const old=parse(k);if(old){const m=merge(PAGE.blank(),old);store.setItem(PAGE.lsKey,JSON.stringify(m));return m;}}
+  return null;
 }
-function saveState(){try{localStorage.setItem(PAGE.lsKey,JSON.stringify(S));}catch(e){}try{history.replaceState(null,"","#s="+encodeHash(S));}catch(e){}}
+function loadState(store){
+  const m=location.hash.match(/^#s=([A-Za-z0-9+/]+)$/);const saved=readSaved(store||STORE);
+  if(m){const h=decodeHash(m[1]);if(h){const b=merge(PAGE.blank(),h);if(saved){b.retailers=saved.retailers;b.notes=saved.notes;}return b;}}
+  return saved||PAGE.presets[0].state();
+}
+function saveState(){STORE.setItem(PAGE.lsKey,JSON.stringify(S));try{history.replaceState(null,"","#s="+encodeHash(S));}catch(e){}}
+/* ================= Shared curator engine — form rendering =================
+   Steps are data: grid fields, option groups (fieldset/legend), checkbox groups, the priority list, or raw html. */
+function fieldHtml(f){
+  const id="f_"+f.k,desc=f.h?` aria-describedby="h_${f.k}"`:"",lab=`<label for="${id}">${f.l}${f.u?` <span class="unit">${f.u}</span>`:""}</label>`,hint=f.h?`<small id="h_${f.k}">${f.h}</small>`:"";
+  let ctl;
+  if(f.t==="num")ctl=`<input id="${id}" data-k="${f.k}" type="number"${f.min!=null?` min="${f.min}"`:""}${f.max!=null?` max="${f.max}"`:""} step="${f.step||"any"}" inputmode="decimal"${desc}>`;
+  else if(f.t==="select")ctl=`<select id="${id}" data-k="${f.k}"${desc}>${f.o.map(([v,l])=>`<option value="${esc(v)}">${l}</option>`).join("")}</select>`;
+  else if(f.t==="month")ctl=`<input id="${id}" data-k="${f.k}" type="month"${desc}>`;
+  else if(f.t==="area")ctl=`<textarea id="${id}" data-k="${f.k}"${desc}></textarea>`;
+  else ctl=`<input id="${id}" data-k="${f.k}" type="text" autocomplete="off"${desc}>`;
+  return `<div class="field${f.wide?" wide":""}" id="w_${f.k}">${lab}${ctl}${hint}</div>`;
+}
+function groupHtml(g){
+  const lab=g.label?`<span class="grouplab">${g.label}</span>`:"";
+  if(g.kind==="opts")return `<fieldset class="optset" id="w_${g.k}"><legend class="grouplab${g.hideLabel?" sr":""}">${g.label}</legend><div class="opts">${g.o.map(([v,l,sm])=>`<label><input type="radio" name="${g.k}" value="${esc(v)}" data-k="${g.k}"><span>${l}${sm?`<small>${sm}</small>`:""}</span></label>`).join("")}</div></fieldset>`;
+  if(g.kind==="checks")return `<fieldset class="optset">${g.label?`<legend class="grouplab">${g.label}</legend>`:""}<div class="checks">${g.f.map(f=>`<label class="featbox" id="w_${f.k}"><input type="checkbox" data-k="${f.k}"><span>${f.l}${f.s?`<small>${f.s}</small>`:""}</span></label>`).join("")}</div></fieldset>`;
+  if(g.kind==="prio")return lab+'<div class="criteria" id="prioList"></div>';
+  if(g.kind==="html")return g.html;
+  return lab+`<div class="fgrid"${g.style?` style="${g.style}"`:""}>${g.f.map(fieldHtml).join("")}</div>`;
+}
+function renderForm(){
+  $("#formSteps").innerHTML=PAGE.steps.map((st,i)=>`<section id="${st.id}"><div class="sec-head"><span class="sec-num">${String(i+1).padStart(2,"0")}</span><h2>${st.title}</h2></div>
+    <p class="sec-sub">${st.sub}</p><div class="panel">${st.groups.map(groupHtml).join("")}<div class="warns" id="warn_${st.id}" aria-live="polite"></div></div></section>`).join("");
+  const n=PAGE.steps.length;[["numD",n+1],["numP",n+2],["numI",n+3]].forEach(([id,v])=>$("#"+id).textContent=String(v).padStart(2,"0"));
+  $("#railNav").innerHTML=[...PAGE.steps.map(s=>s.id),"sD","sP","sI"].map((id,i)=>`<a href="#${id}">${String(i+1).padStart(2,"0")}</a>`).join("");
+  if($("#prioList"))$("#prioList").innerHTML=PAGE.prio.map(p=>`<div class="criterion"><div class="ctitle">${p.t}<span class="cdesc">${p.d}</span></div>
+    <fieldset class="tri"><legend class="sr">${p.t}</legend>${PLAB.map((l,i)=>`<label><input type="radio" name="p_${p.k}" value="${i}" data-p="${p.k}"><span>${l}</span></label>`).join("")}</fieldset></div>`).join("");
+  $("#presets").insertAdjacentHTML("beforeend",PAGE.presets.map((p,i)=>`<button class="btn" type="button" data-preset="${i}">${p.label}</button>`).join("")+'<button class="btn" type="button" data-preset="blank">Prazen obrazec</button>');
+}
+function allFields(){const out=[];PAGE.steps.forEach(st=>st.groups.forEach(g=>{
+  if(g.kind==="opts")out.push({k:g.k,t:"opts",o:g.o,show:g.show});else if(g.f)g.f.forEach(f=>out.push(Object.assign({t:g.kind==="checks"?"check":f.t},f)));}));return out;}
 function writeInputs(){
   $$("[data-k]").forEach(el=>{const v=S[el.dataset.k];if(el.type==="checkbox")el.checked=!!v;else if(el.type==="radio")el.checked=el.value===v;else el.value=v==null?"":v;});
   $$("[data-p]").forEach(el=>{el.checked=+el.value===(S.prio[el.dataset.p]||0);});
 }
 function readInput(el){if(el.type==="checkbox")return el.checked;if(el.type==="number"){const v=parseFloat(el.value);return isFinite(v)?v:null;}return el.value;}
-
-/* ---------- prompt helpers ---------- */
+/* ================= Shared curator engine — research-prompt helpers =================
+   All three curators share the 10-section skeleton; sections 2, 8, 9 and 10 come only from here. */
 function pTiming(s){const L=[],mon=monthLabel(s.purchase,"en"),ahead=monthsAhead(s.purchase);
-  L.push("## 2. Timing",`- Brief generated: ${new Date().toISOString().slice(0,10)}.`);
+  L.push("## 2. Timing",`- Brief generated: ${now().toISOString().slice(0,10)}.`);
   if(mon)L.push(`- Target purchase: ${s.purchase}${ahead>0?` (about ${ahead} month${ahead>1?"s":""} after this brief)`:ahead<0?" (in the past — treat as now)":" (now)"}.`);
   L.push("- Prefer models released or still sold at the purchase date. Check for announced successors, discontinuations and end-of-life notices.");
   if(ahead>0)L.push("- Because the purchase is in the future, also weigh announced and pre-order models and likely price movements; clearly label anything not yet shipping (status `announced` or `preorder`).");
@@ -403,10 +456,11 @@ function pTail(s){const L=["## 9. Quality bar","- Every number has a source URL.
   L.push("## 10. Output language",s.promptLang==="sl"?"Write the report in Slovenian. Keep the JSON keys and enum values in English.":"Write the report in English.");return L;}
 function normWeights(W){const sum=Object.values(W).reduce((a,b)=>a+b,0),keys=Object.keys(W),out={};let acc=0;
   keys.forEach((k,i)=>{if(i<keys.length-1){out[k]=Math.round(W[k]/sum*100);acc+=out[k];}});out[keys[keys.length-1]]=100-acc;return out;}
-function prioPush(s,D,en){PAGE.prio.forEach(p=>{const v=s.prio[p.k];if(!v)return;const t=typeof p.en==="function"?p.en(s):p.en;if(!t)return;
+function prioPush(s,D){PAGE.prio.forEach(p=>{const v=s.prio[p.k];if(!v)return;const t=typeof p.en==="function"?p.en(s):p.en;if(!t)return;
   if(v===2)D.hard.push("Feature: "+t+".");else D.soft.push({w:p.w||2,t:"Feature: "+t+"."});});}
-
-/* ---------- import & verification ---------- */
+/* ================= Shared curator engine — result import & verification =================
+   The validator is derived from PAGE.resultSchema(): field types, `a | b | c` enums, required fields
+   (brand, model + PAGE.reqNum). Extra fields are accepted; null is accepted for optional fields. */
 function extractJson(text){
   const t=String(text||"").trim();if(!t)return {err:"Polje je prazno."};
   const blocks=[...t.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map(m=>m[1]);
@@ -415,22 +469,45 @@ function extractJson(text){
   if(i>=0&&j>i){try{return {obj:JSON.parse(t.slice(i,j+1))};}catch(e){return {err:"JSON ni veljaven: "+e.message};}}
   return {err:"V besedilu ni bloka JSON."};
 }
+function schemaSpec(){
+  const tpl=PAGE.resultSchema(PAGE.blank()).models[0],spec={};
+  Object.entries(tpl).forEach(([k,v])=>{
+    if(typeof v==="string"&&v.includes(" | "))spec[k]={type:"enum",values:v.split(" | ").map(x=>x.trim().toLowerCase())};
+    else if(Array.isArray(v))spec[k]={type:"array"};else if(v&&typeof v==="object")spec[k]={type:"object"};else spec[k]={type:typeof v};});
+  return spec;
+}
+const TYPE_SL={number:"število",string:"besedilo",boolean:"da/ne (true/false)",array:"seznam",object:"objekt"};
+function modelProblems(m,spec){
+  const out=[],required=["brand","model",...PAGE.reqNum];
+  required.forEach(k=>{const v=m[k];
+    if(v===undefined||v===null||(typeof v==="string"&&!v.trim()))out.push(`manjka »${k}«`);
+    else if(spec[k]&&spec[k].type==="number"&&!isNum(v))out.push(`»${k}« mora biti ${TYPE_SL.number}`);
+    else if(spec[k]&&spec[k].type==="string"&&typeof v!=="string")out.push(`»${k}« mora biti ${TYPE_SL.string}`);});
+  Object.keys(m).forEach(k=>{const sp=spec[k],v=m[k];if(!sp||v===null||v===undefined||required.includes(k))return;
+    if(sp.type==="enum"){if(typeof v!=="string"||!sp.values.includes(v.toLowerCase()))out.push(`»${k}«: neznana vrednost »${String(v).slice(0,30)}« (dovoljeno: ${sp.values.join(", ")})`);}
+    else if(sp.type==="number"){if(!isNum(v))out.push(`»${k}« mora biti ${TYPE_SL.number}`);}
+    else if(sp.type==="string"){if(typeof v!=="string"&&!isNum(v))out.push(`»${k}« mora biti ${TYPE_SL.string}`);}
+    else if(sp.type==="boolean"){if(typeof v!=="boolean")out.push(`»${k}« mora biti ${TYPE_SL.boolean}`);}
+    else if(sp.type==="array"){if(!Array.isArray(v))out.push(`»${k}« mora biti ${TYPE_SL.array}`);}
+    else if(sp.type==="object"){if(typeof v!=="object"||Array.isArray(v))out.push(`»${k}« mora biti ${TYPE_SL.object}`);}});
+  return out;
+}
+const CAT_LABEL={projector:"projektorje",sensor:"senzorje",pc:"računalnike"};
 function validateResult(o){
   const errors=[];
   if(!o||typeof o!=="object"||Array.isArray(o))return {ok:false,errors:["Koren mora biti objekt."],models:[]};
+  if(typeof o.category==="string"&&o.category!==PAGE.category)
+    return {ok:false,errors:[`Ta rezultat je za ${CAT_LABEL[o.category]||"drugo kategorijo"} (»${String(o.category).slice(0,20)}«), ne za ${CAT_LABEL[PAGE.category]}. Prilepite ga v ustrezen kurator.`],models:[],wrongCategory:true};
   if(!Array.isArray(o.models))return {ok:false,errors:["Manjka seznam »models«."],models:[]};
   if(!o.models.length)errors.push("Seznam »models« je prazen.");
-  const models=[];
+  const spec=schemaSpec(),models=[];
   o.models.slice(0,10).forEach((m,i)=>{
-    if(!m||typeof m!=="object"){errors.push(`Model ${i+1}: ni objekt.`);return;}
-    const miss=["brand","model"].filter(k=>typeof m[k]!=="string"||!m[k].trim());
-    const num=PAGE.reqNum.filter(k=>typeof m[k]!=="number"||!isFinite(m[k]));
-    if(miss.length||num.length)errors.push(`Model ${i+1}${m.model?` (${String(m.model).slice(0,40)})`:""}: manjka ali ni pravilnega tipa — ${[...miss,...num].join(", ")}.`);
+    if(!m||typeof m!=="object"||Array.isArray(m)){errors.push(`Model ${i+1}: ni objekt.`);return;}
+    const pr=modelProblems(m,spec);
+    if(pr.length)errors.push(`Model ${i+1}${typeof m.model==="string"?` (${m.model.slice(0,40)})`:""}: ${pr.slice(0,3).join("; ")}${pr.length>3?` (+${pr.length-3})`:""}.`);
     models.push(m);});
   return {ok:errors.length===0,errors,models};
 }
-const isNum=x=>typeof x==="number"&&isFinite(x);
-const safeUrl=u=>typeof u==="string"&&/^https?:\/\//i.test(u)?u:null;
 function renderImport(){
   const box=$("#importBox").value,msgs=$("#importMsgs"),out=$("#importOut");msgs.innerHTML="";out.innerHTML="";
   if(!box.trim())return;
@@ -456,26 +533,106 @@ function renderImport(){
   if(Array.isArray(ex.obj.rejected)&&ex.obj.rejected.length)h+=`<details class="how" style="margin-top:14px"><summary>Zavrnjeni modeli (${ex.obj.rejected.length})</summary><ul>${ex.obj.rejected.slice(0,30).map(r=>`<li style="font-size:13px">${esc(r&&r.model)} — ${esc(r&&r.reason)}</li>`).join("")}</ul></details>`;
   out.innerHTML=h;
 }
-const v2=x=>isNum(x)?x:"—";
-
-/* ---------- update loop ---------- */
-let lastPrompt="",lastD=null;
+/* ================= Shared curator engine — station context =================
+   Each curator writes a small technical summary of its current state to localStorage
+   (`projektor-station-v1`: {version:1, <category>:{at, values}}). Other curators offer those values
+   through PAGE.stationImport groups; nothing is applied until the user presses »Prevzemi«.
+   Patches never touch private keys (notes, retailers) and always go through merge(). */
+const STATION_KEY="projektor-station-v1";
+const CAT_SL={projector:"kurator projektorjev",sensor:"kurator senzorjev",pc:"kurator računalnikov"};
+const CAT_PAGE={projector:"index.html",sensor:"kurator-senzorji.html",pc:"kurator-racunalniki.html"};
+function readStation(store){try{const o=JSON.parse(store.getItem(STATION_KEY)||"null");return o&&typeof o==="object"&&o.version===1?o:{version:1};}catch(e){return {version:1};}}
+function writeStation(store,cat,values){
+  const st=readStation(store),prev=st[cat];
+  if(prev&&JSON.stringify(prev.values)===JSON.stringify(values))return false;
+  st[cat]={at:now().toISOString(),values};store.setItem(STATION_KEY,JSON.stringify(st));return true;
+}
+function cleanPatch(s,patch){const p={};Object.keys(patch||{}).forEach(k=>{if(!PRIVATE_KEYS.includes(k)&&k!=="prio"&&k in s)p[k]=patch[k];});return p;}
+function stationGroups(station,s){
+  return (PAGE.stationImport||[]).map(g=>{
+    const src=station[g.from];if(!src||!src.values||typeof src.values!=="object")return null;
+    let patch;try{patch=g.map(src.values,s);}catch(e){patch=null;}if(!patch)return null;
+    const clean=cleanPatch(s,patch);if(!Object.keys(clean).length)return null;
+    const applied=merge(s,clean);
+    const pending=Object.keys(clean).some(k=>JSON.stringify(s[k])!==JSON.stringify(applied[k]));
+    return {id:g.id,label:g.label,from:g.from,at:src.at,patch:clean,pending,summary:g.describe(src.values)};
+  }).filter(Boolean);
+}
+function applyPatch(s,patch){return merge(s,cleanPatch(s,patch));}
+function fmtWhen(iso){const d=new Date(iso);return isNaN(d)?"":d.toLocaleString("sl-SI",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});}
+function renderStation(){
+  const el=$("#stationPanel");if(!el)return;
+  if(!(PAGE.stationImport||[]).length){el.hidden=true;return;}
+  const groups=stationGroups(readStation(STORE),S);
+  const srcs=[...new Set(PAGE.stationImport.map(g=>g.from))];
+  if(!groups.length){el.innerHTML=`<p class="st-empty">Podatki iz drugih kuratorjev: še ni shranjenih. Ko izpolnite ${srcs.map(c=>`<a href="${CAT_PAGE[c]}">${CAT_SL[c]}</a>`).join(" ali ")}, jih boste lahko prevzeli tukaj.</p>`;return;}
+  const anyPending=groups.some(g=>g.pending);
+  const nPend=groups.filter(g=>g.pending).length;
+  el.innerHTML=`<details class="stpanel"${anyPending?" open":""}><summary class="st-head"><h3>Podatki iz drugih kuratorjev</h3><span class="st-count">${nPend?`${nPend} za prevzem`:"vse prevzeto"}</span>${anyPending?'<button class="btn primary" type="button" data-st="*">Prevzemi vse</button>':""}</summary>
+    <ul class="st-list">${groups.map(g=>`<li><div><b>${g.label}</b><small>${esc(g.summary)} · iz <a href="${CAT_PAGE[g.from]}">${CAT_SL[g.from]}</a>${g.at?`, ${esc(fmtWhen(g.at))}`:""}</small></div>
+      ${g.pending?`<button class="btn" type="button" data-st="${g.id}">Prevzemi</button>`:'<span class="st-ok">✓ prevzeto</span>'}</li>`).join("")}</ul></details>`;
+}
+function onStationClick(e){
+  const b=e.target.closest("[data-st]");if(!b)return;e.preventDefault();
+  const groups=stationGroups(readStation(STORE),S).filter(g=>g.pending&&(b.dataset.st==="*"||g.id===b.dataset.st));
+  groups.forEach(g=>{S=applyPatch(S,g.patch);});
+  if(groups.length){writeInputs();update();}
+}
+/* ================= Shared curator engine — self-tests =================
+   runSelftests() is pure (used by ?selftest in the browser and by tools/kurator/test.mjs). */
+function memStore(init){const m=Object.assign({},init||{});return {getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v);},dump:()=>m};}
+function runSelftests(){
+  const res=[],T=(name,cond,detail)=>res.push({name,ok:!!cond,detail}),near=(a,b,tol)=>Math.abs(a-b)<=tol;
+  PAGE.tests(T,near);
+  const g=PAGE.presets[0].state(),Dg=PAGE.derive(g);
+  T("Hash: kodiranje ↔ dekodiranje brez zasebnih polj",(()=>{const h=decodeHash(encodeHash(Object.assign({},g,{notes:"x",retailers:"y"})));return h&&!("notes" in h)&&!("retailers" in h)&&JSON.stringify(merge(PAGE.blank(),h).prio)===JSON.stringify(g.prio);})());
+  T("Hash: neveljavna vrednost se zavrne",(()=>{const k=Object.keys(ENUM).find(k=>k!=="promptLang")||"promptLang";const bad=Object.assign({},g,{[k]:"<x>"});return merge(PAGE.blank(),bad)[k]!=="<x>";})());
+  const env={schema_version:2,category:PAGE.category,generated_at:"2026-11-28",currency:"EUR",models:[PAGE.sampleModel]};
+  const ok=validateResult(extractJson("Poročilo...\n```json\n"+JSON.stringify(env)+"\n```").obj);
+  T("Uvoz: vzorec je veljaven",ok.ok&&ok.models.length===1,ok.errors.join("; "));
+  T("Uvoz: vzorec prestane trde zahteve profila",PAGE.check(PAGE.sampleModel,g,Dg).every(x=>x.ok!==false),PAGE.check(PAGE.sampleModel,g,Dg).filter(x=>x.ok===false).map(x=>x.t).join("; "));
+  T("Uvoz: napačen JSON zavrnjen",!!extractJson("```json\n{models:[}\n```").err);
+  T("Uvoz: manjkajoča polja zavrnjena",!validateResult({models:[{brand:"A"}]}).ok);
+  T("Uvoz: napačen tip in enum odkrita",(()=>{const m=Object.assign({},PAGE.sampleModel,{status:"maybe",[PAGE.reqNum[0]]:"veliko"});const v=validateResult({models:[m]});return !v.ok&&/status/.test(v.errors[0])&&v.errors[0].includes(PAGE.reqNum[0]);})());
+  T("Uvoz: rezultat druge kategorije zavrnjen",(()=>{const other=PAGE.category==="pc"?"sensor":"pc";const v=validateResult(Object.assign({},env,{category:other}));return !v.ok&&v.wrongCategory;})());
+  T("Uvoz: slab model odkrit",PAGE.check(Object.assign({},PAGE.sampleModel,PAGE.badPatch),g,Dg).some(x=>x.ok===false));
+  const p=PAGE.buildPrompt(g,Dg);
+  T("Poziv vsebuje 10 razdelkov in shemo",["## 1.","## 2.","## 3.","## 4.","## 5.","## 6.","## 7.","## 8.","## 9.","## 10.","\"models\""].every(x=>p.includes(x)));
+  T("Povzetek in vrstica delujeta s praznim obrazcem",(()=>{const b=PAGE.blank(),Db=PAGE.derive(b);return Array.isArray(PAGE.rail(Db,b))&&Array.isArray(PAGE.mbar(Db,b));})());
+  T("Prevzem nikoli ne spremeni opomb ali trgovcev",(()=>{const s=Object.assign(PAGE.blank(),{notes:"moje",retailers:"moji"});const a=applyPatch(s,{notes:"tuje",retailers:"tuji",prio:{}});return a.notes==="moje"&&a.retailers==="moji";})());
+  T("Shranjeno stanje: stari ključ se preseli, stari ostane",(()=>{if(!(PAGE.legacyKeys||[]).length)return true;
+    const old=Object.assign({},g,{notes:"stare opombe"});const st=memStore({[PAGE.legacyKeys[0]]:JSON.stringify(old)});const r=readSaved(st);
+    return r&&r.notes==="stare opombe"&&JSON.parse(st.dump()[PAGE.lsKey]).notes==="stare opombe"&&st.dump()[PAGE.legacyKeys[0]]===JSON.stringify(old);})());
+  T("Postaja: zapis se ne ponavlja brez spremembe",(()=>{const st=memStore();const v=PAGE.stationExport(g,Dg);return writeStation(st,PAGE.category,v)&&!writeStation(st,PAGE.category,JSON.parse(JSON.stringify(v)));})());
+  return res;
+}
+function selftest(){
+  const res=runSelftests(),pass=res.filter(r=>r.ok).length;
+  console.group(`${PAGE.category} selftest: ${pass}/${res.length}`);res.forEach(r=>console[r.ok?"log":"error"]((r.ok?"✓ ":"✗ ")+r.name,r.detail!==undefined?r.detail:""));console.groupEnd();
+  const el=$("#selftest");el.classList.add("show");
+  el.innerHTML=`<div class="wmsg ${pass===res.length?"info":""}"><b>Samotest: ${pass}/${res.length}</b><br>${res.map(r=>`${r.ok?"✓":"✗"} ${esc(r.name)}${r.ok||r.detail===undefined?"":" — "+esc(r.detail)}`).join("<br>")}</div>`;
+  return {pass,total:res.length};
+}
+/* ================= Shared curator engine — update loop, events, boot ================= */
+let lastPrompt="",lastD=null,lastStatus="";
 function update(){
   FIELDS.forEach(f=>{if(f.show){const el=$("#w_"+f.k);if(el)el.style.display=f.show(S)?"":"none";}});
   const D=PAGE.derive(S);lastD=D;
   $$(".warns[id^=warn_]").forEach(el=>{const id=el.id.slice(5);el.innerHTML=D.warn.filter(w=>w.s===id).map(w=>`<div class="wmsg ${w.info?"info":""}">${esc(w.t)}</div>`).join("");});
   $("#reqBody").innerHTML=D.rows.length?D.rows.map(r=>`<tr><th scope="row">${r.k}</th><td class="num">${esc(r.v)}</td><td><span class="tag ${r.type}">${{hard:"trdo",soft:"mehko",info:"podatek"}[r.type]}</span></td>
     <td><details class="how"><summary>${esc(r.why)}</summary><p>${r.how}</p></details></td></tr>`).join(""):'<tr><td colspan="4">Vnesite podatke v prvih korakih.</td></tr>';
+  const status=`${D.hard.length} trdih zahtev, ${D.soft.length} preferenc${D.missing.length?`, manjka: ${D.missing.join(", ")}`:""}.`;
+  if(status!==lastStatus){$("#reqStatus").textContent=status;lastStatus=status;}
   $("#weights").innerHTML=Object.entries(D.weights).map(([k,v])=>`${PAGE.wlab[k][0]} <b style="color:var(--accent)">${v}</b>`).join(" &middot; ");
-  if(PAGE.renderExtra)PAGE.renderExtra(D);
-  const R=PAGE.rail(D);
-  $("#railList").innerHTML=R.map(([k,v])=>`<div class="rrow"><dt>${k}</dt><dd class="${v==null?"miss":""}">${v==null?"manjka":esc(v)}</dd></div>`).join("");
+  if(PAGE.renderExtra)PAGE.renderExtra(D,S);
+  $("#railList").innerHTML=PAGE.rail(D,S).map(([k,v])=>`<div class="rrow"><dt>${k}</dt><dd class="${v==null?"miss":""}">${v==null?"manjka":esc(v)}</dd></div>`).join("");
   const mi=$("#railMissing");mi.className="missing"+(D.missing.length?"":" ok");
   mi.textContent=D.missing.length?`Manjka: ${D.missing.join(", ")}`:"Vsi ključni podatki so vneseni.";
-  $("#mbarVals").innerHTML=PAGE.mbar(D).map(([k,v,cls])=>`<span class="${cls||""}">${k} <b>${esc(v==null?"—":v)}</b></span>`).join("")+
+  $("#mbarVals").innerHTML=PAGE.mbar(D,S).map(([k,v,cls])=>`<span class="${cls||""}">${k} <b>${esc(v==null?"—":v)}</b></span>`).join("")+
     `<span style="color:var(--${D.missing.length?"warn":"good"})">${D.missing.length?"manjka "+D.missing.length:"✓"}</span>`;
   lastPrompt=PAGE.buildPrompt(S,D);$("#promptOut").textContent=lastPrompt;
   saveState();
+  writeStation(STORE,PAGE.category,PAGE.stationExport(S,D));renderStation();
 }
 function onInput(e){const el=e.target;
   if(el.dataset.p!=null){if(el.checked){S.prio[el.dataset.p]=+el.value;update();}return;}
@@ -483,36 +640,10 @@ function onInput(e){const el=e.target;
 function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 function flash(t){const s=$("#copyStatus");s.textContent=t;clearTimeout(flash.t);flash.t=setTimeout(()=>s.textContent="",2600);}
 function buildBrief(s,D){const o={};hashKeys().forEach(k=>o[k]=s[k]);
-  return {schema:PAGE.briefSchema,generated_at:new Date().toISOString(),inputs:Object.assign(o,{retailers:s.retailers,notes:s.notes}),
+  return {schema:PAGE.briefSchema,generated_at:now().toISOString(),inputs:Object.assign(o,{retailers:s.retailers,notes:s.notes}),
     derived:PAGE.briefDerived(D),hard_requirements:D.hard,soft_preferences:D.soft.map(x=>x.t),scoring_weights:D.weights,result_schema:PAGE.resultSchema(s)};}
-
-/* ---------- self-test ---------- */
-function selftest(){
-  const res=[],T=(name,cond,detail)=>res.push({name,ok:!!cond,detail}),near=(a,b,tol)=>Math.abs(a-b)<=tol;
-  PAGE.tests(T,near);
-  const g=PAGE.presets[0].state(),Dg=PAGE.derive(g);
-  T("Hash: kodiranje ↔ dekodiranje brez zasebnih polj",(()=>{const h=decodeHash(encodeHash(g));return h&&!("notes" in h)&&!("retailers" in h)&&JSON.stringify(merge(PAGE.blank(),h).prio)===JSON.stringify(g.prio);})());
-  T("Hash: neveljavna vrednost se zavrne",(()=>{const k=Object.keys(ENUM)[0];const bad=Object.assign({},g,{[k]:"<x>"});return merge(PAGE.blank(),bad)[k]!=="<x>";})());
-  const sample={generated_at:"2026-11-28",currency:"EUR",models:[PAGE.sampleModel]};
-  const ok=validateResult(extractJson("Poročilo...\n```json\n"+JSON.stringify(sample)+"\n```").obj);
-  T("Uvoz: vzorec je veljaven",ok.ok&&ok.models.length===1,ok.errors.join("; "));
-  T("Uvoz: vzorec prestane trde zahteve profila",PAGE.check(PAGE.sampleModel,g,Dg).every(x=>x.ok!==false),PAGE.check(PAGE.sampleModel,g,Dg).filter(x=>x.ok===false).map(x=>x.t).join("; "));
-  T("Uvoz: napačen JSON zavrnjen",!!extractJson("```json\n{models:[}\n```").err);
-  T("Uvoz: manjkajoča polja zavrnjena",!validateResult({models:[{brand:"A"}]}).ok);
-  T("Uvoz: slab model odkrit",PAGE.check(Object.assign({},PAGE.sampleModel,PAGE.badPatch),g,Dg).some(x=>x.ok===false));
-  const p=PAGE.buildPrompt(g,Dg);
-  T("Poziv vsebuje 10 razdelkov in shemo",["## 1.","## 2.","## 3.","## 4.","## 5.","## 6.","## 7.","## 8.","## 9.","## 10.","\"models\""].every(x=>p.includes(x)));
-  const pass=res.filter(r=>r.ok).length;
-  console.group(`${PAGE.lsKey} selftest: ${pass}/${res.length}`);res.forEach(r=>console[r.ok?"log":"error"]((r.ok?"✓ ":"✗ ")+r.name,r.detail!==undefined?r.detail:""));console.groupEnd();
-  const el=$("#selftest");el.classList.add("show");
-  el.innerHTML=`<div class="wmsg ${pass===res.length?"info":""}"><b>Samotest: ${pass}/${res.length}</b><br>${res.map(r=>`${r.ok?"✓":"✗"} ${esc(r.name)}${r.ok||r.detail===undefined?"":" — "+esc(r.detail)}`).join("<br>")}</div>`;
-  return {pass,total:res.length};
-}
-
-/* ---------- boot ---------- */
 function boot(){
-  renderForm();FIELDS=allFields();
-  ENUM={promptLang:["en","sl"]};FIELDS.forEach(f=>{if(f.o)ENUM[f.k]=f.o.map(o=>o[0]);});
+  renderForm();initEngine();
   document.addEventListener("input",onInput);document.addEventListener("change",onInput);
   $("#copyBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(lastPrompt);flash("Kopirano ✓");}
     catch(e){const r=document.createRange();r.selectNodeContents($("#promptOut"));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);flash("Označeno — pritisnite ⌘C / Ctrl+C");}});
@@ -522,6 +653,8 @@ function boot(){
   $("#importClear").addEventListener("click",()=>{$("#importBox").value="";renderImport();});
   $("#presets").addEventListener("click",e=>{const b=e.target.closest("[data-preset]");if(!b)return;
     S=b.dataset.preset==="blank"?PAGE.blank():PAGE.presets[+b.dataset.preset].state();writeInputs();update();});
+  $("#stationPanel").addEventListener("click",onStationClick);
+  window.addEventListener("storage",e=>{if(e.key===STATION_KEY)renderStation();});
   S=loadState();writeInputs();update();
   if(/[?&]selftest\b/.test(location.search))window.__selftest=selftest();
 }
@@ -539,9 +672,7 @@ const TRACK={none:{sl:"brez",en:"no body tracking on the PC"},onboard:{sl:"na se
   cpu:{sl:"CPU (npr. Nuitrack)",en:"skeleton tracking on the PC CPU (e.g. Nuitrack)"},cuda:{sl:"NVIDIA GPU (npr. Orbbec Body Tracking)",en:"body tracking on an NVIDIA GPU via CUDA (e.g. Orbbec / Azure Kinect Body Tracking)"}};
 const CODEC={none:"",h264:"H.264",hevc:"H.265/HEVC",av1:"AV1",hap:"HAP",prores:"ProRes"};
 const OSP={any:"any OS",windows:"Windows 11",linux:"Linux",macos:"macOS"};
-const PSHOPS={SI:["ceneje.si","Big Bang","Mimovrste","Amazon.de","geizhals.eu","idealo.de"],HR:["jeftinije.hr","Links","Instar","Amazon.de","geizhals.eu"],
-  AT:["geizhals.at","MediaMarkt.at","Amazon.de"],DE:["geizhals.de","idealo.de","Amazon.de","Alternate","Cyberport"],IT:["trovaprezzi.it","Amazon.it","idealo.it"],
-  UK:["pricespy.co.uk","Scan","Overclockers UK","Amazon.co.uk"],US:["B&H Photo","Newegg","Amazon.com","CDW"]};
+const RES_PX={wxga:[1280,800],"1080p":[1920,1080],wuxga:[1920,1200],"4ke":[3840,2160],"4kn":[3840,2160]};
 const STORAGE_STEPS=[128,256,512,1024,2048,4096];
 
 function pixelRate(n,w,h,hz){return n*w*h*hz/1e6;}
@@ -557,7 +688,7 @@ function gpuTier(s){
 }
 
 const PAGE={
-  lsKey:"projektor-kurator-racunalniki-v1",filePrefix:"racunalnik",briefSchema:"projektor-pc-brief/1",
+  category:"pc",lsKey:"projektor-pc-v2",legacyKeys:["projektor-kurator-racunalniki-v1"],filePrefix:"racunalnik",briefSchema:"projektor-pc-brief/1",
   steps:[
     {id:"s1",title:"Programska oprema in vsebina",sub:"Program in zahtevnost vsebine določata razred grafike, pomnilnik in procesor.",groups:[
       {kind:"grid",f:[
@@ -695,10 +826,10 @@ const PAGE={
     D.weights=normWeights(W);D.soft.sort((a,b)=>b.w-a.w);
     return D;
   },
-  rail(D){const s=S;return [["Grafika",TIER[D.g.tier].sl],["RAM",`≥ ${D.ram} GB`],["Shramba",`≥ ${D.storage} GB`],["CPU",`≥ ${D.thr} niti`],
+  rail(D,s){return [["Grafika",TIER[D.g.tier].sl],["RAM",`≥ ${D.ram} GB`],["Shramba",`≥ ${D.storage} GB`],["CPU",`≥ ${D.thr} niti`],
     ["Izhodi",s.displays>0&&s.outW>0?`${s.displays} × ${s.outW}×${s.outH}`:null],["USB 3",String(D.usb)],["Ure",D.hours?nf(D.hours,0)+" h":"—"],
     ["Proračun",s.budMax>0?`≤ ${nf(s.budMax,0)} ${s.currency}`:null],["Nakup",monthLabel(s.purchase,"sl")],["Trde zahteve",String(D.hard.length+1)]];},
-  mbar(D){return [["GPU",TIER[D.g.tier].sl],["RAM",D.ram+" GB"],["SSD",D.storage+" GB","hide-s"]];},
+  mbar(D,s){return [["GPU",TIER[D.g.tier].sl],["RAM",D.ram+" GB"],["SSD",D.storage+" GB","hide-s"]];},
   buildPrompt(s,D){
     const L=[],P=(...x)=>L.push(...x),mon=monthLabel(s.purchase,"en"),C=COUNTRIES[s.country]||COUNTRIES.SI,T=TIER[D.g.tier];
     P(`# Installation PC research brief${mon?` — ${mon}`:""}, ${C.en}`,"","## 1. Role and task",
@@ -721,7 +852,7 @@ const PAGE={
       "- **Manufacturer specifications:** ASUS NUC, Lenovo ThinkCentre Tiny, HP Elite/Pro Mini, Dell OptiPlex Micro / Pro Micro, Minisforum, Beelink, Geekom, Zotac ZBOX/Magnus, Apple Mac mini, and industrial fanless makers (OnLogic, Advantech, Cincoze) — check BIOS power options, port lists and OS support.",
       "- **Benchmarks and reviews:** Notebookcheck, ServeTheHome, Tom's Hardware, PassMark / 3DMark results, and long-term reliability reports (forums, Reddit; treat Trustpilot-style reviews with care).",
       `- **Software requirements:** ${SWP[s.software].en} system requirements and community hardware reports${s.tracking==="cpu"?"; tracking middleware (e.g. Nuitrack) OS and CPU requirements":""}${s.tracking==="cuda"?"; body-tracking SDK GPU/CUDA requirements":""}.`,
-      `- **Prices and availability in ${C.en}:** ${shops.length?shops.join(", ")+"; also ":""}${(PSHOPS[s.country]||PSHOPS.SI).join(", ")}${s.b2b?", plus business resellers":""}.`,
+      `- **Prices and availability in ${C.en}:** ${shops.length?shops.join(", ")+"; also ":""}${retailersFor("pc",s.country).join(", ")}${s.b2b?", plus business resellers":""}.`,
       "","Method:","1. Build a long-list of at least 20 candidate configurations.","2. Apply every hard requirement; drop failures and record why.",
       "3. Verify BIOS/firmware auto power-on and scheduled wake from manuals, not marketing pages.",`4. Check price and stock at regional retailers for the exact configuration (RAM/SSD included${s.configured?"":" or added"}).`,
       `5. Compute ${ef(s.life||5)}-year TCO including electricity, then score with the weights in section 5 and pick the top 5.`,
@@ -766,6 +897,17 @@ const PAGE={
   sampleModel:{rank:1,brand:"Test",model:"Mini-1",cpu:"Test CPU",cpu_threads:12,gpu:"Intel Arc",gpu_dedicated:false,ram_gb:16,storage_gb:512,max_displays:4,usb3_ports:4,ethernet_ports:1,
     os_supported:["windows","linux"],auto_power_on:true,rtc_wake:true,fanless:false,noise_db_load:30,configured:true,price_incl_vat:850,status:"shipping"},
   badPatch:{ram_gb:8},
+  /* Station context. Export: OS, GPU class and tracking location for the sensor curator. Import mappings:
+     projector minimum resolution → output size (60 Hz); projector hours/days/life/unattended → operation;
+     sensor host OS → OS; sensor tracking location → tracking; sensor USB/PoE count → sensor ports. */
+  stationExport(s,D){return {os:s.osPref,gpuTier:D.g.tier,gpuNvidia:D.g.nvidia||s.prio.nvidia===2,tracking:s.tracking};},
+  stationImport:[
+    {id:"outputs",from:"projector",label:"Ločljivost projektorja → izhod",map:v=>{const r=RES_PX[v.minRes];return r?{outW:r[0],outH:r[1],outHz:60}:null;},describe:v=>`najnižja ločljivost ${RES_PX[v.minRes]?RES_PX[v.minRes].join("×"):"?"} @ 60 Hz`},
+    {id:"ops",from:"projector",label:"Obratovalni čas in upravljanje",map:v=>isNum(v.hpd)?{hpd:v.hpd,dpy:v.dpy,life:v.life,operator:v.unattended?"unattended":"staff"}:null,
+      describe:v=>`${nf(v.hpd,1)} h × ${nf(v.dpy,0)} dni × ${nf(v.life,0)} let${v.unattended?", brez nadzora":""}`},
+    {id:"os",from:"sensor",label:"Operacijski sistem senzorja",map:v=>typeof v.hostOS==="string"&&v.hostOS!=="any"?{osPref:v.hostOS}:null,describe:v=>`OS ${v.hostOS}`},
+    {id:"tracking",from:"sensor",label:"Kje teče sledenje",map:v=>v.trackingLoc?{tracking:v.trackingLoc}:null,describe:v=>({onboard:"na senzorju",cpu:"na računalniku (CPU)",none:"brez sledenja",cuda:"NVIDIA GPU"}[v.trackingLoc]||v.trackingLoc)},
+    {id:"sensors",from:"sensor",label:"Število senzorjev",map:v=>isNum(v.usb)?{usbSensors:v.usb,poeSensors:v.poe||0}:null,describe:v=>`${v.usb} USB, ${v.poe||0} PoE`}],
   tests(T,near){
     const g=PAGE.presets[0].state(),Dg=PAGE.derive(g),with_=o=>PAGE.derive(Object.assign({},g,o));
     T("1080p60 = 124,4 Mpx/s",near(pixelRate(1,1920,1080,60),124.416,1e-6));
@@ -778,6 +920,13 @@ const PAGE={
     T("Brez ventilatorja + dGPU → opozorilo",with_({fanless:true,complexity:"heavy3d"}).warn.some(w=>w.s==="s3"));
     T("Energija: 45 W × 18.000 h = 810 kWh",near(Dg.energy.kwh,810,1e-6),Dg.energy.kwh);
     T("macOS + Nuitrack → opozorilo",with_({osPref:"macos"}).warn.some(w=>w.s==="s1"));
+    const st={version:1,projector:{at:"2026-11-28T10:00:00Z",values:{minRes:"1080p",hpd:10,dpy:360,life:7,unattended:true}},sensor:{at:"2026-11-28T10:00:00Z",values:{hostOS:"linux",trackingLoc:"onboard",usb:1,poe:0}}};
+    const b=Object.assign(PAGE.blank(),{retailers:"moji"}),gr=stationGroups(st,b),by=id=>gr.find(x=>x.id===id)||{patch:{}};
+    T("Postaja: ločljivost projektorja → izhod 1920×1080 @ 60",by("outputs").patch.outW===1920&&by("outputs").patch.outH===1080&&by("outputs").patch.outHz===60);
+    T("Postaja: obratovanje iz kuratorja projektorjev",by("ops").patch.hpd===10&&by("ops").patch.life===7&&by("ops").patch.operator==="unattended");
+    T("Postaja: OS, sledenje in senzorji iz kuratorja senzorjev",by("os").patch.osPref==="linux"&&by("tracking").patch.tracking==="onboard"&&by("sensors").patch.usbSensors===1);
+    T("Postaja: prevzem vseh ohrani trgovce",(()=>{let s=b;gr.forEach(x=>{s=applyPatch(s,x.patch);});return s.retailers==="moji"&&s.life===7&&s.tracking==="onboard";})());
+    T("Postaja: izvoz za kurator senzorjev",(()=>{const e=PAGE.stationExport(g,Dg);return e.os==="linux"&&e.gpuTier===2&&e.gpuNvidia===false;})());
   }
 };
 boot();

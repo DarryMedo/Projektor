@@ -21,6 +21,7 @@
     <h1>{{H1}}</h1>
     <p class="lede">{{LEDE}}</p>
     <div class="presets" id="presets"><span class="lbl">Profil</span></div>
+    <div id="stationPanel" aria-live="polite"></div>
     <div class="spectrum-rule"></div>
     <div id="selftest" role="status"></div>
   </header>
@@ -31,6 +32,7 @@
 
   <section id="sD">
     <div class="sec-head"><span class="sec-num" id="numD"></span><h2>Izračunane zahteve</h2></div>
+    <p class="sr" id="reqStatus" aria-live="polite"></p>
     <p class="sec-sub"><b>Trdo</b> = izločitveni filter v pozivu. <b>Mehko</b> = preferenca za razvrščanje. Pri vsaki vrstici je izračun in razlog.</p>
     <div class="cmp-wrap"><table class="cmp"><thead><tr><th scope="col">Zahteva</th><th scope="col">Vrednost</th><th scope="col">Vrsta</th><th scope="col">Kako je izračunano in zakaj</th></tr></thead><tbody id="reqBody"></tbody></table></div>
     <div class="warns" id="warn_sD" aria-live="polite"></div>
@@ -103,7 +105,7 @@
 </div>
 
 <script>
-{{COMMON_JS}}
+{{CORE_JS}}
 {{PAGE_JS}}
 boot();
 </script>

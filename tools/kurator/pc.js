@@ -12,9 +12,7 @@ const TRACK={none:{sl:"brez",en:"no body tracking on the PC"},onboard:{sl:"na se
   cpu:{sl:"CPU (npr. Nuitrack)",en:"skeleton tracking on the PC CPU (e.g. Nuitrack)"},cuda:{sl:"NVIDIA GPU (npr. Orbbec Body Tracking)",en:"body tracking on an NVIDIA GPU via CUDA (e.g. Orbbec / Azure Kinect Body Tracking)"}};
 const CODEC={none:"",h264:"H.264",hevc:"H.265/HEVC",av1:"AV1",hap:"HAP",prores:"ProRes"};
 const OSP={any:"any OS",windows:"Windows 11",linux:"Linux",macos:"macOS"};
-const PSHOPS={SI:["ceneje.si","Big Bang","Mimovrste","Amazon.de","geizhals.eu","idealo.de"],HR:["jeftinije.hr","Links","Instar","Amazon.de","geizhals.eu"],
-  AT:["geizhals.at","MediaMarkt.at","Amazon.de"],DE:["geizhals.de","idealo.de","Amazon.de","Alternate","Cyberport"],IT:["trovaprezzi.it","Amazon.it","idealo.it"],
-  UK:["pricespy.co.uk","Scan","Overclockers UK","Amazon.co.uk"],US:["B&H Photo","Newegg","Amazon.com","CDW"]};
+const RES_PX={wxga:[1280,800],"1080p":[1920,1080],wuxga:[1920,1200],"4ke":[3840,2160],"4kn":[3840,2160]};
 const STORAGE_STEPS=[128,256,512,1024,2048,4096];
 
 function pixelRate(n,w,h,hz){return n*w*h*hz/1e6;}
@@ -30,7 +28,7 @@ function gpuTier(s){
 }
 
 const PAGE={
-  lsKey:"projektor-kurator-racunalniki-v1",filePrefix:"racunalnik",briefSchema:"projektor-pc-brief/1",
+  category:"pc",lsKey:"projektor-pc-v2",legacyKeys:["projektor-kurator-racunalniki-v1"],filePrefix:"racunalnik",briefSchema:"projektor-pc-brief/1",
   steps:[
     {id:"s1",title:"Programska oprema in vsebina",sub:"Program in zahtevnost vsebine določata razred grafike, pomnilnik in procesor.",groups:[
       {kind:"grid",f:[
@@ -168,10 +166,10 @@ const PAGE={
     D.weights=normWeights(W);D.soft.sort((a,b)=>b.w-a.w);
     return D;
   },
-  rail(D){const s=S;return [["Grafika",TIER[D.g.tier].sl],["RAM",`≥ ${D.ram} GB`],["Shramba",`≥ ${D.storage} GB`],["CPU",`≥ ${D.thr} niti`],
+  rail(D,s){return [["Grafika",TIER[D.g.tier].sl],["RAM",`≥ ${D.ram} GB`],["Shramba",`≥ ${D.storage} GB`],["CPU",`≥ ${D.thr} niti`],
     ["Izhodi",s.displays>0&&s.outW>0?`${s.displays} × ${s.outW}×${s.outH}`:null],["USB 3",String(D.usb)],["Ure",D.hours?nf(D.hours,0)+" h":"—"],
     ["Proračun",s.budMax>0?`≤ ${nf(s.budMax,0)} ${s.currency}`:null],["Nakup",monthLabel(s.purchase,"sl")],["Trde zahteve",String(D.hard.length+1)]];},
-  mbar(D){return [["GPU",TIER[D.g.tier].sl],["RAM",D.ram+" GB"],["SSD",D.storage+" GB","hide-s"]];},
+  mbar(D,s){return [["GPU",TIER[D.g.tier].sl],["RAM",D.ram+" GB"],["SSD",D.storage+" GB","hide-s"]];},
   buildPrompt(s,D){
     const L=[],P=(...x)=>L.push(...x),mon=monthLabel(s.purchase,"en"),C=COUNTRIES[s.country]||COUNTRIES.SI,T=TIER[D.g.tier];
     P(`# Installation PC research brief${mon?` — ${mon}`:""}, ${C.en}`,"","## 1. Role and task",
@@ -194,7 +192,7 @@ const PAGE={
       "- **Manufacturer specifications:** ASUS NUC, Lenovo ThinkCentre Tiny, HP Elite/Pro Mini, Dell OptiPlex Micro / Pro Micro, Minisforum, Beelink, Geekom, Zotac ZBOX/Magnus, Apple Mac mini, and industrial fanless makers (OnLogic, Advantech, Cincoze) — check BIOS power options, port lists and OS support.",
       "- **Benchmarks and reviews:** Notebookcheck, ServeTheHome, Tom's Hardware, PassMark / 3DMark results, and long-term reliability reports (forums, Reddit; treat Trustpilot-style reviews with care).",
       `- **Software requirements:** ${SWP[s.software].en} system requirements and community hardware reports${s.tracking==="cpu"?"; tracking middleware (e.g. Nuitrack) OS and CPU requirements":""}${s.tracking==="cuda"?"; body-tracking SDK GPU/CUDA requirements":""}.`,
-      `- **Prices and availability in ${C.en}:** ${shops.length?shops.join(", ")+"; also ":""}${(PSHOPS[s.country]||PSHOPS.SI).join(", ")}${s.b2b?", plus business resellers":""}.`,
+      `- **Prices and availability in ${C.en}:** ${shops.length?shops.join(", ")+"; also ":""}${retailersFor("pc",s.country).join(", ")}${s.b2b?", plus business resellers":""}.`,
       "","Method:","1. Build a long-list of at least 20 candidate configurations.","2. Apply every hard requirement; drop failures and record why.",
       "3. Verify BIOS/firmware auto power-on and scheduled wake from manuals, not marketing pages.",`4. Check price and stock at regional retailers for the exact configuration (RAM/SSD included${s.configured?"":" or added"}).`,
       `5. Compute ${ef(s.life||5)}-year TCO including electricity, then score with the weights in section 5 and pick the top 5.`,
@@ -239,6 +237,17 @@ const PAGE={
   sampleModel:{rank:1,brand:"Test",model:"Mini-1",cpu:"Test CPU",cpu_threads:12,gpu:"Intel Arc",gpu_dedicated:false,ram_gb:16,storage_gb:512,max_displays:4,usb3_ports:4,ethernet_ports:1,
     os_supported:["windows","linux"],auto_power_on:true,rtc_wake:true,fanless:false,noise_db_load:30,configured:true,price_incl_vat:850,status:"shipping"},
   badPatch:{ram_gb:8},
+  /* Station context. Export: OS, GPU class and tracking location for the sensor curator. Import mappings:
+     projector minimum resolution → output size (60 Hz); projector hours/days/life/unattended → operation;
+     sensor host OS → OS; sensor tracking location → tracking; sensor USB/PoE count → sensor ports. */
+  stationExport(s,D){return {os:s.osPref,gpuTier:D.g.tier,gpuNvidia:D.g.nvidia||s.prio.nvidia===2,tracking:s.tracking};},
+  stationImport:[
+    {id:"outputs",from:"projector",label:"Ločljivost projektorja → izhod",map:v=>{const r=RES_PX[v.minRes];return r?{outW:r[0],outH:r[1],outHz:60}:null;},describe:v=>`najnižja ločljivost ${RES_PX[v.minRes]?RES_PX[v.minRes].join("×"):"?"} @ 60 Hz`},
+    {id:"ops",from:"projector",label:"Obratovalni čas in upravljanje",map:v=>isNum(v.hpd)?{hpd:v.hpd,dpy:v.dpy,life:v.life,operator:v.unattended?"unattended":"staff"}:null,
+      describe:v=>`${nf(v.hpd,1)} h × ${nf(v.dpy,0)} dni × ${nf(v.life,0)} let${v.unattended?", brez nadzora":""}`},
+    {id:"os",from:"sensor",label:"Operacijski sistem senzorja",map:v=>typeof v.hostOS==="string"&&v.hostOS!=="any"?{osPref:v.hostOS}:null,describe:v=>`OS ${v.hostOS}`},
+    {id:"tracking",from:"sensor",label:"Kje teče sledenje",map:v=>v.trackingLoc?{tracking:v.trackingLoc}:null,describe:v=>({onboard:"na senzorju",cpu:"na računalniku (CPU)",none:"brez sledenja",cuda:"NVIDIA GPU"}[v.trackingLoc]||v.trackingLoc)},
+    {id:"sensors",from:"sensor",label:"Število senzorjev",map:v=>isNum(v.usb)?{usbSensors:v.usb,poeSensors:v.poe||0}:null,describe:v=>`${v.usb} USB, ${v.poe||0} PoE`}],
   tests(T,near){
     const g=PAGE.presets[0].state(),Dg=PAGE.derive(g),with_=o=>PAGE.derive(Object.assign({},g,o));
     T("1080p60 = 124,4 Mpx/s",near(pixelRate(1,1920,1080,60),124.416,1e-6));
@@ -251,5 +260,12 @@ const PAGE={
     T("Brez ventilatorja + dGPU → opozorilo",with_({fanless:true,complexity:"heavy3d"}).warn.some(w=>w.s==="s3"));
     T("Energija: 45 W × 18.000 h = 810 kWh",near(Dg.energy.kwh,810,1e-6),Dg.energy.kwh);
     T("macOS + Nuitrack → opozorilo",with_({osPref:"macos"}).warn.some(w=>w.s==="s1"));
+    const st={version:1,projector:{at:"2026-11-28T10:00:00Z",values:{minRes:"1080p",hpd:10,dpy:360,life:7,unattended:true}},sensor:{at:"2026-11-28T10:00:00Z",values:{hostOS:"linux",trackingLoc:"onboard",usb:1,poe:0}}};
+    const b=Object.assign(PAGE.blank(),{retailers:"moji"}),gr=stationGroups(st,b),by=id=>gr.find(x=>x.id===id)||{patch:{}};
+    T("Postaja: ločljivost projektorja → izhod 1920×1080 @ 60",by("outputs").patch.outW===1920&&by("outputs").patch.outH===1080&&by("outputs").patch.outHz===60);
+    T("Postaja: obratovanje iz kuratorja projektorjev",by("ops").patch.hpd===10&&by("ops").patch.life===7&&by("ops").patch.operator==="unattended");
+    T("Postaja: OS, sledenje in senzorji iz kuratorja senzorjev",by("os").patch.osPref==="linux"&&by("tracking").patch.tracking==="onboard"&&by("sensors").patch.usbSensors===1);
+    T("Postaja: prevzem vseh ohrani trgovce",(()=>{let s=b;gr.forEach(x=>{s=applyPatch(s,x.patch);});return s.retailers==="moji"&&s.life===7&&s.tracking==="onboard";})());
+    T("Postaja: izvoz za kurator senzorjev",(()=>{const e=PAGE.stationExport(g,Dg);return e.os==="linux"&&e.gpuTier===2&&e.gpuNvidia===false;})());
   }
 };

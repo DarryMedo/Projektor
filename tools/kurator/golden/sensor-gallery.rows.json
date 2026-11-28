@@ -1,0 +1,79 @@
+[
+ {
+  "k": "Vodoravni vidni kot",
+  "v": "≥ 71°",
+  "type": "hard",
+  "how": "<code>FOV = 2 × atan((4,30 m ÷ 2) ÷ 3,00 m) = 71,3°</code>. Uporabite FOV globine, ne barvne kamere.",
+  "why": "Senzor mora pri tipični razdalji videti celotno širino območja."
+ },
+ {
+  "k": "Pokritost pri najbližji razdalji",
+  "v": "2,15 m",
+  "type": "info",
+  "how": "<code>širina = 2 × 1,50 m × tan(71,3° ÷ 2) = 2,15 m</code>",
+  "why": "Blizu senzorja je vidno polje ožje; obiskovalec ob robu lahko izpade."
+ },
+ {
+  "k": "Navpični vidni kot",
+  "v": "≥ 35°",
+  "type": "hard",
+  "how": "Celo telo 1,9 m pri 3,00 m: <code>2 × atan(0,95 ÷ 3,00) = 35,1°</code>.",
+  "why": "Za okostje mora biti v kadru celo telo."
+ },
+ {
+  "k": "Doseg globine",
+  "v": "1,5–4,5 m",
+  "type": "hard",
+  "how": "Najmanjši doseg senzorja ≤ 1,50 m, največji uporabni doseg ≥ 4,50 m (priporočeno ≥ 5,4 m).",
+  "why": "Zunaj dosega senzor obiskovalca ne zazna ali ga zazna nezanesljivo."
+ },
+ {
+  "k": "Ločljivost globine",
+  "v": "≥ 470 px vodoravno",
+  "type": "hard",
+  "how": "Najzahtevnejše zaznavanje: dlani (≤ 1,2 cm na piksel). <code>4,50 m × 1,244 rad ÷ 0,012 m = 466 px</code>.",
+  "why": "Dlani in dotik zahtevajo drobne podrobnosti na najdaljši razdalji."
+ },
+ {
+  "k": "Hkrati sledene osebe",
+  "v": "≥ 3",
+  "type": "hard",
+  "how": "Izbrano v koraku 01.",
+  "why": "Sledilni SDK mora podpirati več oseb hkrati."
+ },
+ {
+  "k": "Tehnologija",
+  "v": "ne strukturirana svetloba",
+  "type": "hard",
+  "how": "Doseg > 1,5 m.",
+  "why": "Strukturirana svetloba odpove pri večji razdalji in svetlobi."
+ },
+ {
+  "k": "Povezava",
+  "v": "2,0 m",
+  "type": "info",
+  "how": "USB 3 pasivno ≤ 3 m, z aktivnim podaljškom ≤ ~10 m; PoE/Ethernet do 100 m.",
+  "why": "USB 3 deluje brez podaljškov."
+ },
+ {
+  "k": "Zakasnitev",
+  "v": "≤ 100 ms",
+  "type": "hard",
+  "how": "Vneseno v koraku 03.",
+  "why": "Pri interakciji je zamik nad ~100 ms opazen."
+ },
+ {
+  "k": "Cena senzorja",
+  "v": "≤ 800 EUR",
+  "type": "hard",
+  "how": "Zgornja meja z DDV.",
+  "why": "Izločitveni filter."
+ },
+ {
+  "k": "TCO 5 let (zgornja meja)",
+  "v": "≤ 1800 EUR",
+  "type": "soft",
+  "how": "<code>1 × (800 + 200 × 5) = 1800</code>",
+  "why": "Naročnina na programsko opremo v nekaj letih lahko preseže ceno senzorja."
+ }
+]
