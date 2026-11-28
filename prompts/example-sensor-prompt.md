@@ -18,7 +18,7 @@ Visitors interact in a zone 4.30 m wide, typically 3.00 m from the sensor (from 
 1. Horizontal depth field of view ≥ 72° per sensor (zone 4.30 m wide at 3.00 m). Use the depth FOV, not the RGB FOV.
 2. Vertical depth field of view ≥ 36° (a 1.9 m tall person must fit at 3.00 m).
 3. Usable tracking range: minimum ≤ 1.50 m and maximum ≥ 4.50 m for the tracking type below (not the raw depth maximum).
-4. Depth resolution: ≥ 470 horizontal depth pixels, so hand gestures stays resolvable at 4.50 m (≤ 1.2 cm per pixel).
+4. Depth resolution: ≥ 470 horizontal depth pixels, so detail for hand gestures is resolvable at 4.50 m (≤ 1.2 cm per pixel).
 5. Tracking capability: hand gestures, full-body skeleton, presence / position, delivered by an available SDK or middleware (name it).
 6. Simultaneous tracking of at least 3 people.
 7. Technology: not structured light (degrades beyond ~1.5 m, in ambient light and with several IR units).

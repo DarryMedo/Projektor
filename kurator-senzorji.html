@@ -648,7 +648,7 @@ const PAGE={
       D.rows.push({k:"Ločljivost globine",v:`≥ ${nf(px,0)} px vodoravno`,type:hardPx?"hard":"soft",
         how:`Najzahtevnejše zaznavanje: ${fm.sl} (≤ ${nf(fm.m*100,1)} cm na piksel). <code>${nf(e.far,2)} m × ${nf(rad(D.hfov),3)} rad ÷ ${nf(fm.m,3)} m = ${nf(depthPxNeeded(e.far,D.hfov,fm.m),0)} px</code>.`,
         why:hardPx?"Dlani in dotik zahtevajo drobne podrobnosti na najdaljši razdalji.":"Dovolj za zanesljivo sledenje telesu."});
-      const t=`Depth resolution: ≥ ${ef(px)} horizontal depth pixels, so ${fm.en} stays resolvable at ${ef(e.far,2)} m (≤ ${ef(fm.m*100,1)} cm per pixel).`;
+      const t=`Depth resolution: ≥ ${ef(px)} horizontal depth pixels, so detail for ${fm.en} is resolvable at ${ef(e.far,2)} m (≤ ${ef(fm.m*100,1)} cm per pixel).`;
       if(hardPx)D.hard.push(t);else D.soft.push({w:2,t});
       const acc=s.tr_touch?"≤ 1 cm":s.tr_hands?"≤ 1 % of distance":"≤ 2 % of distance";
       D.soft.push({w:3,t:`Depth accuracy at ${ef(e.far,2)} m: ${acc} (stereo error grows with the square of distance — check measured values, not only datasheet claims).`});
