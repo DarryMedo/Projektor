@@ -16,3 +16,9 @@
 - `index.html?selftest` zažene samotest vseh formul.
 - [`example-gallery-prompt.md`](example-gallery-prompt.md) je primer poziva za profil Galerija (november 2026).
 - [`projector-curator-master-prompt.md`](projector-curator-master-prompt.md) je glavni poziv, po katerem je bil vodnik zgrajen.
+
+## Senzorji in računalniki
+
+Enak postopek velja za [`kurator-senzorji.html`](../kurator-senzorji.html) (globinski senzor + programska oprema za sledenje) in [`kurator-racunalniki.html`](../kurator-racunalniki.html) (računalnik za nenadzorovano instalacijo). Primera pozivov: [`example-sensor-prompt.md`](example-sensor-prompt.md), [`example-pc-prompt.md`](example-pc-prompt.md).
+
+Obe strani se ustvarita iz skupnega jedra v [`tools/kurator/`](../tools/kurator/) — po urejanju virov poženite `python3 tools/kurator/build.py`.
