@@ -22,3 +22,4 @@
 Enak postopek velja za [`kurator-senzorji.html`](../kurator-senzorji.html) (globinski senzor + programska oprema za sledenje) in [`kurator-racunalniki.html`](../kurator-racunalniki.html) (računalnik za nenadzorovano instalacijo). Primera pozivov: [`example-sensor-prompt.md`](example-sensor-prompt.md), [`example-pc-prompt.md`](example-pc-prompt.md).
 
 Obe strani se ustvarita iz skupnega jedra v [`tools/kurator/`](../tools/kurator/) — po urejanju virov poženite `python3 tools/kurator/build.py`.
+- [`curators-refactor-master-prompt.md`](curators-refactor-master-prompt.md) je glavni poziv za refaktorizacijo vseh treh kuratorjev na skupno jedro.
