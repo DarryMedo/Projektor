@@ -1,0 +1,79 @@
+[
+ {
+  "k": "Velikost slike",
+  "v": "5,33 × 3,00 m · 241″",
+  "type": "info",
+  "how": "<code>širina = min(stena 6,00, višina 3,00 × 1,778) = 5,333 m</code>; višina = širina ÷ razmerje.",
+  "why": "Vse naslednje zahteve izhajajo iz širine in površine slike."
+ },
+ {
+  "k": "Projekcijsko razmerje",
+  "v": "≤ 0,66:1",
+  "type": "hard",
+  "how": "<code>razmerje = razdalja ÷ širina = 3,50 ÷ 5,33 = 0,656</code>. Ustrezni razredi leč: ultra kratka (UST), kratka. Zoom leča ustreza, če kateri koli del njenega razpona pade v interval.",
+  "why": "Če razmerje leče ni v tem intervalu, slika pri dovoljeni razdalji ne bo prave velikosti."
+ },
+ {
+  "k": "Ciljna svetlost slike",
+  "v": "60 nitov · 17,5 fL",
+  "type": "info",
+  "how": "Okolica »temno« = 50 nitov × 1,2 (besedilo / interaktivno). <code>fL = nit ÷ 3,426</code>.",
+  "why": "Svetlejši prostor sliko »spere«; za enak kontrast mora biti slika svetlejša."
+ },
+ {
+  "k": "Najmanjši svetlobni tok",
+  "v": "≥ 3400 ANSI lm",
+  "type": "hard",
+  "how": "<code>lm = nit × površina × π ÷ gain = 60 × 16,00 m² × π ÷ 0,90 = 3351</code>, zaokroženo navzgor na 100.",
+  "why": "To je svetlost ob prvem vklopu v najsvetlejšem načinu — manj ne doseže cilja niti nov."
+ },
+ {
+  "k": "Priporočen tok v specifikaciji",
+  "v": "≥ 4200 ANSI lm",
+  "type": "soft",
+  "how": "<code>3351 ÷ (staranje × 0,8) = 3351 ÷ 0,800 = 4189</code>",
+  "why": "Rezerva, da slika doseže cilj tudi v eco/barvnem načinu in po letih delovanja."
+ },
+ {
+  "k": "Najnižja ločljivost",
+  "v": "1080p",
+  "type": "hard",
+  "how": "Pri 5,0 m in toleranci 2′: <code>velikost piksla ≤ 5,0 m × tan(2′) = 2,91 mm</code> → <code>5,33 m ÷ 2,91 mm = 1833 px</code> vodoravno.",
+  "why": "Pri besedilu in interaktivni vsebini je mreža pik moteča — zato obvezno."
+ },
+ {
+  "k": "Idealna ločljivost",
+  "v": "4K (pomik pik)",
+  "type": "soft",
+  "how": "Meja ostrine vida 1′: <code>5,33 m ÷ 1,45 mm = 3667 px</code>. Za najbližjega gledalca (2,0 m) bi bilo potrebnih 9167 px.",
+  "why": "Nad to ločljivostjo gledalec na tipični razdalji razlike ne vidi več."
+ },
+ {
+  "k": "Obratovalne ure",
+  "v": "25.200 h",
+  "type": "soft",
+  "how": "<code>10,0 h × 360 dni × 7 let = 25.200 h</code>. Žarnica: 6 menjav × 200 € = 1200 € (pravilo iz CAPEX strani: 1 menjava na 4.000 h).",
+  "why": "Nad ~10.000 h je laser/LED skoraj vedno cenejši in zanesljivejši."
+ },
+ {
+  "k": "Elektrika (ocena)",
+  "v": "~1482 EUR",
+  "type": "info",
+  "how": "<code>25.200 h × ~294 W ÷ 1000 × 0,20 = 1482</code> (~0,07 W na lumen, groba ocena).",
+  "why": "Za primerjavo celotnega stroška lastništva."
+ },
+ {
+  "k": "Cena projektorja",
+  "v": "≤ 3000 EUR",
+  "type": "hard",
+  "how": "Zgornja meja proračuna z DDV.",
+  "why": "Izločitveni filter."
+ },
+ {
+  "k": "Upravljanje in priključki",
+  "v": "4 zahtev",
+  "type": "hard",
+  "how": "unattended / scheduled operation: network or RS-232 control plus direct power-on or auto power-on on signal; LAN and/or RS-232 control (PJLink or similar); at least 1 HDMI input; ceiling mounting supported (image flip)",
+  "why": "Obkljukano v koraku 04."
+ }
+]

@@ -1,0 +1,17 @@
+name: curators
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generated pages are up to date
+        run: python3 tools/kurator/build.py --check
+      - name: Self-tests, golden prompts, station context
+        run: node tools/kurator/test.mjs

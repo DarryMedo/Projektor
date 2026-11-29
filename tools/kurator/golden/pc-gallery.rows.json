@@ -1,0 +1,58 @@
+[
+ {
+  "k": "Razred grafike",
+  "v": "sodobna iGPU",
+  "type": "soft",
+  "how": "vsebina »lahek realnočasovni 3D« → 2. <code>slikovne točke = 1 × 1920 × 1080 × 60 Hz = 124 Mpx/s</code> (4K60 ≈ 498).",
+  "why": "Integrirana grafika zadošča; dGPU bi dodal hrup, porabo in ceno."
+ },
+ {
+  "k": "Pomnilnik (RAM)",
+  "v": "≥ 16 GB",
+  "type": "hard",
+  "how": "Vsebina »lahek realnočasovni 3D« → 16 GB; sledenje na CPU → vsaj 16 GB. Integrirana grafika si deli RAM.",
+  "why": "Premalo pomnilnika povzroča zatikanja pri dolgem delovanju."
+ },
+ {
+  "k": "Procesor",
+  "v": "≥ 8 niti",
+  "type": "hard",
+  "how": "sledenje na CPU.",
+  "why": "Sledenje okostja in realnočasovna grafika tečeta vzporedno."
+ },
+ {
+  "k": "Shramba",
+  "v": "≥ 256 GB NVMe",
+  "type": "hard",
+  "how": "<code>(50 GB × 1,5 + 64 GB sistem) × 1,2 = 167 GB</code> → naslednja standardna velikost.",
+  "why": "Prostor za vsebino, posodobitve in rezervo."
+ },
+ {
+  "k": "Izhodi",
+  "v": "1 × 1920×1080 @ 60 Hz",
+  "type": "hard",
+  "how": "Vneseno v koraku 02.",
+  "why": "Vsak projektor potrebuje svoj izhod."
+ },
+ {
+  "k": "USB 3",
+  "v": "≥ 2",
+  "type": "hard",
+  "how": "1 senzorjev + 1 drugih naprav.",
+  "why": "Globinski senzorji potrebujejo polno pasovno širino USB 3."
+ },
+ {
+  "k": "Obratovalne ure in elektrika",
+  "v": "18.000 h · ~810 kWh",
+  "type": "info",
+  "how": "<code>10,0 × 360 × 5 = 18.000 h</code>; povprečna moč razreda »sodobna iGPU« ~45 W → ~162 EUR.",
+  "why": "Pri dolgem delovanju poraba vpliva na skupni strošek."
+ },
+ {
+  "k": "Cena",
+  "v": "≤ 1000 EUR",
+  "type": "hard",
+  "how": "Konfigurirana enota z RAM in SSD.",
+  "why": "Izločitveni filter."
+ }
+]
